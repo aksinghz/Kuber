@@ -1,0 +1,19 @@
+packages:
+  "recharts": "Beautiful and responsive charts for the dashboard KPIs"
+  "date-fns": "Standardized and clean date formatting across the ERP"
+  "clsx": "Utility for constructing CSS class strings conditionally"
+  "tailwind-merge": "Utility to efficiently merge Tailwind CSS classes"
+  "lucide-react": "Comprehensive icon set for the application UI"
+
+images:
+  - path: "artifacts/erp-web/public/images/auth-bg.png"
+    description: "Abstract modern geometric pattern in deep slate and vibrant blue, professional corporate enterprise software feel, subtle light leaks and depth"
+    aspect_ratio: "16:9"
+  - path: "artifacts/erp-web/public/images/logo.png"
+    description: "Minimalist modern letter B logo mark for an enterprise business OS, geometric, sharp, deep blue on transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - "The app uses a global AppContext to manage the currently active company context, which is required for almost all API requests."
+  - "Forms use native HTML form submission with FormData parsing to handle the large number of fields efficiently while maintaining full React Query mutation integration."
+  - "Assuming shadcn/ui components are available in @/components/ui/ as per the directory structure."
