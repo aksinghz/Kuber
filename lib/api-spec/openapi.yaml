@@ -362,6 +362,302 @@ paths:
                 $ref: "#/components/schemas/SuccessResponse"
 
   # PRODUCTS
+  /companies/{companyId}/brands:
+    get:
+      operationId: getBrands
+      tags: [products]
+      summary: List brands
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Brands list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+    post:
+      operationId: createBrand
+      tags: [products]
+      summary: Create brand
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBrandRequest"
+      responses:
+        "201":
+          description: Brand created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+
+  /companies/{companyId}/brands/{brandId}:
+    patch:
+      operationId: updateBrand
+      tags: [products]
+      summary: Update brand
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBrandRequest"
+      responses:
+        "200":
+          description: Brand updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+    delete:
+      operationId: deleteBrand
+      tags: [products]
+      summary: Delete brand
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Brand deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/product-categories:
+    get:
+      operationId: getProductCategories
+      tags: [products]
+      summary: List product categories
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: parentOnly
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductCategory"
+    post:
+      operationId: createProductCategory
+      tags: [products]
+      summary: Create product category
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductCategoryRequest"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategory"
+
+  /companies/{companyId}/product-categories/{catId}:
+    patch:
+      operationId: updateProductCategory
+      tags: [products]
+      summary: Update product category
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: catId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductCategoryRequest"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategory"
+    delete:
+      operationId: deleteProductCategory
+      tags: [products]
+      summary: Delete product category
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: catId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/product-models:
+    get:
+      operationId: getProductModels
+      tags: [products]
+      summary: List product models
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: brandId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Models list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductModel"
+    post:
+      operationId: createProductModel
+      tags: [products]
+      summary: Create product model
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductModelRequest"
+      responses:
+        "201":
+          description: Model created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductModel"
+
+  /companies/{companyId}/product-models/{modelId}:
+    patch:
+      operationId: updateProductModel
+      tags: [products]
+      summary: Update product model
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductModelRequest"
+      responses:
+        "200":
+          description: Model updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductModel"
+    delete:
+      operationId: deleteProductModel
+      tags: [products]
+      summary: Delete product model
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Model deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   /companies/{companyId}/products:
     get:
       operationId: getProducts
@@ -378,6 +674,10 @@ paths:
           schema:
             type: string
         - name: category
+          in: query
+          schema:
+            type: string
+        - name: productType
           in: query
           schema:
             type: string
@@ -1361,6 +1661,107 @@ components:
         - type
         - name
 
+    Brand:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        name:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - name
+        - isActive
+        - createdAt
+
+    CreateBrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - name
+
+    ProductCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        name:
+          type: string
+        parentId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - name
+        - isActive
+        - createdAt
+
+    CreateProductCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        parentId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+      required:
+        - name
+
+    ProductModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        name:
+          type: string
+        brandId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - name
+        - isActive
+        - createdAt
+
+    CreateProductModelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        brandId:
+          type: ["integer", "null"]
+        isActive:
+          type: boolean
+      required:
+        - name
+
     Product:
       type: object
       properties:
@@ -1376,8 +1777,20 @@ components:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
+        subCategory:
+          type: ["string", "null"]
         brand:
           type: ["string", "null"]
+        brandId:
+          type: ["integer", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        subCategoryId:
+          type: ["integer", "null"]
+        model:
+          type: ["string", "null"]
+        modelId:
+          type: ["integer", "null"]
         unit:
           type: string
         productType:
@@ -1395,6 +1808,8 @@ components:
           type: number
         alertQuantity:
           type: ["number", "null"]
+        imageUrl:
+          type: ["string", "null"]
         description:
           type: ["string", "null"]
         isActive:
@@ -1426,8 +1841,20 @@ components:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
+        subCategory:
+          type: ["string", "null"]
         brand:
           type: ["string", "null"]
+        brandId:
+          type: ["integer", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        subCategoryId:
+          type: ["integer", "null"]
+        model:
+          type: ["string", "null"]
+        modelId:
+          type: ["integer", "null"]
         unit:
           type: string
         productType:
@@ -1443,8 +1870,12 @@ components:
           type: number
         alertQuantity:
           type: ["number", "null"]
+        imageUrl:
+          type: ["string", "null"]
         description:
           type: ["string", "null"]
+        isActive:
+          type: boolean
       required:
         - name
         - unit

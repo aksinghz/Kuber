@@ -573,6 +573,210 @@ export const DeleteContactResponse = zod.object({
 });
 
 /**
+ * @summary List brands
+ */
+export const GetBrandsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetBrandsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetBrandsResponse = zod.array(GetBrandsResponseItem);
+
+/**
+ * @summary Create brand
+ */
+export const CreateBrandParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateBrandBody = zod.object({
+  name: zod.string(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update brand
+ */
+export const UpdateBrandParams = zod.object({
+  companyId: zod.coerce.number(),
+  brandId: zod.coerce.number(),
+});
+
+export const UpdateBrandBody = zod.object({
+  name: zod.string(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateBrandResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete brand
+ */
+export const DeleteBrandParams = zod.object({
+  companyId: zod.coerce.number(),
+  brandId: zod.coerce.number(),
+});
+
+export const DeleteBrandResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary List product categories
+ */
+export const GetProductCategoriesParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetProductCategoriesQueryParams = zod.object({
+  parentOnly: zod.coerce.string().optional(),
+});
+
+export const GetProductCategoriesResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  parentId: zod.number().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetProductCategoriesResponse = zod.array(
+  GetProductCategoriesResponseItem,
+);
+
+/**
+ * @summary Create product category
+ */
+export const CreateProductCategoryParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateProductCategoryBody = zod.object({
+  name: zod.string(),
+  parentId: zod.number().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update product category
+ */
+export const UpdateProductCategoryParams = zod.object({
+  companyId: zod.coerce.number(),
+  catId: zod.coerce.number(),
+});
+
+export const UpdateProductCategoryBody = zod.object({
+  name: zod.string(),
+  parentId: zod.number().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductCategoryResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  parentId: zod.number().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete product category
+ */
+export const DeleteProductCategoryParams = zod.object({
+  companyId: zod.coerce.number(),
+  catId: zod.coerce.number(),
+});
+
+export const DeleteProductCategoryResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary List product models
+ */
+export const GetProductModelsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetProductModelsQueryParams = zod.object({
+  brandId: zod.coerce.number().optional(),
+});
+
+export const GetProductModelsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  brandId: zod.number().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetProductModelsResponse = zod.array(GetProductModelsResponseItem);
+
+/**
+ * @summary Create product model
+ */
+export const CreateProductModelParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateProductModelBody = zod.object({
+  name: zod.string(),
+  brandId: zod.number().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update product model
+ */
+export const UpdateProductModelParams = zod.object({
+  companyId: zod.coerce.number(),
+  modelId: zod.coerce.number(),
+});
+
+export const UpdateProductModelBody = zod.object({
+  name: zod.string(),
+  brandId: zod.number().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductModelResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  brandId: zod.number().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete product model
+ */
+export const DeleteProductModelParams = zod.object({
+  companyId: zod.coerce.number(),
+  modelId: zod.coerce.number(),
+});
+
+export const DeleteProductModelResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary List products
  */
 export const GetProductsParams = zod.object({
@@ -582,6 +786,7 @@ export const GetProductsParams = zod.object({
 export const GetProductsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
   category: zod.coerce.string().optional(),
+  productType: zod.coerce.string().optional(),
 });
 
 export const GetProductsResponseItem = zod.object({
@@ -591,7 +796,13 @@ export const GetProductsResponseItem = zod.object({
   sku: zod.string().nullish(),
   hsnCode: zod.string().nullish(),
   category: zod.string().nullish(),
+  subCategory: zod.string().nullish(),
   brand: zod.string().nullish(),
+  brandId: zod.number().nullish(),
+  categoryId: zod.number().nullish(),
+  subCategoryId: zod.number().nullish(),
+  model: zod.string().nullish(),
+  modelId: zod.number().nullish(),
   unit: zod.string(),
   productType: zod.enum(["single", "variant", "combo", "service"]),
   purchasePrice: zod.number(),
@@ -600,6 +811,7 @@ export const GetProductsResponseItem = zod.object({
   gstRate: zod.number(),
   currentStock: zod.number(),
   alertQuantity: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
   description: zod.string().nullish(),
   isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
@@ -618,7 +830,13 @@ export const CreateProductBody = zod.object({
   sku: zod.string().nullish(),
   hsnCode: zod.string().nullish(),
   category: zod.string().nullish(),
+  subCategory: zod.string().nullish(),
   brand: zod.string().nullish(),
+  brandId: zod.number().nullish(),
+  categoryId: zod.number().nullish(),
+  subCategoryId: zod.number().nullish(),
+  model: zod.string().nullish(),
+  modelId: zod.number().nullish(),
   unit: zod.string(),
   productType: zod.enum(["single", "variant", "combo", "service"]),
   purchasePrice: zod.number(),
@@ -626,7 +844,9 @@ export const CreateProductBody = zod.object({
   minSellingPrice: zod.number().nullish(),
   gstRate: zod.number(),
   alertQuantity: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
   description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
 });
 
 /**
@@ -644,7 +864,13 @@ export const GetProductResponse = zod.object({
   sku: zod.string().nullish(),
   hsnCode: zod.string().nullish(),
   category: zod.string().nullish(),
+  subCategory: zod.string().nullish(),
   brand: zod.string().nullish(),
+  brandId: zod.number().nullish(),
+  categoryId: zod.number().nullish(),
+  subCategoryId: zod.number().nullish(),
+  model: zod.string().nullish(),
+  modelId: zod.number().nullish(),
   unit: zod.string(),
   productType: zod.enum(["single", "variant", "combo", "service"]),
   purchasePrice: zod.number(),
@@ -653,6 +879,7 @@ export const GetProductResponse = zod.object({
   gstRate: zod.number(),
   currentStock: zod.number(),
   alertQuantity: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
   description: zod.string().nullish(),
   isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
@@ -671,7 +898,13 @@ export const UpdateProductBody = zod.object({
   sku: zod.string().nullish(),
   hsnCode: zod.string().nullish(),
   category: zod.string().nullish(),
+  subCategory: zod.string().nullish(),
   brand: zod.string().nullish(),
+  brandId: zod.number().nullish(),
+  categoryId: zod.number().nullish(),
+  subCategoryId: zod.number().nullish(),
+  model: zod.string().nullish(),
+  modelId: zod.number().nullish(),
   unit: zod.string(),
   productType: zod.enum(["single", "variant", "combo", "service"]),
   purchasePrice: zod.number(),
@@ -679,7 +912,9 @@ export const UpdateProductBody = zod.object({
   minSellingPrice: zod.number().nullish(),
   gstRate: zod.number(),
   alertQuantity: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
   description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
 });
 
 export const UpdateProductResponse = zod.object({
@@ -689,7 +924,13 @@ export const UpdateProductResponse = zod.object({
   sku: zod.string().nullish(),
   hsnCode: zod.string().nullish(),
   category: zod.string().nullish(),
+  subCategory: zod.string().nullish(),
   brand: zod.string().nullish(),
+  brandId: zod.number().nullish(),
+  categoryId: zod.number().nullish(),
+  subCategoryId: zod.number().nullish(),
+  model: zod.string().nullish(),
+  modelId: zod.number().nullish(),
   unit: zod.string(),
   productType: zod.enum(["single", "variant", "combo", "service"]),
   purchasePrice: zod.number(),
@@ -698,6 +939,7 @@ export const UpdateProductResponse = zod.object({
   gstRate: zod.number(),
   currentStock: zod.number(),
   alertQuantity: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
   description: zod.string().nullish(),
   isActive: zod.boolean(),
   createdAt: zod.coerce.date(),

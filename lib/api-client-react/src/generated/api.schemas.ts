@@ -360,6 +360,53 @@ export interface CreateContactRequest {
   creditLimit?: number | null;
 }
 
+export interface Brand {
+  id: number;
+  companyId: number;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateBrandRequest {
+  name: string;
+  isActive?: boolean;
+}
+
+export interface ProductCategory {
+  id: number;
+  companyId: number;
+  name: string;
+  /** @nullable */
+  parentId?: number | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateProductCategoryRequest {
+  name: string;
+  /** @nullable */
+  parentId?: number | null;
+  isActive?: boolean;
+}
+
+export interface ProductModel {
+  id: number;
+  companyId: number;
+  name: string;
+  /** @nullable */
+  brandId?: number | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateProductModelRequest {
+  name: string;
+  /** @nullable */
+  brandId?: number | null;
+  isActive?: boolean;
+}
+
 export type ProductProductType =
   (typeof ProductProductType)[keyof typeof ProductProductType];
 
@@ -381,7 +428,19 @@ export interface Product {
   /** @nullable */
   category?: string | null;
   /** @nullable */
+  subCategory?: string | null;
+  /** @nullable */
   brand?: string | null;
+  /** @nullable */
+  brandId?: number | null;
+  /** @nullable */
+  categoryId?: number | null;
+  /** @nullable */
+  subCategoryId?: number | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  modelId?: number | null;
   unit: string;
   productType: ProductProductType;
   purchasePrice: number;
@@ -392,6 +451,8 @@ export interface Product {
   currentStock: number;
   /** @nullable */
   alertQuantity?: number | null;
+  /** @nullable */
+  imageUrl?: string | null;
   /** @nullable */
   description?: string | null;
   isActive: boolean;
@@ -417,7 +478,19 @@ export interface CreateProductRequest {
   /** @nullable */
   category?: string | null;
   /** @nullable */
+  subCategory?: string | null;
+  /** @nullable */
   brand?: string | null;
+  /** @nullable */
+  brandId?: number | null;
+  /** @nullable */
+  categoryId?: number | null;
+  /** @nullable */
+  subCategoryId?: number | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  modelId?: number | null;
   unit: string;
   productType: CreateProductRequestProductType;
   purchasePrice: number;
@@ -428,7 +501,10 @@ export interface CreateProductRequest {
   /** @nullable */
   alertQuantity?: number | null;
   /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
   description?: string | null;
+  isActive?: boolean;
 }
 
 export interface InventoryItem {
@@ -641,9 +717,18 @@ export const GetContactsType = {
   franchise: "franchise",
 } as const;
 
+export type GetProductCategoriesParams = {
+  parentOnly?: string;
+};
+
+export type GetProductModelsParams = {
+  brandId?: number;
+};
+
 export type GetProductsParams = {
   search?: string;
   category?: string;
+  productType?: string;
 };
 
 export type GetSalesParams = {

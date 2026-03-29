@@ -9,4 +9,5 @@
 export type GetProductsParams = {
   search?: string;
   category?: string;
+  productType?: string;
 };

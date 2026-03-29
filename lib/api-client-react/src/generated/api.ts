@@ -17,12 +17,16 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  Brand,
   Company,
   Contact,
+  CreateBrandRequest,
   CreateCompanyRequest,
   CreateContactRequest,
   CreateEmployeeRequest,
   CreateExpenseRequest,
+  CreateProductCategoryRequest,
+  CreateProductModelRequest,
   CreateProductRequest,
   CreatePurchaseRequest,
   CreateSaleRequest,
@@ -32,6 +36,8 @@ import type {
   Expense,
   GetContactsParams,
   GetDashboardParams,
+  GetProductCategoriesParams,
+  GetProductModelsParams,
   GetProductsParams,
   GetPurchasesParams,
   GetSalesParams,
@@ -40,6 +46,8 @@ import type {
   LoginRequest,
   LoginResponse,
   Product,
+  ProductCategory,
+  ProductModel,
   Purchase,
   Sale,
   StockAdjustmentRequest,
@@ -1461,6 +1469,1180 @@ export const useDeleteContact = <
   TContext
 > => {
   return useMutation(getDeleteContactMutationOptions(options));
+};
+
+/**
+ * @summary List brands
+ */
+export const getGetBrandsUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/brands`;
+};
+
+export const getBrands = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<Brand[]> => {
+  return customFetch<Brand[]>(getGetBrandsUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBrandsQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/brands`] as const;
+};
+
+export const getGetBrandsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBrands>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBrands>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBrandsQueryKey(companyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBrands>>> = ({
+    signal,
+  }) => getBrands(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getBrands>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetBrandsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBrands>>
+>;
+export type GetBrandsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List brands
+ */
+
+export function useGetBrands<
+  TData = Awaited<ReturnType<typeof getBrands>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBrands>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBrandsQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create brand
+ */
+export const getCreateBrandUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/brands`;
+};
+
+export const createBrand = async (
+  companyId: number,
+  createBrandRequest: CreateBrandRequest,
+  options?: RequestInit,
+): Promise<Brand> => {
+  return customFetch<Brand>(getCreateBrandUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBrandRequest),
+  });
+};
+
+export const getCreateBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBrand>>,
+    TError,
+    { companyId: number; data: BodyType<CreateBrandRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createBrand>>,
+  TError,
+  { companyId: number; data: BodyType<CreateBrandRequest> },
+  TContext
+> => {
+  const mutationKey = ["createBrand"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createBrand>>,
+    { companyId: number; data: BodyType<CreateBrandRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createBrand(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createBrand>>
+>;
+export type CreateBrandMutationBody = BodyType<CreateBrandRequest>;
+export type CreateBrandMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create brand
+ */
+export const useCreateBrand = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBrand>>,
+    TError,
+    { companyId: number; data: BodyType<CreateBrandRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createBrand>>,
+  TError,
+  { companyId: number; data: BodyType<CreateBrandRequest> },
+  TContext
+> => {
+  return useMutation(getCreateBrandMutationOptions(options));
+};
+
+/**
+ * @summary Update brand
+ */
+export const getUpdateBrandUrl = (companyId: number, brandId: number) => {
+  return `/api/companies/${companyId}/brands/${brandId}`;
+};
+
+export const updateBrand = async (
+  companyId: number,
+  brandId: number,
+  createBrandRequest: CreateBrandRequest,
+  options?: RequestInit,
+): Promise<Brand> => {
+  return customFetch<Brand>(getUpdateBrandUrl(companyId, brandId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBrandRequest),
+  });
+};
+
+export const getUpdateBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBrand>>,
+    TError,
+    { companyId: number; brandId: number; data: BodyType<CreateBrandRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateBrand>>,
+  TError,
+  { companyId: number; brandId: number; data: BodyType<CreateBrandRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateBrand"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateBrand>>,
+    { companyId: number; brandId: number; data: BodyType<CreateBrandRequest> }
+  > = (props) => {
+    const { companyId, brandId, data } = props ?? {};
+
+    return updateBrand(companyId, brandId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateBrand>>
+>;
+export type UpdateBrandMutationBody = BodyType<CreateBrandRequest>;
+export type UpdateBrandMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update brand
+ */
+export const useUpdateBrand = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBrand>>,
+    TError,
+    { companyId: number; brandId: number; data: BodyType<CreateBrandRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateBrand>>,
+  TError,
+  { companyId: number; brandId: number; data: BodyType<CreateBrandRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateBrandMutationOptions(options));
+};
+
+/**
+ * @summary Delete brand
+ */
+export const getDeleteBrandUrl = (companyId: number, brandId: number) => {
+  return `/api/companies/${companyId}/brands/${brandId}`;
+};
+
+export const deleteBrand = async (
+  companyId: number,
+  brandId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteBrandUrl(companyId, brandId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBrand>>,
+    TError,
+    { companyId: number; brandId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteBrand>>,
+  TError,
+  { companyId: number; brandId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteBrand"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteBrand>>,
+    { companyId: number; brandId: number }
+  > = (props) => {
+    const { companyId, brandId } = props ?? {};
+
+    return deleteBrand(companyId, brandId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteBrand>>
+>;
+
+export type DeleteBrandMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete brand
+ */
+export const useDeleteBrand = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBrand>>,
+    TError,
+    { companyId: number; brandId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteBrand>>,
+  TError,
+  { companyId: number; brandId: number },
+  TContext
+> => {
+  return useMutation(getDeleteBrandMutationOptions(options));
+};
+
+/**
+ * @summary List product categories
+ */
+export const getGetProductCategoriesUrl = (
+  companyId: number,
+  params?: GetProductCategoriesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/product-categories?${stringifiedParams}`
+    : `/api/companies/${companyId}/product-categories`;
+};
+
+export const getProductCategories = async (
+  companyId: number,
+  params?: GetProductCategoriesParams,
+  options?: RequestInit,
+): Promise<ProductCategory[]> => {
+  return customFetch<ProductCategory[]>(
+    getGetProductCategoriesUrl(companyId, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProductCategoriesQueryKey = (
+  companyId: number,
+  params?: GetProductCategoriesParams,
+) => {
+  return [
+    `/api/companies/${companyId}/product-categories`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetProductCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProductCategories>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductCategoriesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductCategories>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetProductCategoriesQueryKey(companyId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProductCategories>>
+  > = ({ signal }) =>
+    getProductCategories(companyId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProductCategories>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProductCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProductCategories>>
+>;
+export type GetProductCategoriesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List product categories
+ */
+
+export function useGetProductCategories<
+  TData = Awaited<ReturnType<typeof getProductCategories>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductCategoriesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductCategories>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProductCategoriesQueryOptions(
+    companyId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create product category
+ */
+export const getCreateProductCategoryUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/product-categories`;
+};
+
+export const createProductCategory = async (
+  companyId: number,
+  createProductCategoryRequest: CreateProductCategoryRequest,
+  options?: RequestInit,
+): Promise<ProductCategory> => {
+  return customFetch<ProductCategory>(getCreateProductCategoryUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProductCategoryRequest),
+  });
+};
+
+export const getCreateProductCategoryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductCategory>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductCategoryRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProductCategory>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductCategoryRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProductCategory"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProductCategory>>,
+    { companyId: number; data: BodyType<CreateProductCategoryRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createProductCategory(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProductCategory>>
+>;
+export type CreateProductCategoryMutationBody =
+  BodyType<CreateProductCategoryRequest>;
+export type CreateProductCategoryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create product category
+ */
+export const useCreateProductCategory = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductCategory>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductCategoryRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProductCategory>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductCategoryRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProductCategoryMutationOptions(options));
+};
+
+/**
+ * @summary Update product category
+ */
+export const getUpdateProductCategoryUrl = (
+  companyId: number,
+  catId: number,
+) => {
+  return `/api/companies/${companyId}/product-categories/${catId}`;
+};
+
+export const updateProductCategory = async (
+  companyId: number,
+  catId: number,
+  createProductCategoryRequest: CreateProductCategoryRequest,
+  options?: RequestInit,
+): Promise<ProductCategory> => {
+  return customFetch<ProductCategory>(
+    getUpdateProductCategoryUrl(companyId, catId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createProductCategoryRequest),
+    },
+  );
+};
+
+export const getUpdateProductCategoryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductCategory>>,
+    TError,
+    {
+      companyId: number;
+      catId: number;
+      data: BodyType<CreateProductCategoryRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProductCategory>>,
+  TError,
+  {
+    companyId: number;
+    catId: number;
+    data: BodyType<CreateProductCategoryRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateProductCategory"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProductCategory>>,
+    {
+      companyId: number;
+      catId: number;
+      data: BodyType<CreateProductCategoryRequest>;
+    }
+  > = (props) => {
+    const { companyId, catId, data } = props ?? {};
+
+    return updateProductCategory(companyId, catId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProductCategory>>
+>;
+export type UpdateProductCategoryMutationBody =
+  BodyType<CreateProductCategoryRequest>;
+export type UpdateProductCategoryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update product category
+ */
+export const useUpdateProductCategory = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductCategory>>,
+    TError,
+    {
+      companyId: number;
+      catId: number;
+      data: BodyType<CreateProductCategoryRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProductCategory>>,
+  TError,
+  {
+    companyId: number;
+    catId: number;
+    data: BodyType<CreateProductCategoryRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateProductCategoryMutationOptions(options));
+};
+
+/**
+ * @summary Delete product category
+ */
+export const getDeleteProductCategoryUrl = (
+  companyId: number,
+  catId: number,
+) => {
+  return `/api/companies/${companyId}/product-categories/${catId}`;
+};
+
+export const deleteProductCategory = async (
+  companyId: number,
+  catId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteProductCategoryUrl(companyId, catId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteProductCategoryMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductCategory>>,
+    TError,
+    { companyId: number; catId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProductCategory>>,
+  TError,
+  { companyId: number; catId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProductCategory"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProductCategory>>,
+    { companyId: number; catId: number }
+  > = (props) => {
+    const { companyId, catId } = props ?? {};
+
+    return deleteProductCategory(companyId, catId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProductCategory>>
+>;
+
+export type DeleteProductCategoryMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete product category
+ */
+export const useDeleteProductCategory = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductCategory>>,
+    TError,
+    { companyId: number; catId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProductCategory>>,
+  TError,
+  { companyId: number; catId: number },
+  TContext
+> => {
+  return useMutation(getDeleteProductCategoryMutationOptions(options));
+};
+
+/**
+ * @summary List product models
+ */
+export const getGetProductModelsUrl = (
+  companyId: number,
+  params?: GetProductModelsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/product-models?${stringifiedParams}`
+    : `/api/companies/${companyId}/product-models`;
+};
+
+export const getProductModels = async (
+  companyId: number,
+  params?: GetProductModelsParams,
+  options?: RequestInit,
+): Promise<ProductModel[]> => {
+  return customFetch<ProductModel[]>(
+    getGetProductModelsUrl(companyId, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProductModelsQueryKey = (
+  companyId: number,
+  params?: GetProductModelsParams,
+) => {
+  return [
+    `/api/companies/${companyId}/product-models`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetProductModelsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProductModels>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductModelsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductModels>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProductModelsQueryKey(companyId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProductModels>>
+  > = ({ signal }) =>
+    getProductModels(companyId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProductModels>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProductModelsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProductModels>>
+>;
+export type GetProductModelsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List product models
+ */
+
+export function useGetProductModels<
+  TData = Awaited<ReturnType<typeof getProductModels>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductModelsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductModels>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProductModelsQueryOptions(
+    companyId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create product model
+ */
+export const getCreateProductModelUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/product-models`;
+};
+
+export const createProductModel = async (
+  companyId: number,
+  createProductModelRequest: CreateProductModelRequest,
+  options?: RequestInit,
+): Promise<ProductModel> => {
+  return customFetch<ProductModel>(getCreateProductModelUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProductModelRequest),
+  });
+};
+
+export const getCreateProductModelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductModel>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductModelRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProductModel>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductModelRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProductModel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProductModel>>,
+    { companyId: number; data: BodyType<CreateProductModelRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createProductModel(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProductModelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProductModel>>
+>;
+export type CreateProductModelMutationBody =
+  BodyType<CreateProductModelRequest>;
+export type CreateProductModelMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create product model
+ */
+export const useCreateProductModel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductModel>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductModelRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProductModel>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductModelRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProductModelMutationOptions(options));
+};
+
+/**
+ * @summary Update product model
+ */
+export const getUpdateProductModelUrl = (
+  companyId: number,
+  modelId: number,
+) => {
+  return `/api/companies/${companyId}/product-models/${modelId}`;
+};
+
+export const updateProductModel = async (
+  companyId: number,
+  modelId: number,
+  createProductModelRequest: CreateProductModelRequest,
+  options?: RequestInit,
+): Promise<ProductModel> => {
+  return customFetch<ProductModel>(
+    getUpdateProductModelUrl(companyId, modelId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createProductModelRequest),
+    },
+  );
+};
+
+export const getUpdateProductModelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductModel>>,
+    TError,
+    {
+      companyId: number;
+      modelId: number;
+      data: BodyType<CreateProductModelRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProductModel>>,
+  TError,
+  {
+    companyId: number;
+    modelId: number;
+    data: BodyType<CreateProductModelRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateProductModel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProductModel>>,
+    {
+      companyId: number;
+      modelId: number;
+      data: BodyType<CreateProductModelRequest>;
+    }
+  > = (props) => {
+    const { companyId, modelId, data } = props ?? {};
+
+    return updateProductModel(companyId, modelId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProductModelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProductModel>>
+>;
+export type UpdateProductModelMutationBody =
+  BodyType<CreateProductModelRequest>;
+export type UpdateProductModelMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update product model
+ */
+export const useUpdateProductModel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductModel>>,
+    TError,
+    {
+      companyId: number;
+      modelId: number;
+      data: BodyType<CreateProductModelRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProductModel>>,
+  TError,
+  {
+    companyId: number;
+    modelId: number;
+    data: BodyType<CreateProductModelRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateProductModelMutationOptions(options));
+};
+
+/**
+ * @summary Delete product model
+ */
+export const getDeleteProductModelUrl = (
+  companyId: number,
+  modelId: number,
+) => {
+  return `/api/companies/${companyId}/product-models/${modelId}`;
+};
+
+export const deleteProductModel = async (
+  companyId: number,
+  modelId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteProductModelUrl(companyId, modelId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteProductModelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductModel>>,
+    TError,
+    { companyId: number; modelId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProductModel>>,
+  TError,
+  { companyId: number; modelId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProductModel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProductModel>>,
+    { companyId: number; modelId: number }
+  > = (props) => {
+    const { companyId, modelId } = props ?? {};
+
+    return deleteProductModel(companyId, modelId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProductModelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProductModel>>
+>;
+
+export type DeleteProductModelMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete product model
+ */
+export const useDeleteProductModel = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductModel>>,
+    TError,
+    { companyId: number; modelId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProductModel>>,
+  TError,
+  { companyId: number; modelId: number },
+  TContext
+> => {
+  return useMutation(getDeleteProductModelMutationOptions(options));
 };
 
 /**

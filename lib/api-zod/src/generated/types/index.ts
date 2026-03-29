@@ -6,15 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./brand";
 export * from "./company";
 export * from "./contact";
 export * from "./contactType";
+export * from "./createBrandRequest";
 export * from "./createCompanyRequest";
 export * from "./createContactRequest";
 export * from "./createContactRequestType";
 export * from "./createEmployeeRequest";
 export * from "./createExpenseRequest";
 export * from "./createExpenseRequestPaymentMode";
+export * from "./createProductCategoryRequest";
+export * from "./createProductModelRequest";
 export * from "./createProductRequest";
 export * from "./createProductRequestProductType";
 export * from "./createPurchaseRequest";
@@ -32,6 +36,8 @@ export * from "./getContactsParams";
 export * from "./getContactsType";
 export * from "./getDashboardParams";
 export * from "./getDashboardPeriod";
+export * from "./getProductCategoriesParams";
+export * from "./getProductModelsParams";
 export * from "./getProductsParams";
 export * from "./getPurchasesParams";
 export * from "./getPurchasesStatus";
@@ -43,6 +49,8 @@ export * from "./loginRequest";
 export * from "./loginResponse";
 export * from "./monthlyData";
 export * from "./product";
+export * from "./productCategory";
+export * from "./productModel";
 export * from "./productProductType";
 export * from "./purchase";
 export * from "./purchaseItem";

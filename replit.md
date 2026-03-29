@@ -49,7 +49,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `login.tsx` — Login form
 - `dashboard.tsx` — KPI cards + bar chart + recent sales
 - `contacts.tsx` — CRM contacts table + create/delete
-- `products.tsx` — Product master table + create/delete
+- `products.tsx` — Full product module with tabs: Products (All/Single/Variant/Combo/Service), Brand List, Category List (with sub-categories), Model List. Fields: SKU, Unit, Brand, Category/Sub-Cat, Model, Alert Qty, Image URL, Purchase/Selling/Min Selling Price, GST/Tax, Description
 - `inventory.tsx` — Stock tracking + adjustment dialog
 - `sales.tsx` — Invoice list + create invoice with line items
 - `purchases.tsx` — Purchase order list (view only)

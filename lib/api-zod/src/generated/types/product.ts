@@ -18,7 +18,19 @@ export interface Product {
   /** @nullable */
   category?: string | null;
   /** @nullable */
+  subCategory?: string | null;
+  /** @nullable */
   brand?: string | null;
+  /** @nullable */
+  brandId?: number | null;
+  /** @nullable */
+  categoryId?: number | null;
+  /** @nullable */
+  subCategoryId?: number | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  modelId?: number | null;
   unit: string;
   productType: ProductProductType;
   purchasePrice: number;
@@ -29,6 +41,8 @@ export interface Product {
   currentStock: number;
   /** @nullable */
   alertQuantity?: number | null;
+  /** @nullable */
+  imageUrl?: string | null;
   /** @nullable */
   description?: string | null;
   isActive: boolean;
