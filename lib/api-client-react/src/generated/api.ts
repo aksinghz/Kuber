@@ -18,6 +18,8 @@ import type {
 
 import type {
   ActivityLogListResponse,
+  AddProjectMemberBody,
+  AddTeamMemberBody,
   Branch,
   Brand,
   BulkImportSerialsRequest,
@@ -29,6 +31,7 @@ import type {
   CreateBrandRequest,
   CreateCompanyRequest,
   CreateContactRequest,
+  CreateCustomFieldRequest,
   CreateEmployeeRequest,
   CreateExpenseRequest,
   CreateLeadActivityRequest,
@@ -37,11 +40,15 @@ import type {
   CreateProductModelRequest,
   CreateProductRequest,
   CreateProductSerialRequest,
+  CreateProjectRequest,
   CreatePurchaseRequest,
   CreateQuotationRequest,
   CreateSaleRequest,
+  CreateTaskRequest,
+  CreateTeamRequest,
   CreateUserRequest,
   CreateWarehouseRequest,
+  CustomField,
   DashboardData,
   Employee,
   ErrorResponse,
@@ -59,6 +66,7 @@ import type {
   GetPurchasesParams,
   GetSalesParams,
   GetStockMovementsParams,
+  GetTasksParams,
   GetWarehousesParams,
   HealthStatus,
   InventoryItem,
@@ -72,13 +80,19 @@ import type {
   ProductCosting,
   ProductModel,
   ProductSerial,
+  Project,
+  ProjectMember,
   Purchase,
   Quotation,
   ReceivePORequest,
   Sale,
+  SeedProjects200,
   StockAdjustmentRequest,
   StockMovement,
   SuccessResponse,
+  Task,
+  Team,
+  TeamMember,
   TransferStockRequest,
   UpdateCompanyRequest,
   UpdateLeadRequest,
@@ -8471,4 +8485,2150 @@ export const useDeleteEmployee = <
   TContext
 > => {
   return useMutation(getDeleteEmployeeMutationOptions(options));
+};
+
+/**
+ * @summary Get all teams for a company
+ */
+export const getGetTeamsUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/teams`;
+};
+
+export const getTeams = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<Team[]> => {
+  return customFetch<Team[]>(getGetTeamsUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTeamsQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/teams`] as const;
+};
+
+export const getGetTeamsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTeams>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTeams>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTeamsQueryKey(companyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeams>>> = ({
+    signal,
+  }) => getTeams(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTeams>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetTeamsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTeams>>
+>;
+export type GetTeamsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all teams for a company
+ */
+
+export function useGetTeams<
+  TData = Awaited<ReturnType<typeof getTeams>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTeams>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTeamsQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a team
+ */
+export const getCreateTeamUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/teams`;
+};
+
+export const createTeam = async (
+  companyId: number,
+  createTeamRequest: CreateTeamRequest,
+  options?: RequestInit,
+): Promise<Team> => {
+  return customFetch<Team>(getCreateTeamUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTeamRequest),
+  });
+};
+
+export const getCreateTeamMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTeam>>,
+    TError,
+    { companyId: number; data: BodyType<CreateTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTeam>>,
+  TError,
+  { companyId: number; data: BodyType<CreateTeamRequest> },
+  TContext
+> => {
+  const mutationKey = ["createTeam"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTeam>>,
+    { companyId: number; data: BodyType<CreateTeamRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createTeam(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTeamMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTeam>>
+>;
+export type CreateTeamMutationBody = BodyType<CreateTeamRequest>;
+export type CreateTeamMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a team
+ */
+export const useCreateTeam = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTeam>>,
+    TError,
+    { companyId: number; data: BodyType<CreateTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTeam>>,
+  TError,
+  { companyId: number; data: BodyType<CreateTeamRequest> },
+  TContext
+> => {
+  return useMutation(getCreateTeamMutationOptions(options));
+};
+
+/**
+ * @summary Update a team
+ */
+export const getUpdateTeamUrl = (companyId: number, teamId: number) => {
+  return `/api/companies/${companyId}/teams/${teamId}`;
+};
+
+export const updateTeam = async (
+  companyId: number,
+  teamId: number,
+  createTeamRequest: CreateTeamRequest,
+  options?: RequestInit,
+): Promise<Team> => {
+  return customFetch<Team>(getUpdateTeamUrl(companyId, teamId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTeamRequest),
+  });
+};
+
+export const getUpdateTeamMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTeam>>,
+    TError,
+    { companyId: number; teamId: number; data: BodyType<CreateTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTeam>>,
+  TError,
+  { companyId: number; teamId: number; data: BodyType<CreateTeamRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateTeam"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTeam>>,
+    { companyId: number; teamId: number; data: BodyType<CreateTeamRequest> }
+  > = (props) => {
+    const { companyId, teamId, data } = props ?? {};
+
+    return updateTeam(companyId, teamId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTeamMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTeam>>
+>;
+export type UpdateTeamMutationBody = BodyType<CreateTeamRequest>;
+export type UpdateTeamMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a team
+ */
+export const useUpdateTeam = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTeam>>,
+    TError,
+    { companyId: number; teamId: number; data: BodyType<CreateTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTeam>>,
+  TError,
+  { companyId: number; teamId: number; data: BodyType<CreateTeamRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateTeamMutationOptions(options));
+};
+
+/**
+ * @summary Delete a team
+ */
+export const getDeleteTeamUrl = (companyId: number, teamId: number) => {
+  return `/api/companies/${companyId}/teams/${teamId}`;
+};
+
+export const deleteTeam = async (
+  companyId: number,
+  teamId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteTeamUrl(companyId, teamId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteTeamMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTeam>>,
+    TError,
+    { companyId: number; teamId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTeam>>,
+  TError,
+  { companyId: number; teamId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteTeam"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTeam>>,
+    { companyId: number; teamId: number }
+  > = (props) => {
+    const { companyId, teamId } = props ?? {};
+
+    return deleteTeam(companyId, teamId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteTeamMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTeam>>
+>;
+
+export type DeleteTeamMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a team
+ */
+export const useDeleteTeam = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTeam>>,
+    TError,
+    { companyId: number; teamId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTeam>>,
+  TError,
+  { companyId: number; teamId: number },
+  TContext
+> => {
+  return useMutation(getDeleteTeamMutationOptions(options));
+};
+
+/**
+ * @summary Add a member to a team
+ */
+export const getAddTeamMemberUrl = (companyId: number, teamId: number) => {
+  return `/api/companies/${companyId}/teams/${teamId}/members`;
+};
+
+export const addTeamMember = async (
+  companyId: number,
+  teamId: number,
+  addTeamMemberBody: AddTeamMemberBody,
+  options?: RequestInit,
+): Promise<TeamMember> => {
+  return customFetch<TeamMember>(getAddTeamMemberUrl(companyId, teamId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addTeamMemberBody),
+  });
+};
+
+export const getAddTeamMemberMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addTeamMember>>,
+    TError,
+    { companyId: number; teamId: number; data: BodyType<AddTeamMemberBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addTeamMember>>,
+  TError,
+  { companyId: number; teamId: number; data: BodyType<AddTeamMemberBody> },
+  TContext
+> => {
+  const mutationKey = ["addTeamMember"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addTeamMember>>,
+    { companyId: number; teamId: number; data: BodyType<AddTeamMemberBody> }
+  > = (props) => {
+    const { companyId, teamId, data } = props ?? {};
+
+    return addTeamMember(companyId, teamId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddTeamMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addTeamMember>>
+>;
+export type AddTeamMemberMutationBody = BodyType<AddTeamMemberBody>;
+export type AddTeamMemberMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a member to a team
+ */
+export const useAddTeamMember = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addTeamMember>>,
+    TError,
+    { companyId: number; teamId: number; data: BodyType<AddTeamMemberBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addTeamMember>>,
+  TError,
+  { companyId: number; teamId: number; data: BodyType<AddTeamMemberBody> },
+  TContext
+> => {
+  return useMutation(getAddTeamMemberMutationOptions(options));
+};
+
+/**
+ * @summary Remove a team member
+ */
+export const getRemoveTeamMemberUrl = (
+  companyId: number,
+  teamId: number,
+  memberId: number,
+) => {
+  return `/api/companies/${companyId}/teams/${teamId}/members/${memberId}`;
+};
+
+export const removeTeamMember = async (
+  companyId: number,
+  teamId: number,
+  memberId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getRemoveTeamMemberUrl(companyId, teamId, memberId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveTeamMemberMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeTeamMember>>,
+    TError,
+    { companyId: number; teamId: number; memberId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeTeamMember>>,
+  TError,
+  { companyId: number; teamId: number; memberId: number },
+  TContext
+> => {
+  const mutationKey = ["removeTeamMember"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeTeamMember>>,
+    { companyId: number; teamId: number; memberId: number }
+  > = (props) => {
+    const { companyId, teamId, memberId } = props ?? {};
+
+    return removeTeamMember(companyId, teamId, memberId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveTeamMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeTeamMember>>
+>;
+
+export type RemoveTeamMemberMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Remove a team member
+ */
+export const useRemoveTeamMember = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeTeamMember>>,
+    TError,
+    { companyId: number; teamId: number; memberId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeTeamMember>>,
+  TError,
+  { companyId: number; teamId: number; memberId: number },
+  TContext
+> => {
+  return useMutation(getRemoveTeamMemberMutationOptions(options));
+};
+
+/**
+ * @summary Get all projects for a company
+ */
+export const getGetProjectsUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/projects`;
+};
+
+export const getProjects = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<Project[]> => {
+  return customFetch<Project[]>(getGetProjectsUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProjectsQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/projects`] as const;
+};
+
+export const getGetProjectsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjects>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjects>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProjectsQueryKey(companyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjects>>> = ({
+    signal,
+  }) => getProjects(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProjects>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjects>>
+>;
+export type GetProjectsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all projects for a company
+ */
+
+export function useGetProjects<
+  TData = Awaited<ReturnType<typeof getProjects>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjects>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectsQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a project
+ */
+export const getCreateProjectUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/projects`;
+};
+
+export const createProject = async (
+  companyId: number,
+  createProjectRequest: CreateProjectRequest,
+  options?: RequestInit,
+): Promise<Project> => {
+  return customFetch<Project>(getCreateProjectUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProjectRequest),
+  });
+};
+
+export const getCreateProjectMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProject>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProjectRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProject>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProjectRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProject>>,
+    { companyId: number; data: BodyType<CreateProjectRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createProject(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProject>>
+>;
+export type CreateProjectMutationBody = BodyType<CreateProjectRequest>;
+export type CreateProjectMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a project
+ */
+export const useCreateProject = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProject>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProjectRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProject>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProjectRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProjectMutationOptions(options));
+};
+
+/**
+ * @summary Get a single project
+ */
+export const getGetProjectUrl = (companyId: number, projectId: number) => {
+  return `/api/companies/${companyId}/projects/${projectId}`;
+};
+
+export const getProject = async (
+  companyId: number,
+  projectId: number,
+  options?: RequestInit,
+): Promise<Project> => {
+  return customFetch<Project>(getGetProjectUrl(companyId, projectId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProjectQueryKey = (companyId: number, projectId: number) => {
+  return [`/api/companies/${companyId}/projects/${projectId}`] as const;
+};
+
+export const getGetProjectQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProject>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProjectQueryKey(companyId, projectId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProject>>> = ({
+    signal,
+  }) => getProject(companyId, projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(companyId && projectId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProject>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProject>>
+>;
+export type GetProjectQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a single project
+ */
+
+export function useGetProject<
+  TData = Awaited<ReturnType<typeof getProject>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectQueryOptions(companyId, projectId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a project
+ */
+export const getUpdateProjectUrl = (companyId: number, projectId: number) => {
+  return `/api/companies/${companyId}/projects/${projectId}`;
+};
+
+export const updateProject = async (
+  companyId: number,
+  projectId: number,
+  createProjectRequest: CreateProjectRequest,
+  options?: RequestInit,
+): Promise<Project> => {
+  return customFetch<Project>(getUpdateProjectUrl(companyId, projectId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProjectRequest),
+  });
+};
+
+export const getUpdateProjectMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProject>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateProjectRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProject>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<CreateProjectRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProject>>,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateProjectRequest>;
+    }
+  > = (props) => {
+    const { companyId, projectId, data } = props ?? {};
+
+    return updateProject(companyId, projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProject>>
+>;
+export type UpdateProjectMutationBody = BodyType<CreateProjectRequest>;
+export type UpdateProjectMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a project
+ */
+export const useUpdateProject = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProject>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateProjectRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProject>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<CreateProjectRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateProjectMutationOptions(options));
+};
+
+/**
+ * @summary Delete a project
+ */
+export const getDeleteProjectUrl = (companyId: number, projectId: number) => {
+  return `/api/companies/${companyId}/projects/${projectId}`;
+};
+
+export const deleteProject = async (
+  companyId: number,
+  projectId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteProjectUrl(companyId, projectId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteProjectMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProject>>,
+    TError,
+    { companyId: number; projectId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProject>>,
+  TError,
+  { companyId: number; projectId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProject"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProject>>,
+    { companyId: number; projectId: number }
+  > = (props) => {
+    const { companyId, projectId } = props ?? {};
+
+    return deleteProject(companyId, projectId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProject>>
+>;
+
+export type DeleteProjectMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a project
+ */
+export const useDeleteProject = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProject>>,
+    TError,
+    { companyId: number; projectId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProject>>,
+  TError,
+  { companyId: number; projectId: number },
+  TContext
+> => {
+  return useMutation(getDeleteProjectMutationOptions(options));
+};
+
+/**
+ * @summary Add member/team to a project
+ */
+export const getAddProjectMemberUrl = (
+  companyId: number,
+  projectId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/members`;
+};
+
+export const addProjectMember = async (
+  companyId: number,
+  projectId: number,
+  addProjectMemberBody: AddProjectMemberBody,
+  options?: RequestInit,
+): Promise<ProjectMember> => {
+  return customFetch<ProjectMember>(
+    getAddProjectMemberUrl(companyId, projectId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(addProjectMemberBody),
+    },
+  );
+};
+
+export const getAddProjectMemberMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addProjectMember>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<AddProjectMemberBody>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addProjectMember>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<AddProjectMemberBody>;
+  },
+  TContext
+> => {
+  const mutationKey = ["addProjectMember"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addProjectMember>>,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<AddProjectMemberBody>;
+    }
+  > = (props) => {
+    const { companyId, projectId, data } = props ?? {};
+
+    return addProjectMember(companyId, projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddProjectMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addProjectMember>>
+>;
+export type AddProjectMemberMutationBody = BodyType<AddProjectMemberBody>;
+export type AddProjectMemberMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add member/team to a project
+ */
+export const useAddProjectMember = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addProjectMember>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<AddProjectMemberBody>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addProjectMember>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<AddProjectMemberBody>;
+  },
+  TContext
+> => {
+  return useMutation(getAddProjectMemberMutationOptions(options));
+};
+
+/**
+ * @summary Remove a project member
+ */
+export const getRemoveProjectMemberUrl = (
+  companyId: number,
+  projectId: number,
+  memberId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/members/${memberId}`;
+};
+
+export const removeProjectMember = async (
+  companyId: number,
+  projectId: number,
+  memberId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getRemoveProjectMemberUrl(companyId, projectId, memberId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveProjectMemberMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeProjectMember>>,
+    TError,
+    { companyId: number; projectId: number; memberId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeProjectMember>>,
+  TError,
+  { companyId: number; projectId: number; memberId: number },
+  TContext
+> => {
+  const mutationKey = ["removeProjectMember"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeProjectMember>>,
+    { companyId: number; projectId: number; memberId: number }
+  > = (props) => {
+    const { companyId, projectId, memberId } = props ?? {};
+
+    return removeProjectMember(companyId, projectId, memberId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveProjectMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeProjectMember>>
+>;
+
+export type RemoveProjectMemberMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Remove a project member
+ */
+export const useRemoveProjectMember = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeProjectMember>>,
+    TError,
+    { companyId: number; projectId: number; memberId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeProjectMember>>,
+  TError,
+  { companyId: number; projectId: number; memberId: number },
+  TContext
+> => {
+  return useMutation(getRemoveProjectMemberMutationOptions(options));
+};
+
+/**
+ * @summary Get tasks for a project
+ */
+export const getGetTasksUrl = (
+  companyId: number,
+  projectId: number,
+  params?: GetTasksParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/projects/${projectId}/tasks?${stringifiedParams}`
+    : `/api/companies/${companyId}/projects/${projectId}/tasks`;
+};
+
+export const getTasks = async (
+  companyId: number,
+  projectId: number,
+  params?: GetTasksParams,
+  options?: RequestInit,
+): Promise<Task[]> => {
+  return customFetch<Task[]>(getGetTasksUrl(companyId, projectId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTasksQueryKey = (
+  companyId: number,
+  projectId: number,
+  params?: GetTasksParams,
+) => {
+  return [
+    `/api/companies/${companyId}/projects/${projectId}/tasks`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetTasksQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTasks>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  params?: GetTasksParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTasks>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetTasksQueryKey(companyId, projectId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTasks>>> = ({
+    signal,
+  }) => getTasks(companyId, projectId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(companyId && projectId),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTasks>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetTasksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTasks>>
+>;
+export type GetTasksQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get tasks for a project
+ */
+
+export function useGetTasks<
+  TData = Awaited<ReturnType<typeof getTasks>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  params?: GetTasksParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTasks>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTasksQueryOptions(
+    companyId,
+    projectId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a task
+ */
+export const getCreateTaskUrl = (companyId: number, projectId: number) => {
+  return `/api/companies/${companyId}/projects/${projectId}/tasks`;
+};
+
+export const createTask = async (
+  companyId: number,
+  projectId: number,
+  createTaskRequest: CreateTaskRequest,
+  options?: RequestInit,
+): Promise<Task> => {
+  return customFetch<Task>(getCreateTaskUrl(companyId, projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTaskRequest),
+  });
+};
+
+export const getCreateTaskMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTask>>,
+    TError,
+    { companyId: number; projectId: number; data: BodyType<CreateTaskRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTask>>,
+  TError,
+  { companyId: number; projectId: number; data: BodyType<CreateTaskRequest> },
+  TContext
+> => {
+  const mutationKey = ["createTask"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTask>>,
+    { companyId: number; projectId: number; data: BodyType<CreateTaskRequest> }
+  > = (props) => {
+    const { companyId, projectId, data } = props ?? {};
+
+    return createTask(companyId, projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTask>>
+>;
+export type CreateTaskMutationBody = BodyType<CreateTaskRequest>;
+export type CreateTaskMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a task
+ */
+export const useCreateTask = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTask>>,
+    TError,
+    { companyId: number; projectId: number; data: BodyType<CreateTaskRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTask>>,
+  TError,
+  { companyId: number; projectId: number; data: BodyType<CreateTaskRequest> },
+  TContext
+> => {
+  return useMutation(getCreateTaskMutationOptions(options));
+};
+
+/**
+ * @summary Update a task
+ */
+export const getUpdateTaskUrl = (
+  companyId: number,
+  projectId: number,
+  taskId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/tasks/${taskId}`;
+};
+
+export const updateTask = async (
+  companyId: number,
+  projectId: number,
+  taskId: number,
+  createTaskRequest: CreateTaskRequest,
+  options?: RequestInit,
+): Promise<Task> => {
+  return customFetch<Task>(getUpdateTaskUrl(companyId, projectId, taskId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTaskRequest),
+  });
+};
+
+export const getUpdateTaskMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTask>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      taskId: number;
+      data: BodyType<CreateTaskRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTask>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    taskId: number;
+    data: BodyType<CreateTaskRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateTask"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTask>>,
+    {
+      companyId: number;
+      projectId: number;
+      taskId: number;
+      data: BodyType<CreateTaskRequest>;
+    }
+  > = (props) => {
+    const { companyId, projectId, taskId, data } = props ?? {};
+
+    return updateTask(companyId, projectId, taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTask>>
+>;
+export type UpdateTaskMutationBody = BodyType<CreateTaskRequest>;
+export type UpdateTaskMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a task
+ */
+export const useUpdateTask = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTask>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      taskId: number;
+      data: BodyType<CreateTaskRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTask>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    taskId: number;
+    data: BodyType<CreateTaskRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateTaskMutationOptions(options));
+};
+
+/**
+ * @summary Delete a task
+ */
+export const getDeleteTaskUrl = (
+  companyId: number,
+  projectId: number,
+  taskId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/tasks/${taskId}`;
+};
+
+export const deleteTask = async (
+  companyId: number,
+  projectId: number,
+  taskId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteTaskUrl(companyId, projectId, taskId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteTaskMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTask>>,
+    TError,
+    { companyId: number; projectId: number; taskId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTask>>,
+  TError,
+  { companyId: number; projectId: number; taskId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteTask"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTask>>,
+    { companyId: number; projectId: number; taskId: number }
+  > = (props) => {
+    const { companyId, projectId, taskId } = props ?? {};
+
+    return deleteTask(companyId, projectId, taskId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTask>>
+>;
+
+export type DeleteTaskMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a task
+ */
+export const useDeleteTask = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTask>>,
+    TError,
+    { companyId: number; projectId: number; taskId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTask>>,
+  TError,
+  { companyId: number; projectId: number; taskId: number },
+  TContext
+> => {
+  return useMutation(getDeleteTaskMutationOptions(options));
+};
+
+/**
+ * @summary Get custom fields for a project
+ */
+export const getGetProjectCustomFieldsUrl = (
+  companyId: number,
+  projectId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/custom-fields`;
+};
+
+export const getProjectCustomFields = async (
+  companyId: number,
+  projectId: number,
+  options?: RequestInit,
+): Promise<CustomField[]> => {
+  return customFetch<CustomField[]>(
+    getGetProjectCustomFieldsUrl(companyId, projectId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProjectCustomFieldsQueryKey = (
+  companyId: number,
+  projectId: number,
+) => {
+  return [
+    `/api/companies/${companyId}/projects/${projectId}/custom-fields`,
+  ] as const;
+};
+
+export const getGetProjectCustomFieldsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectCustomFields>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectCustomFields>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetProjectCustomFieldsQueryKey(companyId, projectId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProjectCustomFields>>
+  > = ({ signal }) =>
+    getProjectCustomFields(companyId, projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(companyId && projectId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProjectCustomFields>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectCustomFieldsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectCustomFields>>
+>;
+export type GetProjectCustomFieldsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get custom fields for a project
+ */
+
+export function useGetProjectCustomFields<
+  TData = Awaited<ReturnType<typeof getProjectCustomFields>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectCustomFields>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectCustomFieldsQueryOptions(
+    companyId,
+    projectId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a custom field
+ */
+export const getCreateProjectCustomFieldUrl = (
+  companyId: number,
+  projectId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/custom-fields`;
+};
+
+export const createProjectCustomField = async (
+  companyId: number,
+  projectId: number,
+  createCustomFieldRequest: CreateCustomFieldRequest,
+  options?: RequestInit,
+): Promise<CustomField> => {
+  return customFetch<CustomField>(
+    getCreateProjectCustomFieldUrl(companyId, projectId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createCustomFieldRequest),
+    },
+  );
+};
+
+export const getCreateProjectCustomFieldMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectCustomField>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProjectCustomField>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<CreateCustomFieldRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["createProjectCustomField"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProjectCustomField>>,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    }
+  > = (props) => {
+    const { companyId, projectId, data } = props ?? {};
+
+    return createProjectCustomField(companyId, projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProjectCustomFieldMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProjectCustomField>>
+>;
+export type CreateProjectCustomFieldMutationBody =
+  BodyType<CreateCustomFieldRequest>;
+export type CreateProjectCustomFieldMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a custom field
+ */
+export const useCreateProjectCustomField = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectCustomField>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProjectCustomField>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    data: BodyType<CreateCustomFieldRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getCreateProjectCustomFieldMutationOptions(options));
+};
+
+/**
+ * @summary Update a custom field
+ */
+export const getUpdateProjectCustomFieldUrl = (
+  companyId: number,
+  projectId: number,
+  fieldId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/custom-fields/${fieldId}`;
+};
+
+export const updateProjectCustomField = async (
+  companyId: number,
+  projectId: number,
+  fieldId: number,
+  createCustomFieldRequest: CreateCustomFieldRequest,
+  options?: RequestInit,
+): Promise<CustomField> => {
+  return customFetch<CustomField>(
+    getUpdateProjectCustomFieldUrl(companyId, projectId, fieldId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createCustomFieldRequest),
+    },
+  );
+};
+
+export const getUpdateProjectCustomFieldMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProjectCustomField>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      fieldId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProjectCustomField>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    fieldId: number;
+    data: BodyType<CreateCustomFieldRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateProjectCustomField"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProjectCustomField>>,
+    {
+      companyId: number;
+      projectId: number;
+      fieldId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    }
+  > = (props) => {
+    const { companyId, projectId, fieldId, data } = props ?? {};
+
+    return updateProjectCustomField(
+      companyId,
+      projectId,
+      fieldId,
+      data,
+      requestOptions,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProjectCustomFieldMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProjectCustomField>>
+>;
+export type UpdateProjectCustomFieldMutationBody =
+  BodyType<CreateCustomFieldRequest>;
+export type UpdateProjectCustomFieldMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a custom field
+ */
+export const useUpdateProjectCustomField = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProjectCustomField>>,
+    TError,
+    {
+      companyId: number;
+      projectId: number;
+      fieldId: number;
+      data: BodyType<CreateCustomFieldRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProjectCustomField>>,
+  TError,
+  {
+    companyId: number;
+    projectId: number;
+    fieldId: number;
+    data: BodyType<CreateCustomFieldRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateProjectCustomFieldMutationOptions(options));
+};
+
+/**
+ * @summary Delete a custom field
+ */
+export const getDeleteProjectCustomFieldUrl = (
+  companyId: number,
+  projectId: number,
+  fieldId: number,
+) => {
+  return `/api/companies/${companyId}/projects/${projectId}/custom-fields/${fieldId}`;
+};
+
+export const deleteProjectCustomField = async (
+  companyId: number,
+  projectId: number,
+  fieldId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteProjectCustomFieldUrl(companyId, projectId, fieldId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteProjectCustomFieldMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProjectCustomField>>,
+    TError,
+    { companyId: number; projectId: number; fieldId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProjectCustomField>>,
+  TError,
+  { companyId: number; projectId: number; fieldId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProjectCustomField"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProjectCustomField>>,
+    { companyId: number; projectId: number; fieldId: number }
+  > = (props) => {
+    const { companyId, projectId, fieldId } = props ?? {};
+
+    return deleteProjectCustomField(
+      companyId,
+      projectId,
+      fieldId,
+      requestOptions,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProjectCustomFieldMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProjectCustomField>>
+>;
+
+export type DeleteProjectCustomFieldMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a custom field
+ */
+export const useDeleteProjectCustomField = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProjectCustomField>>,
+    TError,
+    { companyId: number; projectId: number; fieldId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProjectCustomField>>,
+  TError,
+  { companyId: number; projectId: number; fieldId: number },
+  TContext
+> => {
+  return useMutation(getDeleteProjectCustomFieldMutationOptions(options));
+};
+
+/**
+ * @summary Seed demo project data
+ */
+export const getSeedProjectsUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/seed-projects`;
+};
+
+export const seedProjects = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<SeedProjects200> => {
+  return customFetch<SeedProjects200>(getSeedProjectsUrl(companyId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getSeedProjectsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof seedProjects>>,
+    TError,
+    { companyId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof seedProjects>>,
+  TError,
+  { companyId: number },
+  TContext
+> => {
+  const mutationKey = ["seedProjects"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof seedProjects>>,
+    { companyId: number }
+  > = (props) => {
+    const { companyId } = props ?? {};
+
+    return seedProjects(companyId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SeedProjectsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof seedProjects>>
+>;
+
+export type SeedProjectsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Seed demo project data
+ */
+export const useSeedProjects = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof seedProjects>>,
+    TError,
+    { companyId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof seedProjects>>,
+  TError,
+  { companyId: number },
+  TContext
+> => {
+  return useMutation(getSeedProjectsMutationOptions(options));
 };

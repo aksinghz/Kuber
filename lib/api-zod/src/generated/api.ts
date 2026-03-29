@@ -2538,3 +2538,543 @@ export const DeleteEmployeeResponse = zod.object({
   success: zod.boolean(),
   message: zod.string().optional(),
 });
+
+/**
+ * @summary Get all teams for a company
+ */
+export const GetTeamsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetTeamsResponseItem = zod.object({
+  id: zod.number().optional(),
+  companyId: zod.number().optional(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  color: zod.string().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  members: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        teamId: zod.number().optional(),
+        userId: zod.number().optional(),
+        role: zod.string().optional(),
+        createdAt: zod.coerce.date().optional(),
+        userName: zod.string().nullish(),
+        userEmail: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+export const GetTeamsResponse = zod.array(GetTeamsResponseItem);
+
+/**
+ * @summary Create a team
+ */
+export const CreateTeamParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateTeamBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string().nullish(),
+});
+
+/**
+ * @summary Update a team
+ */
+export const UpdateTeamParams = zod.object({
+  companyId: zod.coerce.number(),
+  teamId: zod.coerce.number(),
+});
+
+export const UpdateTeamBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string().nullish(),
+});
+
+export const UpdateTeamResponse = zod.object({
+  id: zod.number().optional(),
+  companyId: zod.number().optional(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  color: zod.string().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  members: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        teamId: zod.number().optional(),
+        userId: zod.number().optional(),
+        role: zod.string().optional(),
+        createdAt: zod.coerce.date().optional(),
+        userName: zod.string().nullish(),
+        userEmail: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Delete a team
+ */
+export const DeleteTeamParams = zod.object({
+  companyId: zod.coerce.number(),
+  teamId: zod.coerce.number(),
+});
+
+export const DeleteTeamResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Add a member to a team
+ */
+export const AddTeamMemberParams = zod.object({
+  companyId: zod.coerce.number(),
+  teamId: zod.coerce.number(),
+});
+
+export const AddTeamMemberBody = zod.object({
+  userId: zod.number(),
+  role: zod.string().optional(),
+});
+
+/**
+ * @summary Remove a team member
+ */
+export const RemoveTeamMemberParams = zod.object({
+  companyId: zod.coerce.number(),
+  teamId: zod.coerce.number(),
+  memberId: zod.coerce.number(),
+});
+
+export const RemoveTeamMemberResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get all projects for a company
+ */
+export const GetProjectsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetProjectsResponseItem = zod.object({
+  id: zod.number().optional(),
+  companyId: zod.number().optional(),
+  teamId: zod.number().nullish(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  status: zod.string().optional(),
+  color: zod.string().optional(),
+  createdByUserId: zod.number().nullish(),
+  taskCount: zod.number().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  members: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        projectId: zod.number().optional(),
+        userId: zod.number().nullish(),
+        teamId: zod.number().nullish(),
+        role: zod.string().optional(),
+        createdAt: zod.coerce.date().optional(),
+        userName: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+export const GetProjectsResponse = zod.array(GetProjectsResponseItem);
+
+/**
+ * @summary Create a project
+ */
+export const CreateProjectParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateProjectBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  teamId: zod.number().nullish(),
+  status: zod.string().nullish(),
+  color: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a single project
+ */
+export const GetProjectParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const GetProjectResponse = zod.object({
+  id: zod.number().optional(),
+  companyId: zod.number().optional(),
+  teamId: zod.number().nullish(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  status: zod.string().optional(),
+  color: zod.string().optional(),
+  createdByUserId: zod.number().nullish(),
+  taskCount: zod.number().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  members: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        projectId: zod.number().optional(),
+        userId: zod.number().nullish(),
+        teamId: zod.number().nullish(),
+        role: zod.string().optional(),
+        createdAt: zod.coerce.date().optional(),
+        userName: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Update a project
+ */
+export const UpdateProjectParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const UpdateProjectBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  teamId: zod.number().nullish(),
+  status: zod.string().nullish(),
+  color: zod.string().nullish(),
+});
+
+export const UpdateProjectResponse = zod.object({
+  id: zod.number().optional(),
+  companyId: zod.number().optional(),
+  teamId: zod.number().nullish(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  status: zod.string().optional(),
+  color: zod.string().optional(),
+  createdByUserId: zod.number().nullish(),
+  taskCount: zod.number().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  members: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        projectId: zod.number().optional(),
+        userId: zod.number().nullish(),
+        teamId: zod.number().nullish(),
+        role: zod.string().optional(),
+        createdAt: zod.coerce.date().optional(),
+        userName: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Delete a project
+ */
+export const DeleteProjectParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const DeleteProjectResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Add member/team to a project
+ */
+export const AddProjectMemberParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const AddProjectMemberBody = zod.object({
+  userId: zod.number().nullish(),
+  teamId: zod.number().nullish(),
+  role: zod.string().optional(),
+});
+
+/**
+ * @summary Remove a project member
+ */
+export const RemoveProjectMemberParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+  memberId: zod.coerce.number(),
+});
+
+export const RemoveProjectMemberResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get tasks for a project
+ */
+export const GetTasksParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const GetTasksQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  priority: zod.coerce.string().optional(),
+  assigneeId: zod.coerce.number().optional(),
+  sortBy: zod.coerce.string().optional(),
+  sortDir: zod.coerce.string().optional(),
+  dueBefore: zod.date().optional(),
+  dueAfter: zod.date().optional(),
+  customFieldId: zod.coerce.number().optional(),
+  customFieldValue: zod.coerce.string().optional(),
+});
+
+export const GetTasksResponseItem = zod.object({
+  id: zod.number().optional(),
+  projectId: zod.number().optional(),
+  companyId: zod.number().optional(),
+  title: zod.string().optional(),
+  description: zod.string().nullish(),
+  status: zod.string().optional(),
+  priority: zod.string().optional(),
+  dueDate: zod.coerce.date().nullish(),
+  order: zod.number().optional(),
+  createdByUserId: zod.number().nullish(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  assignees: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        taskId: zod.number().optional(),
+        userId: zod.number().optional(),
+        userName: zod.string().nullish(),
+        userEmail: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+  customValues: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        taskId: zod.number().optional(),
+        fieldId: zod.number().optional(),
+        value: zod.string().nullish(),
+        fieldName: zod.string().nullish(),
+        fieldType: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+export const GetTasksResponse = zod.array(GetTasksResponseItem);
+
+/**
+ * @summary Create a task
+ */
+export const CreateTaskParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const CreateTaskBody = zod.object({
+  title: zod.string(),
+  description: zod.string().nullish(),
+  status: zod.string().nullish(),
+  priority: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  order: zod.number().nullish(),
+  assigneeIds: zod.array(zod.number()).optional(),
+  customValues: zod.object({}).passthrough().optional(),
+});
+
+/**
+ * @summary Update a task
+ */
+export const UpdateTaskParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+  taskId: zod.coerce.number(),
+});
+
+export const UpdateTaskBody = zod.object({
+  title: zod.string(),
+  description: zod.string().nullish(),
+  status: zod.string().nullish(),
+  priority: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  order: zod.number().nullish(),
+  assigneeIds: zod.array(zod.number()).optional(),
+  customValues: zod.object({}).passthrough().optional(),
+});
+
+export const UpdateTaskResponse = zod.object({
+  id: zod.number().optional(),
+  projectId: zod.number().optional(),
+  companyId: zod.number().optional(),
+  title: zod.string().optional(),
+  description: zod.string().nullish(),
+  status: zod.string().optional(),
+  priority: zod.string().optional(),
+  dueDate: zod.coerce.date().nullish(),
+  order: zod.number().optional(),
+  createdByUserId: zod.number().nullish(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+  assignees: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        taskId: zod.number().optional(),
+        userId: zod.number().optional(),
+        userName: zod.string().nullish(),
+        userEmail: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+  customValues: zod
+    .array(
+      zod.object({
+        id: zod.number().optional(),
+        taskId: zod.number().optional(),
+        fieldId: zod.number().optional(),
+        value: zod.string().nullish(),
+        fieldName: zod.string().nullish(),
+        fieldType: zod.string().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Delete a task
+ */
+export const DeleteTaskParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+  taskId: zod.coerce.number(),
+});
+
+export const DeleteTaskResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get custom fields for a project
+ */
+export const GetProjectCustomFieldsParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const GetProjectCustomFieldsResponseItem = zod.object({
+  id: zod.number().optional(),
+  projectId: zod.number().optional(),
+  companyId: zod.number().optional(),
+  name: zod.string().optional(),
+  fieldType: zod.string().optional(),
+  options: zod.array().nullish(),
+  isRequired: zod.boolean().optional(),
+  isVisible: zod.boolean().optional(),
+  order: zod.number().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+});
+export const GetProjectCustomFieldsResponse = zod.array(
+  GetProjectCustomFieldsResponseItem,
+);
+
+/**
+ * @summary Create a custom field
+ */
+export const CreateProjectCustomFieldParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+});
+
+export const CreateProjectCustomFieldBody = zod.object({
+  name: zod.string(),
+  fieldType: zod.string().nullish(),
+  options: zod.array().nullish(),
+  isRequired: zod.boolean().nullish(),
+  isVisible: zod.boolean().nullish(),
+  order: zod.number().nullish(),
+});
+
+/**
+ * @summary Update a custom field
+ */
+export const UpdateProjectCustomFieldParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+  fieldId: zod.coerce.number(),
+});
+
+export const UpdateProjectCustomFieldBody = zod.object({
+  name: zod.string(),
+  fieldType: zod.string().nullish(),
+  options: zod.array().nullish(),
+  isRequired: zod.boolean().nullish(),
+  isVisible: zod.boolean().nullish(),
+  order: zod.number().nullish(),
+});
+
+export const UpdateProjectCustomFieldResponse = zod.object({
+  id: zod.number().optional(),
+  projectId: zod.number().optional(),
+  companyId: zod.number().optional(),
+  name: zod.string().optional(),
+  fieldType: zod.string().optional(),
+  options: zod.array().nullish(),
+  isRequired: zod.boolean().optional(),
+  isVisible: zod.boolean().optional(),
+  order: zod.number().optional(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Delete a custom field
+ */
+export const DeleteProjectCustomFieldParams = zod.object({
+  companyId: zod.coerce.number(),
+  projectId: zod.coerce.number(),
+  fieldId: zod.coerce.number(),
+});
+
+export const DeleteProjectCustomFieldResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Seed demo project data
+ */
+export const SeedProjectsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const SeedProjectsResponse = zod.object({
+  success: zod.boolean().optional(),
+  skipped: zod.boolean().optional(),
+});

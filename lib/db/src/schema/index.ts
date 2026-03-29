@@ -14,3 +14,4 @@ export * from "./leave";
 export * from "./hr";
 export * from "./gst";
 export * from "./accounts";
+export * from "./projects";

@@ -13,6 +13,7 @@ import {
   Landmark, BookOpen, BarChart3, ArrowLeftRight,
   FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
   Activity, Lock,
+  FolderKanban, CheckSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,10 @@ import SalesTaxPage from "@/pages/reports/sales-tax";
 
 import MoneyTransferPage from "@/pages/transfer/money-transfer";
 import TransferredListPage from "@/pages/transfer/transferred-list";
+import ProjectsPage from "@/pages/projects/index";
+import ProjectDetailPage from "@/pages/projects/[id]";
+import AllTasksPage from "@/pages/projects/tasks";
+import TeamsPage from "@/pages/projects/teams";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
@@ -108,6 +113,17 @@ type NavGroup = {
   icon: React.ElementType;
   module: Module;
   items: { path: string; label: string; icon: React.ElementType }[];
+};
+
+const PM_GROUP: NavGroup = {
+  label: "Project Management",
+  icon: FolderKanban,
+  module: "project-management",
+  items: [
+    { path: "/projects", label: "Projects", icon: FolderKanban },
+    { path: "/projects/tasks", label: "All Tasks", icon: CheckSquare },
+    { path: "/teams", label: "Teams", icon: Users },
+  ],
 };
 
 const HR_GROUPS: NavGroup[] = [
@@ -312,6 +328,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const coreNav = mainNav.filter(item => item.path !== "/employees" && item.path !== "/expenses");
   const filteredFinanceGroups = NAV_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
   const filteredHrGroups = HR_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
+  const showPmGroup = canAccess(role, "project-management", moduleAccess);
 
   function navLink(item: NavItem) {
     const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
@@ -375,6 +392,17 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
               {filteredHrGroups.map(group => (
                 <CollapsibleNavGroup key={group.label} group={group} onClose={onClose} />
               ))}
+            </>
+          )}
+
+          {showPmGroup && (
+            <>
+              <div className="pt-3 pb-1">
+                <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
+                  Project Management
+                </p>
+              </div>
+              <CollapsibleNavGroup key={PM_GROUP.label} group={PM_GROUP} onClose={onClose} />
             </>
           )}
 
@@ -567,6 +595,11 @@ function Router() {
               {/* Transfer */}
               <Route path="/transfer/new" component={MoneyTransferPage} />
               <Route path="/transfer/list" component={TransferredListPage} />
+              {/* Project Management */}
+              <Route path="/projects" component={ProjectsPage} />
+              <Route path="/projects/tasks" component={AllTasksPage} />
+              <Route path="/projects/:id" component={ProjectDetailPage} />
+              <Route path="/teams" component={TeamsPage} />
               <Route component={NotFound} />
             </Switch>
           </AppLayout>

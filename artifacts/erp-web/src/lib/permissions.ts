@@ -39,7 +39,8 @@ export type Module =
   | "company-setup"
   | "users"
   | "branches"
-  | "warehouses";
+  | "warehouses"
+  | "project-management";
 
 export const MODULE_LABELS: Record<Module, string> = {
   dashboard: "Dashboard",
@@ -56,6 +57,7 @@ export const MODULE_LABELS: Record<Module, string> = {
   users: "User Management",
   branches: "Branch Management",
   warehouses: "Warehouse Management",
+  "project-management": "Project Management",
 };
 
 export const ALL_MODULES: Module[] = [
@@ -73,13 +75,14 @@ export const ALL_MODULES: Module[] = [
   "warehouses",
   "company-setup",
   "users",
+  "project-management",
 ];
 
 /** Which modules each role can access by default */
 const ROLE_MODULES: Record<string, Module[]> = {
-  super_admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "gst", "branches", "warehouses", "company-setup", "users"],
-  admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "gst", "branches", "warehouses", "company-setup"],
-  project_manager: ["dashboard", "leads"],
+  super_admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "gst", "branches", "warehouses", "company-setup", "users", "project-management"],
+  admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "gst", "branches", "warehouses", "company-setup", "project-management"],
+  project_manager: ["dashboard", "leads", "project-management"],
   account_manager: ["dashboard", "leads", "contacts", "sales"],
   contact_manager: ["dashboard", "leads", "contacts"],
   product_manager: ["dashboard", "products"],

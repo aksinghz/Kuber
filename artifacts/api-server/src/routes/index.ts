@@ -26,6 +26,7 @@ import purchaseReturnsRouter from "./purchase-returns";
 import financialReportsRouter from "./financial-reports";
 import seedRouter from "./seed";
 import activityLogsRouter from "./activity-logs";
+import projectsRouter from "./projects";
 
 const router: IRouter = Router();
 
@@ -56,5 +57,6 @@ router.use(purchaseReturnsRouter);
 router.use(financialReportsRouter);
 router.use(seedRouter);
 router.use(activityLogsRouter);
+router.use(projectsRouter);
 
 export default router;

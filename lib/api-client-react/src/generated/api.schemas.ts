@@ -85,6 +85,170 @@ export interface SuccessResponse {
   message?: string;
 }
 
+export interface TeamMember {
+  id?: number;
+  teamId?: number;
+  userId?: number;
+  role?: string;
+  createdAt?: string;
+  /** @nullable */
+  userName?: string | null;
+  /** @nullable */
+  userEmail?: string | null;
+}
+
+export interface Team {
+  id?: number;
+  companyId?: number;
+  name?: string;
+  /** @nullable */
+  description?: string | null;
+  color?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  members?: TeamMember[];
+}
+
+export interface CreateTeamRequest {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  color?: string | null;
+}
+
+export interface ProjectMember {
+  id?: number;
+  projectId?: number;
+  /** @nullable */
+  userId?: number | null;
+  /** @nullable */
+  teamId?: number | null;
+  role?: string;
+  createdAt?: string;
+  /** @nullable */
+  userName?: string | null;
+}
+
+export interface Project {
+  id?: number;
+  companyId?: number;
+  /** @nullable */
+  teamId?: number | null;
+  name?: string;
+  /** @nullable */
+  description?: string | null;
+  status?: string;
+  color?: string;
+  /** @nullable */
+  createdByUserId?: number | null;
+  taskCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  members?: ProjectMember[];
+}
+
+export interface CreateProjectRequest {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  teamId?: number | null;
+  /** @nullable */
+  status?: string | null;
+  /** @nullable */
+  color?: string | null;
+}
+
+export interface TaskAssignee {
+  id?: number;
+  taskId?: number;
+  userId?: number;
+  /** @nullable */
+  userName?: string | null;
+  /** @nullable */
+  userEmail?: string | null;
+}
+
+export interface TaskCustomValue {
+  id?: number;
+  taskId?: number;
+  fieldId?: number;
+  /** @nullable */
+  value?: string | null;
+  /** @nullable */
+  fieldName?: string | null;
+  /** @nullable */
+  fieldType?: string | null;
+}
+
+export interface Task {
+  id?: number;
+  projectId?: number;
+  companyId?: number;
+  title?: string;
+  /** @nullable */
+  description?: string | null;
+  status?: string;
+  priority?: string;
+  /** @nullable */
+  dueDate?: string | null;
+  order?: number;
+  /** @nullable */
+  createdByUserId?: number | null;
+  createdAt?: string;
+  updatedAt?: string;
+  assignees?: TaskAssignee[];
+  customValues?: TaskCustomValue[];
+}
+
+export type CreateTaskRequestCustomValues = { [key: string]: unknown };
+
+export interface CreateTaskRequest {
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  status?: string | null;
+  /** @nullable */
+  priority?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  order?: number | null;
+  assigneeIds?: number[];
+  customValues?: CreateTaskRequestCustomValues;
+}
+
+export interface CustomField {
+  id?: number;
+  projectId?: number;
+  companyId?: number;
+  name?: string;
+  fieldType?: string;
+  /** @nullable */
+  options?: unknown[] | null;
+  isRequired?: boolean;
+  isVisible?: boolean;
+  order?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateCustomFieldRequest {
+  name: string;
+  /** @nullable */
+  fieldType?: string | null;
+  /** @nullable */
+  options?: unknown[] | null;
+  /** @nullable */
+  isRequired?: boolean | null;
+  /** @nullable */
+  isVisible?: boolean | null;
+  /** @nullable */
+  order?: number | null;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -1357,4 +1521,34 @@ export type GetExpensesParams = {
 
 export type GetEmployeesParams = {
   branchId?: number;
+};
+
+export type AddTeamMemberBody = {
+  userId: number;
+  role?: string;
+};
+
+export type AddProjectMemberBody = {
+  /** @nullable */
+  userId?: number | null;
+  /** @nullable */
+  teamId?: number | null;
+  role?: string;
+};
+
+export type GetTasksParams = {
+  status?: string;
+  priority?: string;
+  assigneeId?: number;
+  sortBy?: string;
+  sortDir?: string;
+  dueBefore?: string;
+  dueAfter?: string;
+  customFieldId?: number;
+  customFieldValue?: string;
+};
+
+export type SeedProjects200 = {
+  success?: boolean;
+  skipped?: boolean;
 };
