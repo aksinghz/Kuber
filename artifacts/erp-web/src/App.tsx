@@ -14,7 +14,7 @@ import {
   Brain, TrendingUp, Zap, ClipboardList,
   Landmark, BookOpen, BarChart3, ArrowLeftRight,
   FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
-  Activity, Lock,
+  Activity, Lock, Monitor, Database,
   FolderKanban, CheckSquare,
   Sun, Moon, SunMoon, ChevronLeft, ChevronRight, Star, History,
   Bell
@@ -61,6 +61,8 @@ import AIProductivity from "@/pages/ai-productivity";
 import GSTPage from "@/pages/gst";
 import ActivityLogsPage from "@/pages/admin/activity-logs";
 import ModuleAccessPage from "@/pages/admin/module-access";
+import ApiMonitorPage from "@/pages/admin/api-monitor";
+import DatabaseBackupPage from "@/pages/admin/database-backup";
 
 import IncomePage from "@/pages/accounts/income";
 import BankAccountsPage from "@/pages/accounts/bank-accounts";
@@ -111,6 +113,8 @@ const NAV: NavItem[] = [
   { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
   { path: "/admin/module-access", label: "Module Access", icon: Lock,     module: "users", section: "admin" },
   { path: "/admin/activity-logs", label: "Activity Logs", icon: Activity, module: "users", section: "admin" },
+  { path: "/admin/api-monitor",   label: "API Monitor",   icon: Monitor,  module: "users", section: "admin" },
+  { path: "/admin/db-backup",     label: "DB Backup",     icon: Database, module: "users", section: "admin" },
 ];
 
 type NavGroup = {
@@ -955,6 +959,16 @@ function Router() {
               <Route path="/admin/activity-logs">
                 <SuperAdminGuard>
                   <ActivityLogsPage />
+                </SuperAdminGuard>
+              </Route>
+              <Route path="/admin/api-monitor">
+                <SuperAdminGuard>
+                  <ApiMonitorPage />
+                </SuperAdminGuard>
+              </Route>
+              <Route path="/admin/db-backup">
+                <SuperAdminGuard>
+                  <DatabaseBackupPage />
                 </SuperAdminGuard>
               </Route>
               {/* Accounts */}
