@@ -21,12 +21,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return saved ? parseInt(saved, 10) : null;
   });
 
-  const { data: user, isLoading: isUserLoading, isError: isUserError } = useGetMe({
+  const { data: user, isLoading: isUserLoading, isError: isUserError, refetch: refetchMe } = useGetMe({
     query: {
       retry: false,
-      staleTime: Infinity,
+      staleTime: 60_000,
     }
   });
+
+  useEffect(() => {
+    refetchMe();
+  }, [location]);
 
   const { data: companies = [], isLoading: isCompaniesLoading } = useGetCompanies({
     query: {

@@ -12,6 +12,7 @@ import {
   Brain, TrendingUp, Zap, ClipboardList,
   Landmark, BookOpen, BarChart3, ArrowLeftRight,
   FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
+  Activity, Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,8 @@ import AILeave from "@/pages/ai-leave";
 import AIPayroll from "@/pages/ai-payroll";
 import AIProductivity from "@/pages/ai-productivity";
 import GSTPage from "@/pages/gst";
+import ActivityLogsPage from "@/pages/admin/activity-logs";
+import ModuleAccessPage from "@/pages/admin/module-access";
 
 import IncomePage from "@/pages/accounts/income";
 import BankAccountsPage from "@/pages/accounts/bank-accounts";
@@ -96,6 +99,8 @@ const NAV: NavItem[] = [
   { path: "/warehouses",   label: "Warehouses",    icon: Warehouse,       module: "warehouses", section: "admin" },
   { path: "/company-setup",label: "Company Setup", icon: Settings2,       module: "company-setup", section: "admin" },
   { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
+  { path: "/admin/module-access", label: "Module Access", icon: Lock,     module: "users", section: "admin" },
+  { path: "/admin/activity-logs", label: "Activity Logs", icon: Activity, module: "users", section: "admin" },
 ];
 
 type NavGroup = {
@@ -534,6 +539,16 @@ function Router() {
               <Route path="/users">
                 <SuperAdminGuard>
                   <UsersPage />
+                </SuperAdminGuard>
+              </Route>
+              <Route path="/admin/module-access">
+                <SuperAdminGuard>
+                  <ModuleAccessPage />
+                </SuperAdminGuard>
+              </Route>
+              <Route path="/admin/activity-logs">
+                <SuperAdminGuard>
+                  <ActivityLogsPage />
                 </SuperAdminGuard>
               </Route>
               {/* Accounts */}

@@ -37,20 +37,10 @@ router.get("/companies/:companyId/users", requireSuperAdmin, async (req, res) =>
       role: currentUser.role,
       profileImage: currentUser.profileImage,
       isActive: currentUser.isActive,
-      moduleAccess: currentUser.moduleAccess ?? [],
+      moduleAccess: currentUser.moduleAccess ?? null,
       createdAt: currentUser.createdAt,
     }]);
   }
-
-  const users = await db.select({
-    id: usersTable.id,
-    email: usersTable.email,
-    name: usersTable.name,
-    role: usersTable.role,
-    profileImage: usersTable.profileImage,
-    isActive: usersTable.isActive,
-    createdAt: usersTable.createdAt,
-  }).from(usersTable).where(eq(usersTable.id, userIds[0]));
 
   const allUsers = await Promise.all(
     userIds.map(uid =>
@@ -93,6 +83,8 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
+  // null = use role defaults; only set explicit array if provided
+  const moduleAccessValue = Array.isArray(moduleAccess) ? moduleAccess : null;
   const [newUser] = await db.insert(usersTable).values({
     email: email.toLowerCase().trim(),
     passwordHash,
@@ -100,7 +92,7 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
     role,
     profileImage: profileImage || null,
     isActive: true,
-    moduleAccess: Array.isArray(moduleAccess) ? moduleAccess : [],
+    moduleAccess: moduleAccessValue,
     activeCompanyId: companyId,
   }).returning();
 
@@ -117,7 +109,7 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
     role: newUser.role,
     profileImage: newUser.profileImage,
     isActive: newUser.isActive,
-    moduleAccess: newUser.moduleAccess ?? [],
+    moduleAccess: newUser.moduleAccess ?? null,
     createdAt: newUser.createdAt,
   });
 });
@@ -133,13 +125,19 @@ router.patch("/companies/:companyId/users/:userId", requireSuperAdmin, async (re
     return res.status(400).json({ error: "You cannot deactivate your own account" });
   }
 
+  const targetUsers = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  const targetIsSuperAdmin = targetUsers.length > 0 && targetUsers[0].role === "super_admin";
+
   const updates: Record<string, any> = { updatedAt: new Date() };
   if (name !== undefined) updates.name = name.trim();
   if (role !== undefined) updates.role = role;
   if (isActive !== undefined) updates.isActive = isActive;
   if (profileImage !== undefined) updates.profileImage = profileImage;
   if (password) updates.passwordHash = await bcrypt.hash(password, 10);
-  if (moduleAccess !== undefined) updates.moduleAccess = Array.isArray(moduleAccess) ? moduleAccess : [];
+  if (moduleAccess !== undefined && !targetIsSuperAdmin) {
+    // null means "reset to role defaults"; array (even empty) is an explicit override
+    updates.moduleAccess = Array.isArray(moduleAccess) ? moduleAccess : null;
+  }
 
   const [updated] = await db.update(usersTable).set(updates).where(eq(usersTable.id, userId)).returning();
   if (!updated) return res.status(404).json({ error: "User not found" });
@@ -157,7 +155,7 @@ router.patch("/companies/:companyId/users/:userId", requireSuperAdmin, async (re
     role: updated.role,
     profileImage: updated.profileImage,
     isActive: updated.isActive,
-    moduleAccess: updated.moduleAccess ?? [],
+    moduleAccess: updated.moduleAccess ?? null,
     createdAt: updated.createdAt,
   });
 });

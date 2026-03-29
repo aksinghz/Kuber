@@ -29,6 +29,8 @@ tags:
     description: HR and payroll
   - name: dashboard
     description: Dashboard and analytics
+  - name: admin
+    description: Admin and system operations
 
 paths:
   /healthz:
@@ -1443,6 +1445,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
+
+  # ACTIVITY LOGS
+  /activity-logs:
+    get:
+      operationId: getActivityLogs
+      tags: [admin]
+      summary: Get activity logs (Super Admin only)
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: module
+          in: query
+          schema:
+            type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Activity logs with pagination
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityLogListResponse"
+        "403":
+          description: Forbidden
 
   # LEADS
   /companies/{companyId}/leads:
@@ -4064,3 +4113,64 @@ components:
                 type: number
       required:
         - contactName
+
+    ActivityLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        action:
+          type: string
+        module:
+          type: ["string", "null"]
+        entityType:
+          type: ["string", "null"]
+        entityId:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        userAgent:
+          type: ["string", "null"]
+        metadata:
+          type: object
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        userName:
+          type: ["string", "null"]
+        userEmail:
+          type: ["string", "null"]
+      required:
+        - id
+        - action
+        - createdAt
+
+    ActivityLogListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+            totalPages:
+              type: integer
+          required:
+            - page
+            - limit
+            - total
+            - totalPages
+      required:
+        - data
+        - pagination

@@ -25,7 +25,7 @@ export const usersTable = pgTable("users", {
   role: text("role").notNull().default("admin"),
   profileImage: text("profile_image"),
   isActive: boolean("is_active").notNull().default(true),
-  moduleAccess: json("module_access").$type<string[]>().default([]),
+  moduleAccess: json("module_access").$type<string[] | null>(),
   activeCompanyId: integer("active_company_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

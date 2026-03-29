@@ -90,9 +90,18 @@ const ROLE_MODULES: Record<string, Module[]> = {
 };
 
 /**
+ * Returns true if moduleAccess is an explicit override (non-null array, even if empty).
+ * null/undefined means "use role defaults".
+ */
+export function hasExplicitModuleAccess(moduleAccess: string[] | null | undefined): boolean {
+  return Array.isArray(moduleAccess);
+}
+
+/**
  * Checks whether a user can access a module.
- * If `moduleAccess` is provided and non-empty, it overrides role defaults.
- * Super Admin always has access to everything.
+ * - If moduleAccess is a non-null array (even empty), it is treated as an explicit override.
+ * - null/undefined means "use role defaults".
+ * - Super Admin always has access to everything.
  */
 export function canAccess(
   role: string | undefined,
@@ -102,9 +111,9 @@ export function canAccess(
   if (!role) return false;
   if (role === "super_admin") return true;
 
-  // If the user has explicit module access set, use that
-  if (moduleAccess && moduleAccess.length > 0) {
-    return moduleAccess.includes(module);
+  // Explicit override: any non-null array (including empty []) is authoritative
+  if (hasExplicitModuleAccess(moduleAccess)) {
+    return (moduleAccess as string[]).includes(module);
   }
 
   // Otherwise fall back to role defaults
@@ -114,7 +123,8 @@ export function canAccess(
 
 /**
  * Returns the list of modules a user can access.
- * If `moduleAccess` is provided and non-empty, it overrides role defaults.
+ * - If moduleAccess is a non-null array (even empty), it is treated as an explicit override.
+ * - null/undefined means "use role defaults".
  */
 export function getAllowedModules(
   role: string | undefined,
@@ -123,8 +133,8 @@ export function getAllowedModules(
   if (!role) return ["dashboard"];
   if (role === "super_admin") return ALL_MODULES;
 
-  if (moduleAccess && moduleAccess.length > 0) {
-    return moduleAccess.filter((m): m is Module => ALL_MODULES.includes(m as Module));
+  if (hasExplicitModuleAccess(moduleAccess)) {
+    return (moduleAccess as string[]).filter((m): m is Module => ALL_MODULES.includes(m as Module));
   }
 
   return ROLE_MODULES[role] ?? ["dashboard"];

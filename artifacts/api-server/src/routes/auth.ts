@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, usersTable, companiesTable, userCompaniesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import { logActivity } from "../middleware/activity-logger";
 
 const router: IRouter = Router();
 
@@ -20,6 +21,11 @@ router.post("/auth/login", async (req, res) => {
   }
   (req as any).session = { userId: user[0].id };
   req.res?.cookie("kuber_uid", user[0].id.toString(), { httpOnly: true, maxAge: 7 * 24 * 3600 * 1000, sameSite: "lax" });
+
+  const ipAddress = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket?.remoteAddress || null;
+  const userAgent = req.headers["user-agent"] || null;
+  void logActivity({ userId: user[0].id, action: "login", module: "auth", ipAddress, userAgent }).catch(() => {});
+
   return res.json({
     user: {
       id: user[0].id,
@@ -33,7 +39,14 @@ router.post("/auth/login", async (req, res) => {
   });
 });
 
-router.post("/auth/logout", (_req, res) => {
+router.post("/auth/logout", (req, res) => {
+  const uid = req.cookies?.["kuber_uid"];
+  const userId = uid ? parseInt(uid, 10) : null;
+  const ipAddress = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket?.remoteAddress || null;
+  const userAgent = req.headers["user-agent"] || null;
+  if (userId && !isNaN(userId)) {
+    void logActivity({ userId, action: "logout", module: "auth", ipAddress, userAgent }).catch(() => {});
+  }
   res.clearCookie("kuber_uid");
   res.json({ success: true, message: "Logged out" });
 });
@@ -49,7 +62,7 @@ router.get("/auth/me", async (req, res) => {
     name: user[0].name,
     role: user[0].role,
     activeCompanyId: user[0].activeCompanyId,
-    moduleAccess: user[0].moduleAccess ?? [],
+    moduleAccess: user[0].moduleAccess ?? null,
     createdAt: user[0].createdAt,
   });
 });
