@@ -2,10 +2,11 @@ import { useApp } from "@/context/AppContext";
 import { useGetDashboard } from "@workspace/api-client-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import { IndianRupee, TrendingUp, TrendingDown, Users, Package, AlertCircle, ShoppingCart } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
   const { activeCompanyId } = useApp();
