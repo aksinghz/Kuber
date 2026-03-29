@@ -1080,6 +1080,28 @@ components:
           type: string
         logo:
           type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        bankName:
+          type: ["string", "null"]
+        bankAccountNumber:
+          type: ["string", "null"]
+        bankIfsc:
+          type: ["string", "null"]
+        bankAccountHolder:
+          type: ["string", "null"]
+        bankBranch:
+          type: ["string", "null"]
+        upiId:
+          type: ["string", "null"]
+        msmeNumber:
+          type: ["string", "null"]
+        cin:
+          type: ["string", "null"]
+        invoicePrefix:
+          type: ["string", "null"]
+        invoiceNotes:
+          type: ["string", "null"]
         isActive:
           type: boolean
         createdAt:
@@ -1144,6 +1166,8 @@ components:
           type: ["string", "null"]
         email:
           type: ["string", "null"]
+        website:
+          type: ["string", "null"]
         address:
           type: ["string", "null"]
         city:
@@ -1157,6 +1181,26 @@ components:
         currency:
           type: ["string", "null"]
         financialYearStart:
+          type: ["string", "null"]
+        bankName:
+          type: ["string", "null"]
+        bankAccountNumber:
+          type: ["string", "null"]
+        bankIfsc:
+          type: ["string", "null"]
+        bankAccountHolder:
+          type: ["string", "null"]
+        bankBranch:
+          type: ["string", "null"]
+        upiId:
+          type: ["string", "null"]
+        msmeNumber:
+          type: ["string", "null"]
+        cin:
+          type: ["string", "null"]
+        invoicePrefix:
+          type: ["string", "null"]
+        invoiceNotes:
           type: ["string", "null"]
         isActive:
           type: ["boolean", "null"]

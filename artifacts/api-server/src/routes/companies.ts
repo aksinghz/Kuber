@@ -64,7 +64,12 @@ router.patch("/companies/:companyId", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
   if (!await assertCompanyAccess(uid, companyId)) return res.status(403).json({ error: "Access denied" });
 
-  const { name, legalName, gstin, pan, phone, email, address, city, state, pincode, country, currency, financialYearStart, isActive } = req.body;
+  const {
+    name, legalName, gstin, pan, phone, email, website,
+    address, city, state, pincode, country, currency, financialYearStart,
+    bankName, bankAccountNumber, bankIfsc, bankAccountHolder, bankBranch, upiId,
+    msmeNumber, cin, invoicePrefix, invoiceNotes, isActive
+  } = req.body;
   const [updated] = await db.update(companiesTable).set({
     ...(name !== undefined && { name }),
     ...(legalName !== undefined && { legalName }),
@@ -72,6 +77,7 @@ router.patch("/companies/:companyId", async (req, res) => {
     ...(pan !== undefined && { pan }),
     ...(phone !== undefined && { phone }),
     ...(email !== undefined && { email }),
+    ...(website !== undefined && { website }),
     ...(address !== undefined && { address }),
     ...(city !== undefined && { city }),
     ...(state !== undefined && { state }),
@@ -79,6 +85,16 @@ router.patch("/companies/:companyId", async (req, res) => {
     ...(country !== undefined && { country }),
     ...(currency !== undefined && { currency }),
     ...(financialYearStart !== undefined && { financialYearStart }),
+    ...(bankName !== undefined && { bankName }),
+    ...(bankAccountNumber !== undefined && { bankAccountNumber }),
+    ...(bankIfsc !== undefined && { bankIfsc }),
+    ...(bankAccountHolder !== undefined && { bankAccountHolder }),
+    ...(bankBranch !== undefined && { bankBranch }),
+    ...(upiId !== undefined && { upiId }),
+    ...(msmeNumber !== undefined && { msmeNumber }),
+    ...(cin !== undefined && { cin }),
+    ...(invoicePrefix !== undefined && { invoicePrefix }),
+    ...(invoiceNotes !== undefined && { invoiceNotes }),
     ...(isActive !== undefined && { isActive }),
     updatedAt: new Date(),
   }).where(eq(companiesTable.id, companyId)).returning();

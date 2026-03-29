@@ -6,7 +6,7 @@ import { AppProvider, useApp } from "@/context/AppContext";
 import { useState } from "react";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
-  Truck, CreditCard, UserCheck, Settings, LogOut, ChevronDown,
+  Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
   Building2, Plus, Menu, X, AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ import Sales from "@/pages/sales";
 import Purchases from "@/pages/purchases";
 import Expenses from "@/pages/expenses";
 import Employees from "@/pages/employees";
+import CompanySetup from "@/pages/company-setup";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ const NAV = [
   { path: "/purchases", label: "Purchases", icon: Truck },
   { path: "/expenses", label: "Expenses", icon: CreditCard },
   { path: "/employees", label: "Employees", icon: UserCheck },
+  { path: "/company-setup", label: "Company Setup", icon: Settings2 },
 ];
 
 function CompanySwitcher() {
@@ -257,6 +259,7 @@ function Router() {
               <Route path="/purchases" component={Purchases} />
               <Route path="/expenses" component={Expenses} />
               <Route path="/employees" component={Employees} />
+              <Route path="/company-setup" component={CompanySetup} />
               <Route component={NotFound} />
             </Switch>
           </AppLayout>

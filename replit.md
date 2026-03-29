@@ -55,6 +55,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `purchases.tsx` — Purchase order list (view only)
 - `expenses.tsx` — Expense records + create/delete
 - `employees.tsx` — HR staff cards + onboard/remove
+- `company-setup.tsx` — Full company profile: Business Info, Tax & Legal (GSTIN/PAN/CIN/MSME), Address, Bank Details, Invoice Settings
 
 ## API Routes (all under `/api`)
 - `/auth/login`, `/auth/me`, `/auth/logout`

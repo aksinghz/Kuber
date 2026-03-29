@@ -32,6 +32,28 @@ export interface Company {
   financialYearStart: string;
   /** @nullable */
   logo?: string | null;
+  /** @nullable */
+  website?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  bankAccountNumber?: string | null;
+  /** @nullable */
+  bankIfsc?: string | null;
+  /** @nullable */
+  bankAccountHolder?: string | null;
+  /** @nullable */
+  bankBranch?: string | null;
+  /** @nullable */
+  upiId?: string | null;
+  /** @nullable */
+  msmeNumber?: string | null;
+  /** @nullable */
+  cin?: string | null;
+  /** @nullable */
+  invoicePrefix?: string | null;
+  /** @nullable */
+  invoiceNotes?: string | null;
   isActive: boolean;
   createdAt: Date;
 }
