@@ -13,6 +13,9 @@ import expensesRouter from "./expenses";
 import employeesRouter from "./employees";
 import dashboardRouter from "./dashboard";
 import usersRouter from "./users";
+import leaveRouter from "./leave";
+import hrRouter from "./hr";
+import aiHrRouter from "./ai-hr";
 
 const router: IRouter = Router();
 
@@ -30,5 +33,8 @@ router.use(expensesRouter);
 router.use(employeesRouter);
 router.use(dashboardRouter);
 router.use(usersRouter);
+router.use(leaveRouter);
+router.use(hrRouter);
+router.use(aiHrRouter);
 
 export default router;

@@ -24,7 +24,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background">
         <div className="max-w-md p-8 bg-card rounded-2xl shadow-xl border border-border text-center">
-          <h2 className="text-2xl font-display font-bold mb-2">Welcome to Kuber</h2>
+          <h2 className="text-2xl font-display font-bold mb-2">Welcome to KUBER</h2>
           <p className="text-muted-foreground mb-6">You need to create a company to get started.</p>
           {/* We would render a simple create company form here if companies list is empty */}
           <p className="text-sm text-muted-foreground">Please configure your first company in settings.</p>

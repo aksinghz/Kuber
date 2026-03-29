@@ -57,11 +57,11 @@ export default function Login() {
             <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 shadow-inner">
               <img 
                 src={`${import.meta.env.BASE_URL}images/logo.png`} 
-                alt="Kuber Logo" 
+                alt="KUBER Logo" 
                 className="w-10 h-10 object-contain"
               />
             </div>
-            <h1 className="text-3xl font-display font-bold text-foreground">Welcome to Kuber</h1>
+            <h1 className="text-3xl font-display font-bold text-foreground">Welcome to KUBER</h1>
             <p className="text-muted-foreground mt-2 text-center">Sign in to your enterprise workspace</p>
           </div>
 

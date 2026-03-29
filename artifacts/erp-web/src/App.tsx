@@ -8,6 +8,8 @@ import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
   Building2, Plus, Menu, X, AlertCircle, ShieldCheck, Target,
+  CalendarDays, Calendar, Clock, DollarSign, Briefcase,
+  Brain, TrendingUp, Zap, ChevronRight, ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +34,19 @@ import Employees from "@/pages/employees";
 import CompanySetup from "@/pages/company-setup";
 import UsersPage from "@/pages/users";
 import NotFound from "@/pages/not-found";
+import LeaveTypes from "@/pages/leave-types";
+import LeaveDefinitions from "@/pages/leave-definitions";
+import ApplyLeave from "@/pages/apply-leave";
+import LeaveApprovals from "@/pages/leave-approvals";
+import HolidayCalendar from "@/pages/holiday-calendar";
+import AttendancePage from "@/pages/attendance";
+import PayrollPage from "@/pages/payroll";
+import StaffWorkload from "@/pages/staff-workload";
+import AIRecruitment from "@/pages/ai-recruitment";
+import AIAttendance from "@/pages/ai-attendance";
+import AILeave from "@/pages/ai-leave";
+import AIPayroll from "@/pages/ai-payroll";
+import AIProductivity from "@/pages/ai-productivity";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
@@ -58,6 +73,48 @@ const NAV: NavItem[] = [
   { path: "/company-setup",label: "Company Setup", icon: Settings2,       module: "company-setup", section: "admin" },
   { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
 ];
+
+type NavGroup = {
+  label: string;
+  icon: React.ElementType;
+  paths: { path: string; label: string; icon: React.ElementType }[];
+};
+
+const HR_GROUPS: NavGroup[] = [
+  {
+    label: "Leave Management",
+    icon: CalendarDays,
+    paths: [
+      { path: "/leave-types", label: "Leave Types", icon: Calendar },
+      { path: "/leave-definitions", label: "Definitions", icon: ClipboardList },
+      { path: "/apply-leave", label: "Apply Leave", icon: CalendarDays },
+      { path: "/leave-approvals", label: "Approvals", icon: CheckIcon },
+      { path: "/holiday-calendar", label: "Holiday Calendar", icon: Calendar },
+    ],
+  },
+  {
+    label: "HR Operations",
+    icon: UserCheck,
+    paths: [
+      { path: "/attendance", label: "Attendance", icon: Clock },
+      { path: "/payroll", label: "Payroll", icon: DollarSign },
+      { path: "/staff-workload", label: "Staff Workload", icon: Briefcase },
+    ],
+  },
+  {
+    label: "AI Features",
+    icon: Brain,
+    paths: [
+      { path: "/ai-recruitment", label: "AI Recruitment", icon: Users },
+      { path: "/ai-attendance", label: "AI Attendance", icon: TrendingUp },
+      { path: "/ai-leave", label: "AI Leave", icon: Brain },
+      { path: "/ai-payroll", label: "AI Payroll", icon: DollarSign },
+      { path: "/ai-productivity", label: "AI Productivity", icon: Zap },
+    ],
+  },
+];
+
+function CheckIcon(props: any) { return <ShieldCheck {...props} />; }
 
 function CompanySwitcher() {
   const { companies, activeCompanyId, activeCompany, setActiveCompanyId } = useApp();
@@ -123,6 +180,54 @@ function CompanySwitcher() {
   );
 }
 
+function NavGroup({ group, location, onClose }: { group: NavGroup; location: string; onClose: () => void }) {
+  const [open, setOpen] = useState(() => group.paths.some(p => location.startsWith(p.path)));
+  const Icon = group.icon;
+  const isAnyActive = group.paths.some(p => location.startsWith(p.path));
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className={cn(
+          "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+          isAnyActive
+            ? "text-primary bg-primary/10"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        )}
+      >
+        <Icon className="w-4 h-4 flex-shrink-0" />
+        <span className="flex-1 text-left">{group.label}</span>
+        <ChevronRight className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-90")} />
+      </button>
+      {open && (
+        <div className="ml-3 pl-3 border-l border-sidebar-border/50 mt-1 space-y-0.5">
+          {group.paths.map(item => {
+            const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+            const ItemIcon = item.icon;
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                onClick={onClose}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
+                  active
+                    ? "bg-primary text-white shadow-md shadow-primary/20"
+                    : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                )}
+              >
+                <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [location] = useLocation();
   const { logout, user } = useApp();
@@ -130,7 +235,6 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const role = user?.role;
   const moduleAccess = user?.moduleAccess ?? null;
 
-  // Filter nav items by role permissions (respects per-user moduleAccess overrides)
   const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess));
   const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess));
 
@@ -170,7 +274,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
             <Building2 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-sidebar-foreground">Kuber</h1>
+            <h1 className="text-base font-bold text-sidebar-foreground">KUBER</h1>
             <p className="text-xs text-sidebar-foreground/50">Business OS</p>
           </div>
           <button onClick={onClose} className="ml-auto lg:hidden text-sidebar-foreground/50">
@@ -183,10 +287,22 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {/* Main navigation */}
-          {mainNav.map(navLink)}
+          {mainNav.filter(item => item.path !== "/employees").map(navLink)}
 
-          {/* Admin section */}
+          {canAccess(role, "employees", moduleAccess) && (
+            <>
+              <div className="pt-3 pb-1">
+                <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
+                  HR Module
+                </p>
+              </div>
+              {navLink({ path: "/employees", label: "Employees", icon: UserCheck, module: "employees" })}
+              {HR_GROUPS.map(group => (
+                <NavGroup key={group.label} group={group} location={location} onClose={onClose} />
+              ))}
+            </>
+          )}
+
           {adminNav.length > 0 && (
             <>
               <div className="pt-3 pb-1">
@@ -200,7 +316,6 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </nav>
 
         <div className="p-3 border-t border-sidebar-border space-y-2">
-          {/* User info + role badge */}
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg">
             <div className={cn(
               "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0",
@@ -236,7 +351,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center animate-pulse">
             <Building2 className="w-6 h-6 text-primary" />
           </div>
-          <p className="text-muted-foreground text-sm">Loading Kuber...</p>
+          <p className="text-muted-foreground text-sm">Loading KUBER...</p>
         </div>
       </div>
     );
@@ -256,7 +371,6 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           )}
           <div className="ml-auto flex items-center gap-3">
-            {/* Role chip in header */}
             {user?.role && (
               <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full hidden sm:block", ROLE_COLORS[user.role] ?? "bg-gray-100 text-gray-600")}>
                 {ROLE_LABELS[user.role] ?? user.role}
@@ -324,6 +438,19 @@ function Router() {
               <Route path="/purchases" component={Purchases} />
               <Route path="/expenses" component={Expenses} />
               <Route path="/employees" component={Employees} />
+              <Route path="/leave-types" component={LeaveTypes} />
+              <Route path="/leave-definitions" component={LeaveDefinitions} />
+              <Route path="/apply-leave" component={ApplyLeave} />
+              <Route path="/leave-approvals" component={LeaveApprovals} />
+              <Route path="/holiday-calendar" component={HolidayCalendar} />
+              <Route path="/attendance" component={AttendancePage} />
+              <Route path="/payroll" component={PayrollPage} />
+              <Route path="/staff-workload" component={StaffWorkload} />
+              <Route path="/ai-recruitment" component={AIRecruitment} />
+              <Route path="/ai-attendance" component={AIAttendance} />
+              <Route path="/ai-leave" component={AILeave} />
+              <Route path="/ai-payroll" component={AIPayroll} />
+              <Route path="/ai-productivity" component={AIProductivity} />
               <Route path="/company-setup" component={CompanySetup} />
               <Route path="/users">
                 <SuperAdminGuard>
