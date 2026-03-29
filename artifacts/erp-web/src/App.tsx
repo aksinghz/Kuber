@@ -143,16 +143,19 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           {NAV.map(({ path, label, icon: Icon }) => {
             const active = location === path || (path !== "/" && location.startsWith(path));
             return (
-              <Link key={path} href={path} onClick={onClose}>
-                <a className={cn(
+              <Link
+                key={path}
+                href={path}
+                onClick={onClose}
+                className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
                   active
                     ? "bg-primary text-white shadow-lg shadow-primary/25"
                     : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                )}>
-                  <Icon className="w-4.5 h-4.5 flex-shrink-0" />
-                  {label}
-                </a>
+                )}
+              >
+                <Icon className="w-4.5 h-4.5 flex-shrink-0" />
+                {label}
               </Link>
             );
           })}
