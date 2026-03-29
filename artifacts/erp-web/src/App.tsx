@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
@@ -312,6 +312,10 @@ function CollapsibleNavGroup({
   const [open, setOpen] = useState(() => group.items.some(item => location.startsWith(item.path)));
   const Icon = group.icon;
   const isAnyActive = group.items.some(item => location.startsWith(item.path));
+
+  useEffect(() => {
+    if (compact) setOpen(false);
+  }, [compact]);
 
   if (compact) {
     return (
