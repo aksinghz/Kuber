@@ -40,8 +40,11 @@ const MODULE_ICONS: Record<Module, any> = {
   purchases: ShoppingCart,
   expenses: Receipt,
   employees: UserRound,
+  gst: ShieldCheck,
   "company-setup": Building2,
   users: Key,
+  branches: Building2,
+  warehouses: Warehouse,
 };
 
 function RoleBadge({ role }: { role: string }) {

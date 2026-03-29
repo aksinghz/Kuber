@@ -147,6 +147,19 @@ Roles: `super_admin`, `admin`, `project_manager`, `account_manager`, `contact_ma
 - `canAccess(role, module, moduleAccess?)` — checks per-user moduleAccess first, falls back to role defaults
 - Sidebar items filtered by user role + `moduleAccess`
 
+## GST Compliance Module
+Full GST compliance tracking at `/gst` with 6 tabs:
+- **Dashboard** — Compliance score (heuristic), GST payable vs ITC, pending returns, E-Way bill stats, TDS summary
+- **Returns** — Track GSTR-1, GSTR-3B, GSTR-2B, GSTR-9, GSTR-9C filing status with ARN, amounts, due dates; "Mark Filed" action
+- **GST Ledger** — Electronic cash/credit/liability ledger entries by tax type (CGST/SGST/IGST/Cess)
+- **ITC Tracker** — Input Tax Credit entries with supplier GSTIN, match status, per-tax-type breakdown, status workflow (pending→available→utilized/reversed)
+- **E-Way Bills** — Generate E-Way bills with transport details, auto-calculate validity by distance, cancel with reason
+- **TDS** — TDS deductions by section (192/194C/194J etc), deposit recording with challan number/BSR code
+
+DB Tables: `gst_ledger_entries`, `gst_returns`, `itc_entries`, `eway_bills`, `tds_entries`
+API: `GET/POST /companies/:id/gst/dashboard|ledger|returns|itc|eway-bills` and `/companies/:id/tds`
+Access: super_admin, admin, ca roles by default
+
 ## Sidebar Navigation
 The sidebar now has collapsible groups under HR Module:
 - **Leave Management**: Leave Types, Definitions, Apply Leave, Approvals, Holiday Calendar

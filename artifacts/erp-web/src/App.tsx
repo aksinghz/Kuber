@@ -49,6 +49,7 @@ import AIAttendance from "@/pages/ai-attendance";
 import AILeave from "@/pages/ai-leave";
 import AIPayroll from "@/pages/ai-payroll";
 import AIProductivity from "@/pages/ai-productivity";
+import GSTPage from "@/pages/gst";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
@@ -72,6 +73,7 @@ const NAV: NavItem[] = [
   { path: "/purchases",    label: "Purchases",     icon: Truck,           module: "purchases" },
   { path: "/expenses",     label: "Expenses",      icon: CreditCard,      module: "expenses" },
   { path: "/employees",    label: "Employees",     icon: UserCheck,       module: "employees" },
+  { path: "/gst",          label: "GST Compliance",icon: ClipboardList,   module: "gst" },
   { path: "/branches",     label: "Branches",      icon: GitBranch,       module: "branches", section: "admin" },
   { path: "/warehouses",   label: "Warehouses",    icon: Warehouse,       module: "warehouses", section: "admin" },
   { path: "/company-setup",label: "Company Setup", icon: Settings2,       module: "company-setup", section: "admin" },
@@ -457,6 +459,7 @@ function Router() {
               <Route path="/ai-leave" component={AILeave} />
               <Route path="/ai-payroll" component={AIPayroll} />
               <Route path="/ai-productivity" component={AIProductivity} />
+              <Route path="/gst" component={GSTPage} />
               <Route path="/company-setup" component={CompanySetup} />
               <Route path="/users">
                 <SuperAdminGuard>

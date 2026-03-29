@@ -17,6 +17,7 @@ import usersRouter from "./users";
 import leaveRouter from "./leave";
 import hrRouter from "./hr";
 import aiHrRouter from "./ai-hr";
+import gstRouter from "./gst";
 
 const router: IRouter = Router();
 
@@ -38,5 +39,6 @@ router.use(usersRouter);
 router.use(leaveRouter);
 router.use(hrRouter);
 router.use(aiHrRouter);
+router.use(gstRouter);
 
 export default router;
