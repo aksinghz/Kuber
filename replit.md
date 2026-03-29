@@ -56,6 +56,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `expenses.tsx` — Expense records + create/delete
 - `employees.tsx` — HR staff cards + onboard/remove
 - `company-setup.tsx` — Full company profile: Business Info, Tax & Legal (GSTIN/PAN/CIN/MSME), Address, Bank Details, Invoice Settings
+- `users.tsx` — User Management (Super Admin only): create managers, assign roles, activate/deactivate, see module permissions per role
 
 ## API Routes (all under `/api`)
 - `/auth/login`, `/auth/me`, `/auth/logout`
@@ -76,9 +77,17 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `/companies/:id/employees`
 - `/companies/:id/dashboard`
 
+## Role-Based Access Control (RBAC)
+Roles: `super_admin`, `admin`, `project_manager`, `account_manager`, `contact_manager`, `product_manager`, `inventory_manager`, `purchase_manager`, `ca`, `hr_manager`
+- Permissions utility: `artifacts/erp-web/src/lib/permissions.ts`
+- Sidebar items filtered by `canAccess(role, module)` — only shows what the user's role permits
+- "User Management" nav item only visible to `super_admin`
+- User creation/management API requires `super_admin` cookie; returns 403 otherwise
+- DB columns added to users table: `isActive` (boolean), `profileImage` (text)
+
 ## Seeded Demo Data
 Run `pnpm --filter @workspace/scripts run seed` to populate:
-- Demo user: `demo@bizos.in` / `demo123`
+- Demo user: `demo@bizos.in` / `demo123` — role: `super_admin`
 - Two companies: Sharma Traders Pvt Ltd + Delhi Tech Solutions
 - 5 contacts, 6 products, 3 employees, 3 sales, 4 expenses
 

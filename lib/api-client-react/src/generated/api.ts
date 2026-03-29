@@ -20,6 +20,7 @@ import type {
   Brand,
   BulkImportSerialsRequest,
   Company,
+  CompanyUser,
   Contact,
   CreateBrandRequest,
   CreateCompanyRequest,
@@ -32,6 +33,7 @@ import type {
   CreateProductSerialRequest,
   CreatePurchaseRequest,
   CreateSaleRequest,
+  CreateUserRequest,
   DashboardData,
   Employee,
   ErrorResponse,
@@ -63,6 +65,7 @@ import type {
   SuccessResponse,
   TransferStockRequest,
   UpdateCompanyRequest,
+  UpdateUserRequest,
   User,
 } from "./api.schemas";
 
@@ -4284,6 +4287,357 @@ export const useDeleteProductSerial = <
   TContext
 > => {
   return useMutation(getDeleteProductSerialMutationOptions(options));
+};
+
+/**
+ * @summary List all users for a company (Super Admin only)
+ */
+export const getGetCompanyUsersUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/users`;
+};
+
+export const getCompanyUsers = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<CompanyUser[]> => {
+  return customFetch<CompanyUser[]>(getGetCompanyUsersUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCompanyUsersQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/users`] as const;
+};
+
+export const getGetCompanyUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCompanyUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCompanyUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCompanyUsersQueryKey(companyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompanyUsers>>> = ({
+    signal,
+  }) => getCompanyUsers(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCompanyUsers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCompanyUsersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCompanyUsers>>
+>;
+export type GetCompanyUsersQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all users for a company (Super Admin only)
+ */
+
+export function useGetCompanyUsers<
+  TData = Awaited<ReturnType<typeof getCompanyUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCompanyUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCompanyUsersQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new user (Super Admin only)
+ */
+export const getCreateCompanyUserUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/users`;
+};
+
+export const createCompanyUser = async (
+  companyId: number,
+  createUserRequest: CreateUserRequest,
+  options?: RequestInit,
+): Promise<CompanyUser> => {
+  return customFetch<CompanyUser>(getCreateCompanyUserUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createUserRequest),
+  });
+};
+
+export const getCreateCompanyUserMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCompanyUser>>,
+    TError,
+    { companyId: number; data: BodyType<CreateUserRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCompanyUser>>,
+  TError,
+  { companyId: number; data: BodyType<CreateUserRequest> },
+  TContext
+> => {
+  const mutationKey = ["createCompanyUser"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCompanyUser>>,
+    { companyId: number; data: BodyType<CreateUserRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createCompanyUser(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCompanyUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCompanyUser>>
+>;
+export type CreateCompanyUserMutationBody = BodyType<CreateUserRequest>;
+export type CreateCompanyUserMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new user (Super Admin only)
+ */
+export const useCreateCompanyUser = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCompanyUser>>,
+    TError,
+    { companyId: number; data: BodyType<CreateUserRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCompanyUser>>,
+  TError,
+  { companyId: number; data: BodyType<CreateUserRequest> },
+  TContext
+> => {
+  return useMutation(getCreateCompanyUserMutationOptions(options));
+};
+
+/**
+ * @summary Update a user (Super Admin only)
+ */
+export const getUpdateCompanyUserUrl = (companyId: number, userId: number) => {
+  return `/api/companies/${companyId}/users/${userId}`;
+};
+
+export const updateCompanyUser = async (
+  companyId: number,
+  userId: number,
+  updateUserRequest: UpdateUserRequest,
+  options?: RequestInit,
+): Promise<CompanyUser> => {
+  return customFetch<CompanyUser>(getUpdateCompanyUserUrl(companyId, userId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateUserRequest),
+  });
+};
+
+export const getUpdateCompanyUserMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCompanyUser>>,
+    TError,
+    { companyId: number; userId: number; data: BodyType<UpdateUserRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCompanyUser>>,
+  TError,
+  { companyId: number; userId: number; data: BodyType<UpdateUserRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateCompanyUser"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCompanyUser>>,
+    { companyId: number; userId: number; data: BodyType<UpdateUserRequest> }
+  > = (props) => {
+    const { companyId, userId, data } = props ?? {};
+
+    return updateCompanyUser(companyId, userId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCompanyUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCompanyUser>>
+>;
+export type UpdateCompanyUserMutationBody = BodyType<UpdateUserRequest>;
+export type UpdateCompanyUserMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a user (Super Admin only)
+ */
+export const useUpdateCompanyUser = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCompanyUser>>,
+    TError,
+    { companyId: number; userId: number; data: BodyType<UpdateUserRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCompanyUser>>,
+  TError,
+  { companyId: number; userId: number; data: BodyType<UpdateUserRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateCompanyUserMutationOptions(options));
+};
+
+/**
+ * @summary Deactivate a user (Super Admin only)
+ */
+export const getDeleteCompanyUserUrl = (companyId: number, userId: number) => {
+  return `/api/companies/${companyId}/users/${userId}`;
+};
+
+export const deleteCompanyUser = async (
+  companyId: number,
+  userId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteCompanyUserUrl(companyId, userId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteCompanyUserMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCompanyUser>>,
+    TError,
+    { companyId: number; userId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCompanyUser>>,
+  TError,
+  { companyId: number; userId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCompanyUser"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCompanyUser>>,
+    { companyId: number; userId: number }
+  > = (props) => {
+    const { companyId, userId } = props ?? {};
+
+    return deleteCompanyUser(companyId, userId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCompanyUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCompanyUser>>
+>;
+
+export type DeleteCompanyUserMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Deactivate a user (Super Admin only)
+ */
+export const useDeleteCompanyUser = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCompanyUser>>,
+    TError,
+    { companyId: number; userId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCompanyUser>>,
+  TError,
+  { companyId: number; userId: number },
+  TContext
+> => {
+  return useMutation(getDeleteCompanyUserMutationOptions(options));
 };
 
 /**

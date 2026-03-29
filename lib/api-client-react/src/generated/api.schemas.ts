@@ -678,6 +678,39 @@ export interface BulkImportSerialsRequest {
   serials: BulkImportSerialsRequestSerialsItem[];
 }
 
+export interface CompanyUser {
+  id: number;
+  email: string;
+  name: string;
+  role: string;
+  /** @nullable */
+  profileImage?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateUserRequest {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+  /** @nullable */
+  profileImage?: string | null;
+}
+
+export interface UpdateUserRequest {
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  role?: string | null;
+  /** @nullable */
+  isActive?: boolean | null;
+  /** @nullable */
+  profileImage?: string | null;
+  /** @nullable */
+  password?: string | null;
+}
+
 export type CreateSaleRequestItemsItem = {
   productId: number;
   quantity: number;

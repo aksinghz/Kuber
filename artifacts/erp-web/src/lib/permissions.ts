@@ -1,0 +1,84 @@
+export const ROLE_LABELS: Record<string, string> = {
+  super_admin: "Super Admin",
+  admin: "Admin",
+  project_manager: "Project Manager",
+  account_manager: "Account Manager",
+  contact_manager: "Contact Manager",
+  product_manager: "Product Manager",
+  inventory_manager: "Inventory Manager",
+  purchase_manager: "Purchase Manager",
+  ca: "CA / Accountant",
+  hr_manager: "HR Manager",
+};
+
+export const ROLE_COLORS: Record<string, string> = {
+  super_admin: "bg-purple-100 text-purple-800",
+  admin: "bg-blue-100 text-blue-800",
+  project_manager: "bg-cyan-100 text-cyan-800",
+  account_manager: "bg-green-100 text-green-800",
+  contact_manager: "bg-teal-100 text-teal-800",
+  product_manager: "bg-orange-100 text-orange-800",
+  inventory_manager: "bg-amber-100 text-amber-800",
+  purchase_manager: "bg-rose-100 text-rose-800",
+  ca: "bg-indigo-100 text-indigo-800",
+  hr_manager: "bg-pink-100 text-pink-800",
+};
+
+/** Module keys that correspond to sidebar routes */
+export type Module =
+  | "dashboard"
+  | "contacts"
+  | "products"
+  | "inventory"
+  | "sales"
+  | "purchases"
+  | "expenses"
+  | "employees"
+  | "company-setup"
+  | "users";
+
+/** Which modules each role can access */
+const ROLE_MODULES: Record<string, Module[]> = {
+  super_admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup", "users"],
+  admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup"],
+  project_manager: ["dashboard"],
+  account_manager: ["dashboard", "contacts", "sales"],
+  contact_manager: ["dashboard", "contacts"],
+  product_manager: ["dashboard", "products"],
+  inventory_manager: ["dashboard", "products", "inventory"],
+  purchase_manager: ["dashboard", "products", "inventory", "purchases"],
+  ca: ["dashboard", "contacts", "sales", "purchases", "expenses"],
+  hr_manager: ["dashboard", "employees"],
+};
+
+export function canAccess(role: string | undefined, module: Module): boolean {
+  if (!role) return false;
+  const allowed = ROLE_MODULES[role] ?? [];
+  return allowed.includes(module);
+}
+
+export function getAllowedModules(role: string | undefined): Module[] {
+  if (!role) return ["dashboard"];
+  return ROLE_MODULES[role] ?? ["dashboard"];
+}
+
+export function isSuperAdmin(role: string | undefined): boolean {
+  return role === "super_admin";
+}
+
+export function isAdminOrAbove(role: string | undefined): boolean {
+  return role === "super_admin" || role === "admin";
+}
+
+export const ALL_ROLES = [
+  "super_admin",
+  "admin",
+  "project_manager",
+  "account_manager",
+  "contact_manager",
+  "product_manager",
+  "inventory_manager",
+  "purchase_manager",
+  "ca",
+  "hr_manager",
+] as const;

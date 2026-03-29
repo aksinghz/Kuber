@@ -1222,6 +1222,78 @@ export const DeleteProductSerialResponse = zod.object({
 });
 
 /**
+ * @summary List all users for a company (Super Admin only)
+ */
+export const GetCompanyUsersParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetCompanyUsersResponseItem = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  role: zod.string(),
+  profileImage: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetCompanyUsersResponse = zod.array(GetCompanyUsersResponseItem);
+
+/**
+ * @summary Create a new user (Super Admin only)
+ */
+export const CreateCompanyUserParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateCompanyUserBody = zod.object({
+  name: zod.string(),
+  email: zod.string(),
+  password: zod.string(),
+  role: zod.string(),
+  profileImage: zod.string().nullish(),
+});
+
+/**
+ * @summary Update a user (Super Admin only)
+ */
+export const UpdateCompanyUserParams = zod.object({
+  companyId: zod.coerce.number(),
+  userId: zod.coerce.number(),
+});
+
+export const UpdateCompanyUserBody = zod.object({
+  name: zod.string().nullish(),
+  role: zod.string().nullish(),
+  isActive: zod.boolean().nullish(),
+  profileImage: zod.string().nullish(),
+  password: zod.string().nullish(),
+});
+
+export const UpdateCompanyUserResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string(),
+  role: zod.string(),
+  profileImage: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Deactivate a user (Super Admin only)
+ */
+export const DeleteCompanyUserParams = zod.object({
+  companyId: zod.coerce.number(),
+  userId: zod.coerce.number(),
+});
+
+export const DeleteCompanyUserResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary List sales/invoices
  */
 export const GetSalesParams = zod.object({

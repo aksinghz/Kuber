@@ -18,7 +18,7 @@ async function seed() {
       email: "demo@bizos.in",
       passwordHash,
       name: "Admin User",
-      role: "admin",
+      role: "super_admin",
     }).returning();
     userId = user.id;
     console.log("✅ Demo user created: demo@bizos.in / demo123");

@@ -1101,6 +1101,103 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  # USERS (Super Admin only)
+  /companies/{companyId}/users:
+    get:
+      operationId: getCompanyUsers
+      tags: [users]
+      summary: List all users for a company (Super Admin only)
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompanyUser"
+    post:
+      operationId: createCompanyUser
+      tags: [users]
+      summary: Create a new user (Super Admin only)
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyUser"
+
+  /companies/{companyId}/users/{userId}:
+    patch:
+      operationId: updateCompanyUser
+      tags: [users]
+      summary: Update a user (Super Admin only)
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyUser"
+    delete:
+      operationId: deleteCompanyUser
+      tags: [users]
+      summary: Deactivate a user (Super Admin only)
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   # SALES
   /companies/{companyId}/sales:
     get:
@@ -2441,6 +2538,65 @@ components:
       required:
         - productId
         - serials
+
+    CompanyUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        profileImage:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - name
+        - role
+        - isActive
+        - createdAt
+
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+        profileImage:
+          type: ["string", "null"]
+      required:
+        - name
+        - email
+        - password
+        - role
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        isActive:
+          type: ["boolean", "null"]
+        profileImage:
+          type: ["string", "null"]
+        password:
+          type: ["string", "null"]
 
     SaleItem:
       type: object

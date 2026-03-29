@@ -7,7 +7,7 @@ import { useState } from "react";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
-  Building2, Plus, Menu, X, AlertCircle
+  Building2, Plus, Menu, X, AlertCircle, ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSwitchCompany, useCreateCompany, getGetCompaniesQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { canAccess, type Module, ROLE_LABELS, ROLE_COLORS, isSuperAdmin } from "@/lib/permissions";
 
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -28,22 +29,32 @@ import Purchases from "@/pages/purchases";
 import Expenses from "@/pages/expenses";
 import Employees from "@/pages/employees";
 import CompanySetup from "@/pages/company-setup";
+import UsersPage from "@/pages/users";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
 });
 
-const NAV = [
-  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { path: "/contacts", label: "Contacts CRM", icon: Users },
-  { path: "/products", label: "Products", icon: Package },
-  { path: "/inventory", label: "Inventory", icon: Warehouse },
-  { path: "/sales", label: "Sales", icon: ShoppingCart },
-  { path: "/purchases", label: "Purchases", icon: Truck },
-  { path: "/expenses", label: "Expenses", icon: CreditCard },
-  { path: "/employees", label: "Employees", icon: UserCheck },
-  { path: "/company-setup", label: "Company Setup", icon: Settings2 },
+type NavItem = {
+  path: string;
+  label: string;
+  icon: React.ElementType;
+  module: Module;
+  section?: string;
+};
+
+const NAV: NavItem[] = [
+  { path: "/dashboard",    label: "Dashboard",     icon: LayoutDashboard, module: "dashboard" },
+  { path: "/contacts",     label: "Contacts CRM",  icon: Users,           module: "contacts" },
+  { path: "/products",     label: "Products",      icon: Package,         module: "products" },
+  { path: "/inventory",    label: "Inventory",     icon: Warehouse,       module: "inventory" },
+  { path: "/sales",        label: "Sales",         icon: ShoppingCart,    module: "sales" },
+  { path: "/purchases",    label: "Purchases",     icon: Truck,           module: "purchases" },
+  { path: "/expenses",     label: "Expenses",      icon: CreditCard,      module: "expenses" },
+  { path: "/employees",    label: "Employees",     icon: UserCheck,       module: "employees" },
+  { path: "/company-setup",label: "Company Setup", icon: Settings2,       module: "company-setup", section: "admin" },
+  { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
 ];
 
 function CompanySwitcher() {
@@ -114,6 +125,33 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [location] = useLocation();
   const { logout, user } = useApp();
 
+  const role = user?.role;
+
+  // Filter nav items by role permissions
+  const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module));
+  const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module));
+
+  function navLink(item: NavItem) {
+    const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.path}
+        href={item.path}
+        onClick={onClose}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+          active
+            ? "bg-primary text-white shadow-lg shadow-primary/25"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        )}
+      >
+        <Icon className="w-4 h-4 flex-shrink-0" />
+        {item.label}
+      </Link>
+    );
+  }
+
   return (
     <>
       {open && (
@@ -142,35 +180,34 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {NAV.map(({ path, label, icon: Icon }) => {
-            const active = location === path || (path !== "/" && location.startsWith(path));
-            return (
-              <Link
-                key={path}
-                href={path}
-                onClick={onClose}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
-                  active
-                    ? "bg-primary text-white shadow-lg shadow-primary/25"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                )}
-              >
-                <Icon className="w-4.5 h-4.5 flex-shrink-0" />
-                {label}
-              </Link>
-            );
-          })}
+          {/* Main navigation */}
+          {mainNav.map(navLink)}
+
+          {/* Admin section */}
+          {adminNav.length > 0 && (
+            <>
+              <div className="pt-3 pb-1">
+                <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
+                  Administration
+                </p>
+              </div>
+              {adminNav.map(navLink)}
+            </>
+          )}
         </nav>
 
-        <div className="p-3 border-t border-sidebar-border space-y-1">
+        <div className="p-3 border-t border-sidebar-border space-y-2">
+          {/* User info + role badge */}
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg">
-            <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
+            <div className={cn(
+              "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0",
+              role === "super_admin" ? "bg-purple-600" : "bg-primary"
+            )}>
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-sidebar-foreground truncate">{user?.name}</p>
-              <p className="text-xs text-sidebar-foreground/50 truncate">{user?.email}</p>
+              <p className="text-xs text-sidebar-foreground/50 truncate">{ROLE_LABELS[role ?? ""] ?? role}</p>
             </div>
           </div>
           <button
@@ -187,7 +224,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { activeCompanyId, companies, isLoading } = useApp();
+  const { activeCompanyId, companies, isLoading, user } = useApp();
 
   if (isLoading) {
     return (
@@ -215,7 +252,13 @@ function AppLayout({ children }: { children: React.ReactNode }) {
               <AlertCircle className="w-4 h-4" /> No company set up yet
             </div>
           )}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-3">
+            {/* Role chip in header */}
+            {user?.role && (
+              <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full hidden sm:block", ROLE_COLORS[user.role] ?? "bg-gray-100 text-gray-600")}>
+                {ROLE_LABELS[user.role] ?? user.role}
+              </span>
+            )}
             <span className="text-xs text-muted-foreground hidden sm:block">
               {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
@@ -260,6 +303,7 @@ function Router() {
               <Route path="/expenses" component={Expenses} />
               <Route path="/employees" component={Employees} />
               <Route path="/company-setup" component={CompanySetup} />
+              <Route path="/users" component={UsersPage} />
               <Route component={NotFound} />
             </Switch>
           </AppLayout>
