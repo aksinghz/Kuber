@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/context/AppContext";
-import { useState } from "react";
+import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
@@ -14,6 +16,8 @@ import {
   FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
   Activity, Lock,
   FolderKanban, CheckSquare,
+  Sun, Moon, SunMoon, ChevronLeft, ChevronRight, Star, History,
+  Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -24,6 +28,7 @@ import {
 import { useSwitchCompany, useCreateCompany, getGetCompaniesQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { canAccess, type Module, ROLE_LABELS, ROLE_COLORS, isSuperAdmin } from "@/lib/permissions";
+import { Sonner } from "@/components/ui/sonner";
 
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -201,6 +206,44 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const BOTTOM_NAV_ITEMS = [
+  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard, module: "dashboard" as Module },
+  { path: "/sales", label: "Sales", icon: ShoppingCart, module: "sales" as Module },
+  { path: "/contacts", label: "Contacts", icon: Users, module: "contacts" as Module },
+  { path: "/expenses", label: "Expenses", icon: CreditCard, module: "expenses" as Module },
+  { path: "/employees", label: "Employees", icon: UserCheck, module: "employees" as Module },
+];
+
+function useRecentPages() {
+  const [recent, setRecent] = useState<{ path: string; label: string }[]>(() => {
+    try { return JSON.parse(localStorage.getItem("kuber_recent_pages") ?? "[]"); } catch { return []; }
+  });
+  const addRecent = (path: string, label: string) => {
+    setRecent(prev => {
+      const next = [{ path, label }, ...prev.filter(p => p.path !== path)].slice(0, 5);
+      localStorage.setItem("kuber_recent_pages", JSON.stringify(next));
+      return next;
+    });
+  };
+  return { recent, addRecent };
+}
+
+function useFavorites() {
+  const [favorites, setFavorites] = useState<{ path: string; label: string }[]>(() => {
+    try { return JSON.parse(localStorage.getItem("kuber_favorites") ?? "[]"); } catch { return []; }
+  });
+  const toggleFavorite = (path: string, label: string) => {
+    setFavorites(prev => {
+      const exists = prev.some(f => f.path === path);
+      const next = exists ? prev.filter(f => f.path !== path) : [...prev, { path, label }];
+      localStorage.setItem("kuber_favorites", JSON.stringify(next));
+      return next;
+    });
+  };
+  const isFavorite = (path: string) => favorites.some(f => f.path === path);
+  return { favorites, toggleFavorite, isFavorite };
+}
+
 function CompanySwitcher() {
   const { companies, activeCompanyId, activeCompany, setActiveCompanyId } = useApp();
   const qc = useQueryClient();
@@ -265,58 +308,169 @@ function CompanySwitcher() {
   );
 }
 
-function CollapsibleNavGroup({ group, onClose }: { group: NavGroup; onClose: () => void }) {
+function CollapsibleNavGroup({
+  group, onClose, compact, isFav, onFavToggle
+}: {
+  group: NavGroup;
+  onClose: () => void;
+  compact: boolean;
+  isFav?: (path: string) => boolean;
+  onFavToggle?: (path: string, label: string) => void;
+}) {
   const [location] = useLocation();
   const [open, setOpen] = useState(() => group.items.some(item => location.startsWith(item.path)));
   const Icon = group.icon;
   const isAnyActive = group.items.some(item => location.startsWith(item.path));
+
+  if (compact) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className={cn(
+              "w-full flex items-center justify-center p-2.5 rounded-lg transition-all duration-150",
+              isAnyActive
+                ? "bg-primary text-white shadow-lg shadow-primary/25"
+                : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            )}
+            title={group.label}
+          >
+            <Icon className="w-5 h-5" />
+          </motion.button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" side="right" className="w-48">
+          {group.items.map(item => {
+            const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+            const ItemIcon = item.icon;
+            return (
+              <DropdownMenuItem key={item.path} asChild>
+                <Link
+                  href={item.path}
+                  onClick={onClose}
+                  className={cn("flex items-center gap-2 cursor-pointer", active && "text-primary font-medium")}
+                >
+                  <ItemIcon className="w-4 h-4" />
+                  {item.label}
+                </Link>
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
 
   return (
     <div>
       <button
         onClick={() => setOpen(!open)}
         className={cn(
-          "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+          "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group/nav",
           isAnyActive
             ? "bg-primary/10 text-primary"
             : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         )}
       >
-        <Icon className="w-4 h-4 flex-shrink-0" />
+        <Icon className="w-5 h-5 flex-shrink-0" />
         <span className="flex-1 text-left">{group.label}</span>
-        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-180")} />
+        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <ChevronDown className="w-3.5 h-3.5" />
+        </motion.div>
       </button>
-      {open && (
-        <div className="mt-0.5 ml-3 pl-3 border-l border-sidebar-border space-y-0.5">
-          {group.items.map(item => {
-            const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
-            const ItemIcon = item.icon;
-            return (
-              <Link
-                key={item.path}
-                href={item.path}
-                onClick={onClose}
-                className={cn(
-                  "flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150",
-                  active
-                    ? "bg-primary text-white shadow-sm shadow-primary/25"
-                    : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                )}
-              >
-                <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="mt-0.5 ml-3 pl-3 border-l border-sidebar-border space-y-0.5 pb-1">
+              {group.items.map(item => {
+                const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+                const ItemIcon = item.icon;
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    onClick={onClose}
+                    className={cn(
+                      "flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150 group/item",
+                      active
+                        ? "bg-primary text-white shadow-sm shadow-primary/25"
+                        : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    )}
+                  >
+                    <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span className="flex-1">{item.label}</span>
+                    {onFavToggle && (
+                      <button
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); onFavToggle(item.path, item.label); }}
+                        className={cn(
+                          "opacity-0 group-hover/item:opacity-100 transition-opacity p-0.5 rounded",
+                          isFav?.(item.path) ? "opacity-100 text-yellow-400" : "text-sidebar-foreground/30"
+                        )}
+                      >
+                        <Star className="w-3 h-3" fill={isFav?.(item.path) ? "currentColor" : "none"} />
+                      </button>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ThemeSwitcher() {
+  const { mode, setMode } = useTheme();
+  const options: { value: "light" | "dark" | "auto"; icon: React.ElementType; label: string }[] = [
+    { value: "light", icon: Sun, label: "Light" },
+    { value: "dark", icon: Moon, label: "Dark" },
+    { value: "auto", icon: SunMoon, label: "Auto" },
+  ];
+
+  return (
+    <div className="flex items-center gap-1 bg-muted/60 rounded-lg p-1">
+      {options.map(({ value, icon: Icon, label }) => (
+        <motion.button
+          key={value}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setMode(value)}
+          title={`${label} mode`}
+          className={cn(
+            "p-1.5 rounded-md transition-all duration-200",
+            mode === value
+              ? "bg-background shadow-sm text-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <Icon className="w-4 h-4" />
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
+function Sidebar({
+  open, onClose, recent, favorites, isFavorite, toggleFavorite
+}: {
+  open: boolean;
+  onClose: () => void;
+  recent: { path: string; label: string }[];
+  favorites: { path: string; label: string }[];
+  isFavorite: (path: string) => boolean;
+  toggleFavorite: (path: string, label: string) => void;
+}) {
   const [location] = useLocation();
   const { logout, user } = useApp();
+  const [compact, setCompact] = useState(() => localStorage.getItem("kuber_sidebar_compact") === "true");
 
   const role = user?.role;
   const moduleAccess = user?.moduleAccess ?? null;
@@ -324,73 +478,163 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess));
   const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess));
 
-  // Core nav: exclude employees (shown under HR Module) and expenses (shown under Accounts group)
   const coreNav = mainNav.filter(item => item.path !== "/employees" && item.path !== "/expenses");
   const filteredFinanceGroups = NAV_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
   const filteredHrGroups = HR_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
   const showPmGroup = canAccess(role, "project-management", moduleAccess);
 
+  const toggleCompact = () => {
+    setCompact(prev => {
+      const next = !prev;
+      localStorage.setItem("kuber_sidebar_compact", next.toString());
+      return next;
+    });
+  };
+
   function navLink(item: NavItem) {
     const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
     const Icon = item.icon;
+
+    if (compact) {
+      return (
+        <motion.div key={item.path} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <Link
+            href={item.path}
+            onClick={onClose}
+            title={item.label}
+            className={cn(
+              "flex items-center justify-center p-2.5 rounded-lg transition-all duration-150",
+              active
+                ? "bg-primary text-white shadow-lg shadow-primary/25"
+                : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            )}
+          >
+            <Icon className="w-5 h-5" />
+          </Link>
+        </motion.div>
+      );
+    }
+
     return (
-      <Link
-        key={item.path}
-        href={item.path}
-        onClick={onClose}
-        className={cn(
-          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
-          active
-            ? "bg-primary text-white shadow-lg shadow-primary/25"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-        )}
-      >
-        <Icon className="w-4 h-4 flex-shrink-0" />
-        {item.label}
-      </Link>
+      <motion.div key={item.path} whileHover={{ x: 2 }} transition={{ duration: 0.15 }}>
+        <Link
+          href={item.path}
+          onClick={onClose}
+          className={cn(
+            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group/nav",
+            active
+              ? "bg-primary text-white shadow-lg shadow-primary/25"
+              : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          )}
+        >
+          <Icon className="w-5 h-5 flex-shrink-0" />
+          <motion.span
+            animate={{ opacity: 1 }}
+            className="flex-1"
+          >
+            {item.label}
+          </motion.span>
+          {!active && (
+            <button
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(item.path, item.label); }}
+              className={cn(
+                "opacity-0 group-hover/nav:opacity-100 transition-opacity p-0.5 rounded",
+                isFavorite(item.path) ? "opacity-100 text-yellow-400" : "text-sidebar-foreground/30"
+              )}
+            >
+              <Star className="w-3.5 h-3.5" fill={isFavorite(item.path) ? "currentColor" : "none"} />
+            </button>
+          )}
+        </Link>
+      </motion.div>
     );
   }
 
   return (
     <>
       {open && (
-        <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={onClose} />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden backdrop-blur-sm"
+          onClick={onClose}
+        />
       )}
-      <aside className={cn(
-        "fixed left-0 top-0 h-full w-64 bg-sidebar flex flex-col z-40 transition-transform duration-300",
-        "border-r border-sidebar-border",
-        open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-      )}>
-        <div className="p-4 border-b border-sidebar-border flex items-center gap-3">
+      <motion.aside
+        animate={{ width: compact ? 64 : 256 }}
+        transition={{ duration: 0.25, ease: "easeInOut" }}
+        className={cn(
+          "fixed left-0 top-0 h-full bg-sidebar flex flex-col z-40",
+          "border-r border-sidebar-border overflow-hidden",
+          "transition-transform duration-300",
+          open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        <div className={cn("p-4 border-b border-sidebar-border flex items-center gap-3", compact && "px-3 justify-center")}>
           <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg">
             <Building2 className="w-5 h-5 text-white" />
           </div>
-          <div>
-            <h1 className="text-base font-bold text-sidebar-foreground">KUBER</h1>
-            <p className="text-xs text-sidebar-foreground/50">Business OS</p>
+          {!compact && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex-1 min-w-0"
+            >
+              <h1 className="text-base font-bold text-sidebar-foreground">KUBER</h1>
+              <p className="text-xs text-sidebar-foreground/50">Business OS</p>
+            </motion.div>
+          )}
+          {!compact && (
+            <button onClick={onClose} className="lg:hidden text-sidebar-foreground/50">
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+
+        {!compact && (
+          <div className="p-3 border-b border-sidebar-border">
+            <CompanySwitcher />
           </div>
-          <button onClick={onClose} className="ml-auto lg:hidden text-sidebar-foreground/50">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        )}
 
-        <div className="p-3 border-b border-sidebar-border">
-          <CompanySwitcher />
-        </div>
+        <nav className="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+          {!compact && favorites.length > 0 && (
+            <div className="mb-2">
+              <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3 py-2">
+                Favorites
+              </p>
+              {favorites.map(fav => {
+                const navItem = NAV.find(n => n.path === fav.path);
+                if (!navItem) return null;
+                return navLink(navItem);
+              })}
+              <div className="border-t border-sidebar-border mt-2 mb-1" />
+            </div>
+          )}
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {coreNav.map(navLink)}
+          {coreNav.map(item => navLink(item))}
 
           {canAccess(role, "employees", moduleAccess) && (
             <>
-              <div className="pt-3 pb-1">
-                <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
-                  HR Module
-                </p>
-              </div>
+              {!compact && (
+                <div className="pt-3 pb-1">
+                  <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
+                    HR Module
+                  </p>
+                </div>
+              )}
               {navLink({ path: "/employees", label: "Employees", icon: UserCheck, module: "employees" })}
               {filteredHrGroups.map(group => (
-                <CollapsibleNavGroup key={group.label} group={group} onClose={onClose} />
+                <CollapsibleNavGroup
+                  key={group.label}
+                  group={group}
+                  onClose={onClose}
+                  compact={compact}
+                  isFav={isFavorite}
+                  onFavToggle={toggleFavorite}
+                />
               ))}
             </>
           )}
@@ -407,58 +651,166 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           )}
 
           {filteredFinanceGroups.map(group => (
-            <CollapsibleNavGroup key={group.label} group={group} onClose={onClose} />
+            <CollapsibleNavGroup
+              key={group.label}
+              group={group}
+              onClose={onClose}
+              compact={compact}
+              isFav={isFavorite}
+              onFavToggle={toggleFavorite}
+            />
           ))}
 
           {adminNav.length > 0 && (
             <>
-              <div className="pt-3 pb-1">
-                <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
-                  Administration
-                </p>
-              </div>
-              {adminNav.map(navLink)}
+              {!compact && (
+                <div className="pt-3 pb-1">
+                  <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3">
+                    Administration
+                  </p>
+                </div>
+              )}
+              {adminNav.map(item => navLink(item))}
             </>
+          )}
+
+          {!compact && recent.length > 0 && (
+            <div className="mt-3">
+              <div className="border-t border-sidebar-border pt-2 mb-1" />
+              <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3 pb-1 flex items-center gap-1.5">
+                <History className="w-3 h-3" /> Recent
+              </p>
+              {recent.map(r => (
+                <Link
+                  key={r.path}
+                  href={r.path}
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all"
+                >
+                  <ChevronRight className="w-3 h-3 flex-shrink-0" />
+                  {r.label}
+                </Link>
+              ))}
+            </div>
           )}
         </nav>
 
-        <div className="p-3 border-t border-sidebar-border space-y-2">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg">
+        <div className="p-2 border-t border-sidebar-border space-y-1">
+          <button
+            onClick={toggleCompact}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors",
+              compact && "justify-center"
+            )}
+            title={compact ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {compact ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            {!compact && <span>Collapse</span>}
+          </button>
+
+          {!compact && (
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg">
+              <div className={cn(
+                "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0",
+                role === "super_admin" ? "bg-purple-600" : "bg-primary"
+              )}>
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-sidebar-foreground truncate">{user?.name}</p>
+                <p className="text-xs text-sidebar-foreground/50 truncate">{ROLE_LABELS[role ?? ""] ?? role}</p>
+              </div>
+            </div>
+          )}
+
+          {compact && (
             <div className={cn(
-              "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0",
+              "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white mx-auto",
               role === "super_admin" ? "bg-purple-600" : "bg-primary"
             )}>
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-sidebar-foreground truncate">{user?.name}</p>
-              <p className="text-xs text-sidebar-foreground/50 truncate">{ROLE_LABELS[role ?? ""] ?? role}</p>
-            </div>
-          </div>
+          )}
+
           <button
             onClick={logout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-sidebar-foreground/60 hover:bg-destructive/10 hover:text-destructive transition-colors"
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-sidebar-foreground/60 hover:bg-destructive/10 hover:text-destructive transition-colors",
+              compact && "justify-center"
+            )}
+            title="Sign Out"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-4 h-4" />
+            {!compact && "Sign Out"}
           </button>
         </div>
-      </aside>
+      </motion.aside>
     </>
+  );
+}
+
+function BottomNav() {
+  const [location] = useLocation();
+  const { user } = useApp();
+  const role = user?.role;
+  const moduleAccess = user?.moduleAccess ?? null;
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-40 flex md:hidden bg-card/95 backdrop-blur-md border-t border-border safe-area-inset-bottom">
+      {BOTTOM_NAV_ITEMS.filter(item => canAccess(role, item.module, moduleAccess)).map(item => {
+        const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.path}
+            href={item.path}
+            className={cn(
+              "flex-1 flex flex-col items-center justify-center py-3 gap-1 transition-all duration-200 min-h-[56px]",
+              active ? "text-primary" : "text-muted-foreground"
+            )}
+          >
+            <Icon className={cn("w-5 h-5 transition-transform", active && "scale-110")} />
+            <span className="text-[10px] font-medium">{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { activeCompanyId, companies, isLoading, user } = useApp();
+  const { recent, addRecent } = useRecentPages();
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
+  const [location] = useLocation();
+
+  const [compact] = useState(() => localStorage.getItem("kuber_sidebar_compact") === "true");
+
+  useEffect(() => {
+    const allItems = [
+      ...NAV,
+      ...HR_GROUPS.flatMap(g => g.items),
+      ...NAV_GROUPS.flatMap(g => g.items),
+    ];
+    const found = allItems.find(item => item.path === location || (item.path !== "/" && location.startsWith(item.path)));
+    if (found && location !== "/login") {
+      addRecent(location, found.label);
+    }
+  }, [location]);
 
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center animate-pulse">
-            <Building2 className="w-6 h-6 text-primary" />
-          </div>
-          <p className="text-muted-foreground text-sm">Loading KUBER...</p>
+          <motion.div
+            animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"
+          >
+            <Building2 className="w-7 h-7 text-primary" />
+          </motion.div>
+          <p className="text-muted-foreground text-sm font-medium">Loading KUBER...</p>
         </div>
       </div>
     );
@@ -466,32 +818,58 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background flex">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
-        <header className="h-14 border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-20 flex items-center px-4 gap-4 lg:px-6">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        recent={recent}
+        favorites={favorites}
+        isFavorite={isFavorite}
+        toggleFavorite={toggleFavorite}
+      />
+      <div className={cn("flex-1 flex flex-col min-h-screen transition-all duration-300", compact ? "lg:ml-16" : "lg:ml-64")}>
+        <header className="h-14 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-20 flex items-center px-4 gap-4 lg:px-6 shadow-sm">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+          >
             <Menu className="w-5 h-5" />
           </button>
+
           {!activeCompanyId && companies.length === 0 && (
             <div className="flex items-center gap-2 text-yellow-600 text-sm">
               <AlertCircle className="w-4 h-4" /> No company set up yet
             </div>
           )}
-          <div className="ml-auto flex items-center gap-3">
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <ThemeSwitcher />
             {user?.role && (
               <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full hidden sm:block", ROLE_COLORS[user.role] ?? "bg-gray-100 text-gray-600")}>
                 {ROLE_LABELS[user.role] ?? user.role}
               </span>
             )}
-            <span className="text-xs text-muted-foreground hidden sm:block">
+            <span className="text-xs text-muted-foreground hidden md:block">
               {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
-          {children}
+
+        <main className="flex-1 p-4 lg:p-8 pb-20 md:pb-8 max-w-7xl w-full mx-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   );
 }
@@ -612,14 +990,17 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <AppProvider>
-            <Router />
-          </AppProvider>
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <ThemeProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <AppProvider>
+              <Router />
+            </AppProvider>
+          </WouterRouter>
+          <Toaster />
+          <Sonner position="top-right" richColors closeButton />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
