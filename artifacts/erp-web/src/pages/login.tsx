@@ -71,6 +71,7 @@ export default function Login() {
               <Input 
                 id="email" 
                 type="email" 
+                autoComplete="username"
                 placeholder="name@company.com" 
                 value={email}
                 onChange={e => setEmail(e.target.value)}
@@ -85,7 +86,8 @@ export default function Login() {
               </div>
               <Input 
                 id="password" 
-                type="password" 
+                type="password"
+                autoComplete="current-password"
                 placeholder="••••••••" 
                 value={password}
                 onChange={e => setPassword(e.target.value)}

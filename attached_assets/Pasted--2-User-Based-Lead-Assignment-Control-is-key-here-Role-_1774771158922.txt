@@ -1,0 +1,135 @@
+👥 2. User-Based Lead Assignment
+
+Control is key here.
+
+Role-Based Assignment:
+Super Admin → Full control
+Admin → Assign/reassign leads
+Sales Manager → Distribute leads to team
+Sales Executive → Works only on assigned leads
+Assignment Methods:
+Manual assignment
+Auto round-robin distribution
+Based on location / category
+
+👉 Each lead must have:
+
+Assigned To
+Created By
+Last Follow-up By
+📊 3. Lead Status Pipeline (Core Workflow)
+
+This is your main pipeline:
+
+New Lead
+Contacted
+Follow-up Scheduled
+Qualified
+Proposal/Quotation Sent
+Negotiation
+Won (Converted to Customer)
+Lost / Dropped
+
+👉 You should allow custom status creation.
+
+📞 4. Follow-up & Activity Tracking
+
+Every lead must have a timeline:
+
+Call logs
+Meeting updates
+WhatsApp/email notes
+Next follow-up date
+System Features:
+Reminder notifications
+Daily follow-up dashboard
+Missed follow-up alerts
+🧠 5. Lead Qualification
+
+Before converting:
+
+Budget confirmed
+Requirement clear
+Decision-maker identified
+Timeline defined
+
+👉 Once qualified → move to Quotation Stage
+
+💰 6. Quotation Creation
+
+From lead → generate quotation
+
+Quotation Includes:
+Customer details (auto-filled from lead)
+Products/services
+Pricing + tax (GST)
+Discounts
+Validity date
+Features:
+PDF generation
+Send via Email / WhatsApp
+Version control (Revise quotation)
+
+👉 Status becomes: Quotation Sent
+
+🤝 7. Negotiation Stage
+Price discussion
+Scope changes
+Revised quotations
+
+👉 Track:
+
+Multiple quotation versions
+Approval status
+🟢 8. Lead → Customer Conversion
+
+Once deal is confirmed:
+
+Convert Lead:
+Lead → Customer Profile
+Store:
+Billing details
+GST number
+Address
+
+👉 System auto-links:
+
+All past activities
+Quotations
+🧾 9. Invoice Generation
+
+After conversion:
+
+Invoice Flow:
+Convert quotation → invoice (1 click)
+Add:
+Invoice number
+GST breakup
+Payment terms
+Features:
+PDF invoice
+Payment tracking (Paid / Partial / Pending)
+Integration with accounting
+📦 10. Post-Sales Process (Optional but Important)
+Delivery / project execution
+Support tickets
+Repeat sales tracking
+📈 11. Reports & Dashboard
+Must-have Reports:
+Lead conversion ratio
+Sales performance (user-wise)
+Follow-up efficiency
+Revenue from leads
+Lost lead analysis
+⚙️ 12. Advanced Features (Highly Recommended)
+Bulk lead upload
+Bulk assignment
+Lead tagging
+Search bar across modules
+AI lead scoring
+Auto reminders
+WhatsApp API integration
+Role-based access control
+🔄 Complete Flow Summary
+
+Lead Created → Assigned → Contacted → Follow-up → Qualified → Quotation → Negotiation → Converted → Invoice Generated

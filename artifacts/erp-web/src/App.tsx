@@ -285,6 +285,24 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function SuperAdminGuard({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useApp();
+
+  if (isLoading) return null;
+
+  if (!user) {
+    window.location.replace(import.meta.env.BASE_URL + "login");
+    return null;
+  }
+
+  if (!isSuperAdmin(user.role)) {
+    window.location.replace(import.meta.env.BASE_URL + "dashboard");
+    return null;
+  }
+
+  return <>{children}</>;
+}
+
 function Router() {
   return (
     <Switch>
@@ -303,7 +321,11 @@ function Router() {
               <Route path="/expenses" component={Expenses} />
               <Route path="/employees" component={Employees} />
               <Route path="/company-setup" component={CompanySetup} />
-              <Route path="/users" component={UsersPage} />
+              <Route path="/users">
+                <SuperAdminGuard>
+                  <UsersPage />
+                </SuperAdminGuard>
+              </Route>
               <Route component={NotFound} />
             </Switch>
           </AppLayout>

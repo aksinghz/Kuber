@@ -20,8 +20,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Shield, Plus, Pencil, UserX, UserCheck2, Search,
-  Eye, EyeOff, ShieldCheck, Mail, User, KeyRound, Crown,
-  CheckCircle2, XCircle, Users,
+  ShieldCheck, Mail, User, KeyRound, Crown,
+  CheckCircle2, XCircle, Users, Lock,
 } from "lucide-react";
 import { ROLE_LABELS, ROLE_COLORS, ALL_ROLES, isSuperAdmin } from "@/lib/permissions";
 
@@ -84,7 +84,6 @@ export default function UsersPage() {
   const [showDialog, setShowDialog] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-  const [showPass, setShowPass] = useState(false);
   const [saving, setSaving] = useState(false);
 
   if (!isSuperAdmin(user?.role)) {
@@ -109,14 +108,12 @@ export default function UsersPage() {
   function openCreate() {
     setEditingUser(null);
     setForm(DEFAULT_FORM);
-    setShowPass(false);
     setShowDialog(true);
   }
 
   function openEdit(u: any) {
     setEditingUser(u);
     setForm({ name: u.name, email: u.email, password: "", role: u.role, profileImage: u.profileImage ?? "" });
-    setShowPass(false);
     setShowDialog(true);
   }
 
@@ -409,25 +406,19 @@ export default function UsersPage() {
 
             <div>
               <Label className="flex items-center gap-1.5 mb-1.5">
-                <KeyRound className="w-3.5 h-3.5" />
-                {editingUser ? "New Password (leave blank to keep current)" : "Password *"}
+                <Lock className="w-3.5 h-3.5 text-gray-500" />
+                {editingUser ? "New Password" : "Password *"}
               </Label>
-              <div className="relative">
-                <Input
-                  type={showPass ? "text" : "password"}
-                  value={form.password}
-                  onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
-                  placeholder={editingUser ? "••••••••" : "Minimum 8 characters"}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(p => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+              <Input
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+                placeholder={editingUser ? "Leave blank to keep current password" : "Minimum 8 characters"}
+              />
+              {editingUser && (
+                <p className="text-xs text-gray-400 mt-1">Only fill this if you want to reset the user's password.</p>
+              )}
             </div>
 
             <div>
