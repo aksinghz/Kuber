@@ -18,6 +18,13 @@ import leaveRouter from "./leave";
 import hrRouter from "./hr";
 import aiHrRouter from "./ai-hr";
 import gstRouter from "./gst";
+import incomeRouter from "./income";
+import bankAccountsRouter from "./bank-accounts";
+import chartOfAccountsRouter from "./chart-of-accounts";
+import moneyTransfersRouter from "./money-transfers";
+import purchaseReturnsRouter from "./purchase-returns";
+import financialReportsRouter from "./financial-reports";
+import seedRouter from "./seed";
 
 const router: IRouter = Router();
 
@@ -40,5 +47,12 @@ router.use(leaveRouter);
 router.use(hrRouter);
 router.use(aiHrRouter);
 router.use(gstRouter);
+router.use(incomeRouter);
+router.use(bankAccountsRouter);
+router.use(chartOfAccountsRouter);
+router.use(moneyTransfersRouter);
+router.use(purchaseReturnsRouter);
+router.use(financialReportsRouter);
+router.use(seedRouter);
 
 export default router;

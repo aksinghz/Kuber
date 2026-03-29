@@ -51,6 +51,7 @@ export const productsTable = pgTable("products", {
   gstRate: numeric("gst_rate", { precision: 5, scale: 2 }).notNull().default("0"),
   currentStock: numeric("current_stock", { precision: 15, scale: 3 }).notNull().default("0"),
   alertQuantity: numeric("alert_quantity", { precision: 15, scale: 3 }),
+  reorderLevel: numeric("reorder_level", { precision: 15, scale: 3 }).notNull().default("5"),
   imageUrl: text("image_url"),
   description: text("description"),
   isActive: boolean("is_active").notNull().default(true),

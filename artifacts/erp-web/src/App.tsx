@@ -9,7 +9,9 @@ import {
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
   Building2, Plus, Menu, X, AlertCircle, ShieldCheck, Target, GitBranch,
   CalendarDays, Calendar, Clock, DollarSign, Briefcase,
-  Brain, TrendingUp, Zap, ChevronRight, ClipboardList,
+  Brain, TrendingUp, Zap, ClipboardList,
+  Landmark, BookOpen, BarChart3, ArrowLeftRight,
+  FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -51,6 +53,22 @@ import AIPayroll from "@/pages/ai-payroll";
 import AIProductivity from "@/pages/ai-productivity";
 import GSTPage from "@/pages/gst";
 
+import IncomePage from "@/pages/accounts/income";
+import BankAccountsPage from "@/pages/accounts/bank-accounts";
+import OpeningBalancePage from "@/pages/accounts/opening-balance";
+import ChartOfAccountsPage from "@/pages/accounts/chart-of-accounts";
+
+import TransactionsPage from "@/pages/reports/transactions";
+import StatementPage from "@/pages/reports/statement";
+import ProfitLossPage from "@/pages/reports/profit-loss";
+import AccountBalancePage from "@/pages/reports/account-balance";
+import IncomeByCustomerPage from "@/pages/reports/income-by-customer";
+import ExpenseBySupplierPage from "@/pages/reports/expense-by-supplier";
+import SalesTaxPage from "@/pages/reports/sales-tax";
+
+import MoneyTransferPage from "@/pages/transfer/money-transfer";
+import TransferredListPage from "@/pages/transfer/transferred-list";
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
 });
@@ -83,25 +101,28 @@ const NAV: NavItem[] = [
 type NavGroup = {
   label: string;
   icon: React.ElementType;
-  paths: { path: string; label: string; icon: React.ElementType }[];
+  module: Module;
+  items: { path: string; label: string; icon: React.ElementType }[];
 };
 
 const HR_GROUPS: NavGroup[] = [
   {
     label: "Leave Management",
     icon: CalendarDays,
-    paths: [
+    module: "employees",
+    items: [
       { path: "/leave-types", label: "Leave Types", icon: Calendar },
       { path: "/leave-definitions", label: "Definitions", icon: ClipboardList },
       { path: "/apply-leave", label: "Apply Leave", icon: CalendarDays },
-      { path: "/leave-approvals", label: "Approvals", icon: CheckIcon },
+      { path: "/leave-approvals", label: "Approvals", icon: ShieldCheck },
       { path: "/holiday-calendar", label: "Holiday Calendar", icon: Calendar },
     ],
   },
   {
     label: "HR Operations",
     icon: UserCheck,
-    paths: [
+    module: "employees",
+    items: [
       { path: "/attendance", label: "Attendance", icon: Clock },
       { path: "/payroll", label: "Payroll", icon: DollarSign },
       { path: "/staff-workload", label: "Staff Workload", icon: Briefcase },
@@ -110,7 +131,8 @@ const HR_GROUPS: NavGroup[] = [
   {
     label: "AI Features",
     icon: Brain,
-    paths: [
+    module: "employees",
+    items: [
       { path: "/ai-recruitment", label: "AI Recruitment", icon: Users },
       { path: "/ai-attendance", label: "AI Attendance", icon: TrendingUp },
       { path: "/ai-leave", label: "AI Leave", icon: Brain },
@@ -120,7 +142,43 @@ const HR_GROUPS: NavGroup[] = [
   },
 ];
 
-function CheckIcon(props: any) { return <ShieldCheck {...props} />; }
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Accounts",
+    icon: Landmark,
+    module: "expenses",
+    items: [
+      { path: "/expenses", label: "Expenses", icon: CreditCard },
+      { path: "/accounts/income", label: "Income", icon: TrendingUp },
+      { path: "/accounts/bank-accounts", label: "Bank Accounts", icon: Landmark },
+      { path: "/accounts/opening-balance", label: "Opening Balance", icon: DollarSign },
+      { path: "/accounts/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Reports",
+    icon: BarChart3,
+    module: "expenses",
+    items: [
+      { path: "/reports/transactions", label: "Transactions", icon: Receipt },
+      { path: "/reports/statement", label: "Statement", icon: FileText },
+      { path: "/reports/profit-loss", label: "Profit & Loss", icon: TrendingUp },
+      { path: "/reports/account-balance", label: "Account Balance", icon: Landmark },
+      { path: "/reports/income-by-customer", label: "Income by Customer", icon: Users },
+      { path: "/reports/expense-by-supplier", label: "Expense by Supplier", icon: Building2 },
+      { path: "/reports/sales-tax", label: "Sales Tax", icon: PieChart },
+    ],
+  },
+  {
+    label: "Transfer",
+    icon: ArrowLeftRight,
+    module: "expenses",
+    items: [
+      { path: "/transfer/new", label: "Money Transfer", icon: ArrowLeftRight },
+      { path: "/transfer/list", label: "Transferred List", icon: FileText },
+    ],
+  },
+];
 
 function CompanySwitcher() {
   const { companies, activeCompanyId, activeCompany, setActiveCompanyId } = useApp();
@@ -186,29 +244,30 @@ function CompanySwitcher() {
   );
 }
 
-function NavGroup({ group, location, onClose }: { group: NavGroup; location: string; onClose: () => void }) {
-  const [open, setOpen] = useState(() => group.paths.some(p => location.startsWith(p.path)));
+function CollapsibleNavGroup({ group, onClose }: { group: NavGroup; onClose: () => void }) {
+  const [location] = useLocation();
+  const [open, setOpen] = useState(() => group.items.some(item => location.startsWith(item.path)));
   const Icon = group.icon;
-  const isAnyActive = group.paths.some(p => location.startsWith(p.path));
+  const isAnyActive = group.items.some(item => location.startsWith(item.path));
 
   return (
     <div>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen(!open)}
         className={cn(
           "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
           isAnyActive
-            ? "text-primary bg-primary/10"
+            ? "bg-primary/10 text-primary"
             : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         )}
       >
         <Icon className="w-4 h-4 flex-shrink-0" />
         <span className="flex-1 text-left">{group.label}</span>
-        <ChevronRight className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-90")} />
+        <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="ml-3 pl-3 border-l border-sidebar-border/50 mt-1 space-y-0.5">
-          {group.paths.map(item => {
+        <div className="mt-0.5 ml-3 pl-3 border-l border-sidebar-border space-y-0.5">
+          {group.items.map(item => {
             const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
             const ItemIcon = item.icon;
             return (
@@ -217,9 +276,9 @@ function NavGroup({ group, location, onClose }: { group: NavGroup; location: str
                 href={item.path}
                 onClick={onClose}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150",
+                  "flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150",
                   active
-                    ? "bg-primary text-white shadow-md shadow-primary/20"
+                    ? "bg-primary text-white shadow-sm shadow-primary/25"
                     : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                 )}
               >
@@ -243,6 +302,11 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess));
   const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess));
+
+  // Core nav: exclude employees (shown under HR Module) and expenses (shown under Accounts group)
+  const coreNav = mainNav.filter(item => item.path !== "/employees" && item.path !== "/expenses");
+  const filteredFinanceGroups = NAV_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
+  const filteredHrGroups = HR_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
 
   function navLink(item: NavItem) {
     const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
@@ -293,7 +357,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {mainNav.filter(item => item.path !== "/employees").map(navLink)}
+          {coreNav.map(navLink)}
 
           {canAccess(role, "employees", moduleAccess) && (
             <>
@@ -303,11 +367,15 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                 </p>
               </div>
               {navLink({ path: "/employees", label: "Employees", icon: UserCheck, module: "employees" })}
-              {HR_GROUPS.map(group => (
-                <NavGroup key={group.label} group={group} location={location} onClose={onClose} />
+              {filteredHrGroups.map(group => (
+                <CollapsibleNavGroup key={group.label} group={group} onClose={onClose} />
               ))}
             </>
           )}
+
+          {filteredFinanceGroups.map(group => (
+            <CollapsibleNavGroup key={group.label} group={group} onClose={onClose} />
+          ))}
 
           {adminNav.length > 0 && (
             <>
@@ -446,6 +514,7 @@ function Router() {
               <Route path="/employees" component={Employees} />
               <Route path="/branches" component={Branches} />
               <Route path="/warehouses" component={Warehouses} />
+              {/* HR Module */}
               <Route path="/leave-types" component={LeaveTypes} />
               <Route path="/leave-definitions" component={LeaveDefinitions} />
               <Route path="/apply-leave" component={ApplyLeave} />
@@ -460,12 +529,29 @@ function Router() {
               <Route path="/ai-payroll" component={AIPayroll} />
               <Route path="/ai-productivity" component={AIProductivity} />
               <Route path="/gst" component={GSTPage} />
+              {/* Company / Admin */}
               <Route path="/company-setup" component={CompanySetup} />
               <Route path="/users">
                 <SuperAdminGuard>
                   <UsersPage />
                 </SuperAdminGuard>
               </Route>
+              {/* Accounts */}
+              <Route path="/accounts/income" component={IncomePage} />
+              <Route path="/accounts/bank-accounts" component={BankAccountsPage} />
+              <Route path="/accounts/opening-balance" component={OpeningBalancePage} />
+              <Route path="/accounts/chart-of-accounts" component={ChartOfAccountsPage} />
+              {/* Reports */}
+              <Route path="/reports/transactions" component={TransactionsPage} />
+              <Route path="/reports/statement" component={StatementPage} />
+              <Route path="/reports/profit-loss" component={ProfitLossPage} />
+              <Route path="/reports/account-balance" component={AccountBalancePage} />
+              <Route path="/reports/income-by-customer" component={IncomeByCustomerPage} />
+              <Route path="/reports/expense-by-supplier" component={ExpenseBySupplierPage} />
+              <Route path="/reports/sales-tax" component={SalesTaxPage} />
+              {/* Transfer */}
+              <Route path="/transfer/new" component={MoneyTransferPage} />
+              <Route path="/transfer/list" component={TransferredListPage} />
               <Route component={NotFound} />
             </Switch>
           </AppLayout>

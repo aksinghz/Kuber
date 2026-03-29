@@ -1,7 +1,7 @@
 # KUBER - Multi-Company AI-Driven Business Operating System
 
 ## Overview
-KUBER is a comprehensive ERP/business OS for Indian SMEs, built as a React/Vite web application with an Express API server and PostgreSQL database. It supports multi-company management, GST-compliant invoicing, CRM, inventory, HR, Leave Management, Payroll, Attendance, and AI-powered features.
+KUBER is a comprehensive ERP/business OS for Indian SMEs, built as a React/Vite web application with an Express API server and PostgreSQL database. It supports multi-company management, GST-compliant invoicing, CRM, inventory, HR (Leave Management, Payroll, Attendance), Accounts & Finance, and AI-powered features.
 
 ## Architecture
 
@@ -28,10 +28,10 @@ All tables are in `lib/db/src/schema/`:
 - `branches` — Company branches (name, code, address, city, state, phone, email, isActive)
 - `warehouses` — Warehouses linked to branches (branchId FK, nullable)
 - `contacts` — CRM contacts (customers, suppliers, leads, vendors); has `branchId` FK
-- `products` — Product master (inventory items + services)
+- `products` — Product master (inventory items + services; with `reorderLevel` field for stock alerts)
 - `inventoryLogs` — Stock movement history; has `branchId` FK
 - `sales` + `saleItems` — Invoices with line items; `sales` has `branchId` FK
-- `purchases` + `purchaseItems` — Purchase orders with line items; `purchases` has `branchId` FK
+- `purchases` + `purchaseItems` — Purchase orders with line items (extended with referenceNo, lcNo, cnfAgent, paymentMethod, discount, discountType, documentRef, isQuotation); `purchases` has `branchId` FK
 - `expenses` — Operational expense records; has `branchId` FK
 - `employees` — HR staff directory; has `branchId` FK
 - `leads` — Lead records; has `branchId` FK
@@ -51,6 +51,13 @@ All tables are in `lib/db/src/schema/`:
   - `payrollRecordsTable` — Processed payroll records per employee per month
   - `staffWorkloadTable` — Task allocation with approval workflow
   - `employeeBankInfoTable` — Bank account details per employee
+- **Accounts & Finance** (`accounts.ts`):
+  - `income` — Income/revenue records
+  - `bankAccounts` — Bank account management with balances
+  - `openingBalances` — Opening balances for financial periods
+  - `chartOfAccounts` — Standard chart of accounts (1000-5999)
+  - `moneyTransfers` — Inter-account fund transfers
+  - `purchaseReturns` — Purchase return records
 
 ## Authentication
 - **Login**: POST `/api/auth/login` with `{email, password}`
@@ -72,20 +79,33 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `products.tsx` — Full product module with tabs
 - `inventory.tsx` — Full 8-tab inventory module
 - `sales.tsx` — Invoice list + create invoice with line items
-- `purchases.tsx` — Purchase order list (view only)
+- `purchases.tsx` — 4-tab module: Purchase Orders, Purchase Returns, Stock Alerts, Quotations; supports `?branchId=` filter
 - `expenses.tsx` — Expense records + create/delete; branch filter + branch select in form
 - `employees.tsx` — HR staff cards + onboard/remove; branch filter + branch select in form
 - `branches.tsx` — Branch Management: card grid, create/edit/delete branches with code, address, city, state, phone, email; shows warehouseCount per branch
 - `warehouses.tsx` — Warehouse Management: card grid, create/edit/delete warehouses, link to a branch; branch filter dropdown
 - `company-setup.tsx` — Full company profile: Business Info, Tax & Legal (GSTIN/PAN/CIN/MSME), Address, Bank Details, Invoice Settings
 - `users.tsx` — User Management (Super Admin only): create managers, assign roles, activate/deactivate, see module permissions per role
+- **Accounts & Finance**:
+  - `accounts/income.tsx` — Income/revenue records
+  - `accounts/bank-accounts.tsx` — Bank account management
+  - `accounts/opening-balance.tsx` — Opening balances
+  - `accounts/chart-of-accounts.tsx` — Standard chart of accounts
+  - `reports/transactions.tsx` — All transactions report
+  - `reports/statement.tsx` — Financial statement
+  - `reports/profit-loss.tsx` — P&L report
+  - `reports/account-balance.tsx` — Account balances
+  - `reports/income-by-customer.tsx` — Income breakdown by customer
+  - `reports/expense-by-supplier.tsx` — Expense breakdown by supplier
+  - `reports/sales-tax.tsx` — Tax collected vs paid
+  - `transfer/money-transfer.tsx` — Transfer form between accounts
+  - `transfer/transferred-list.tsx` — Transfer history
 - **Leave Management**:
   - `leave-types.tsx` — Configure leave types with color coding
   - `leave-definitions.tsx` — Accrual rules, limits, carry forward
   - `apply-leave.tsx` — Self-service leave application + recent requests
   - `leave-approvals.tsx` — Multi-level approval workflow
   - `holiday-calendar.tsx` — Yearly holiday setup by month/type
-- **HR Operations**:
   - `attendance.tsx` — Manual attendance entry with status tracking
   - `payroll.tsx` — Payroll processing, components config, reports
   - `staff-workload.tsx` — Task allocation, history, approval workflow
@@ -101,6 +121,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `BranchSelect` — Form field to assign a record to a branch (renders only if branches exist)
 
 ## API Routes (all under `/api`)
+### Core
 - `/auth/login`, `/auth/me`, `/auth/logout`
 - `/companies`, `/companies/:id/switch`
 - `/companies/:id/contacts`, `/companies/:id/leads`
@@ -118,6 +139,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `/companies/:id/expenses` — supports `?branchId=` filter
 - `/companies/:id/employees` — supports `?branchId=` filter
 - `/companies/:id/dashboard`
+- `/companies/:id/stock-alerts`
 - `/companies/:id/branches` — full CRUD; GET returns `warehouseCount` per branch
 - `/companies/:id/warehouses` — full CRUD; GET supports `?branchId=` filter; response includes `branchName`
 - **Leave Management**:
@@ -140,12 +162,30 @@ All pages at `artifacts/erp-web/src/pages/`:
   - `/companies/:id/ai/leave/insights` — Leave intelligence
   - `/companies/:id/ai/payroll/insights` — Payroll analytics
   - `/companies/:id/ai/productivity/insights` — Productivity engine
+- **Accounts**:
+  - `/companies/:id/income`
+  - `/companies/:id/bank-accounts`
+  - `/companies/:id/opening-balances`
+  - `/companies/:id/chart-of-accounts`
+  - `/companies/:id/money-transfers`
+  - `/companies/:id/purchase-returns`
+- **Reports**:
+  - `/companies/:id/reports/transactions`
+  - `/companies/:id/reports/statement`
+  - `/companies/:id/reports/profit-loss`
+  - `/companies/:id/reports/account-balance`
+  - `/companies/:id/reports/income-by-customer`
+  - `/companies/:id/reports/expense-by-supplier`
+  - `/companies/:id/reports/sales-tax`
+- **Utilities**:
+  - `/companies/:id/seed-demo-data` — Seed demo accounts data (bank accounts, income, chart of accounts, etc.)
 
 ## Role-Based Access Control (RBAC)
 Roles: `super_admin`, `admin`, `project_manager`, `account_manager`, `contact_manager`, `product_manager`, `inventory_manager`, `purchase_manager`, `ca`, `hr_manager`
 - Permissions utility: `artifacts/erp-web/src/lib/permissions.ts`
 - `canAccess(role, module, moduleAccess?)` — checks per-user moduleAccess first, falls back to role defaults
 - Sidebar items filtered by user role + `moduleAccess`
+- "User Management" nav item only visible to `super_admin`; route is guarded by `SuperAdminGuard`
 
 ## GST Compliance Module
 Full GST compliance tracking at `/gst` with 6 tabs:
@@ -161,15 +201,27 @@ API: `GET/POST /companies/:id/gst/dashboard|ledger|returns|itc|eway-bills` and `
 Access: super_admin, admin, ca roles by default
 
 ## Sidebar Navigation
-The sidebar now has collapsible groups under HR Module:
-- **Leave Management**: Leave Types, Definitions, Apply Leave, Approvals, Holiday Calendar
-- **HR Operations**: Attendance, Payroll, Staff Workload
-- **AI Features**: AI Recruitment, AI Attendance, AI Leave, AI Payroll, AI Productivity
+The sidebar (defined in `App.tsx`) has:
+- Core nav items (Dashboard, Leads, Contacts, Products, Inventory, Sales, Purchases)
+- **HR Module** section (Employees + collapsible groups: Leave Management, HR Operations, AI Features)
+- Collapsible group: **Accounts** (Expenses, Income, Bank Accounts, Opening Balance, Chart of Accounts)
+- Collapsible group: **Reports** (7 report pages)
+- Collapsible group: **Transfer** (Money Transfer, Transferred List)
+- Admin section (Company Setup, User Management, Branches, Warehouses)
 
-## Seeded Demo Data
-Run `pnpm --filter @workspace/scripts run seed` to populate:
-- Demo user: `demo@kuber.in` / `demo123` — role: `super_admin`
-- Two companies: Sharma Traders Pvt Ltd + Delhi Tech Solutions
+## AI Architecture
+- **Provider**: OpenAI GPT-4o via Replit AI Integrations proxy (no API key needed)
+- **Backend**: Express routes at `/companies/:id/ai/*` in `artifacts/api-server/src/routes/ai-hr.ts`
+- **Frontend**: Dedicated AI pages that call these endpoints with context data (employees, leave records, payroll data)
+- **Pattern**: Each AI feature collects context from existing DB tables, calls OpenAI with a structured prompt, and returns parsed insights
+
+## Demo Data
+Run `pnpm --filter @workspace/scripts run seed` for base data. Call `POST /api/companies/:id/seed-demo-data` for accounts module demo data:
+- 3 bank accounts (Main Business, Petty Cash, Savings)
+- 5 income entries (Jan-Mar 2026)
+- 22 chart of accounts (codes 1000-5500)
+- 2 money transfers
+- 1 purchase return
 
 ## Color Theme
 - Sidebar: `hsl(222 47% 11%)` — dark slate

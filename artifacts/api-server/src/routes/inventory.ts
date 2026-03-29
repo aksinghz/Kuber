@@ -20,6 +20,35 @@ async function updateProductStock(productId: number) {
   return newStock;
 }
 
+// ─── STOCK ALERTS ─────────────────────────────────────────────────────────────
+
+router.get("/companies/:companyId/stock-alerts", async (req, res) => {
+  const companyId = parseInt(req.params.companyId);
+  const products = await db.select().from(productsTable).where(eq(productsTable.companyId, companyId));
+
+  const alerts = products
+    .filter(p => {
+      const current = parseFloat(p.currentStock as unknown as string) || 0;
+      const reorderLevel = parseFloat((p as any).reorderLevel as unknown as string) || 5;
+      return current <= reorderLevel;
+    })
+    .map(p => {
+      const current = parseFloat(p.currentStock as unknown as string) || 0;
+      const reorderLevel = parseFloat((p as any).reorderLevel as unknown as string) || 5;
+      return {
+        productId: p.id,
+        productName: p.name,
+        sku: p.sku,
+        unit: p.unit,
+        currentStock: current,
+        reorderLevel,
+        purchasePrice: parseFloat(p.purchasePrice as unknown as string) || 0,
+      };
+    });
+
+  return res.json(alerts);
+});
+
 // ─── STOCK LIST ────────────────────────────────────────────────────────────────
 
 router.get("/companies/:companyId/inventory", async (req, res) => {

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, purchasesTable, productsTable, contactsTable } from "@workspace/db";
+import { db, purchasesTable, purchaseReturnsTable, productsTable, contactsTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -12,6 +12,7 @@ function parsePurchase(p: any) {
     totalAmount: parseFloat(p.totalAmount) || 0,
     paidAmount: parseFloat(p.paidAmount) || 0,
     dueAmount: parseFloat(p.dueAmount) || 0,
+    discount: parseFloat(p.discount) || 0,
     items: typeof p.items === "string" ? JSON.parse(p.items) : (p.items || []),
   };
 }
@@ -20,10 +21,11 @@ let poCounter = 1000;
 
 router.get("/companies/:companyId/purchases", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { status, branchId } = req.query as { status?: string; branchId?: string };
+  const { status, branchId, isQuotation } = req.query as { status?: string; branchId?: string; isQuotation?: string };
   const conditions: any[] = [eq(purchasesTable.companyId, companyId)];
   if (status) conditions.push(eq(purchasesTable.status, status));
   if (branchId) conditions.push(eq(purchasesTable.branchId, parseInt(branchId)));
+  if (isQuotation !== undefined) conditions.push(eq(purchasesTable.isQuotation, isQuotation === "true"));
 
   const purchases = await db.select().from(purchasesTable).where(and(...conditions)).orderBy(desc(purchasesTable.createdAt));
   return res.json(purchases.map(parsePurchase));
@@ -31,7 +33,10 @@ router.get("/companies/:companyId/purchases", async (req, res) => {
 
 router.post("/companies/:companyId/purchases", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { contactId, purchaseDate, dueDate, items, paidAmount, notes, status, branchId } = req.body;
+  const {
+    contactId, purchaseDate, dueDate, items, paidAmount, notes, status, branchId,
+    referenceNo, lcNo, cnfAgent, paymentMethod, discount, discountType, documentRef, isQuotation,
+  } = req.body;
 
   if (!items?.length) return res.status(400).json({ error: "At least one item required" });
 
@@ -69,8 +74,7 @@ router.post("/companies/:companyId/purchases", async (req, res) => {
       amount: lineTotal + gstAmt,
     });
 
-    // Add to stock
-    if (status === "received" || !status) {
+    if (!isQuotation && (status === "received" || !status)) {
       const currentStock = parseFloat(product.currentStock as unknown as string) || 0;
       await db.update(productsTable).set({
         currentStock: (currentStock + qty).toString(),
@@ -80,12 +84,19 @@ router.post("/companies/:companyId/purchases", async (req, res) => {
     }
   }
 
+  const discountAmt = parseFloat(discount) || 0;
   const paid = paidAmount || 0;
-  const total = subtotal + taxAmount;
+  let total = subtotal + taxAmount;
+  if (discountType === "percent") {
+    total = total - (total * discountAmt / 100);
+  } else {
+    total = total - discountAmt;
+  }
   const due = total - paid;
 
   poCounter++;
-  const purchaseNumber = `PO-${new Date().getFullYear()}-${String(poCounter).padStart(4, "0")}`;
+  const prefix = isQuotation ? "QT" : "PO";
+  const purchaseNumber = `${prefix}-${new Date().getFullYear()}-${String(poCounter).padStart(4, "0")}`;
 
   const [purchase] = await db.insert(purchasesTable).values({
     companyId,
@@ -95,7 +106,7 @@ router.post("/companies/:companyId/purchases", async (req, res) => {
     contactName,
     purchaseDate: new Date(purchaseDate),
     dueDate: dueDate ? new Date(dueDate) : null,
-    status: status || "received",
+    status: isQuotation ? "quotation" : (status || "received"),
     items: resolvedItems,
     subtotal: subtotal.toString(),
     taxAmount: taxAmount.toString(),
@@ -103,6 +114,14 @@ router.post("/companies/:companyId/purchases", async (req, res) => {
     paidAmount: paid.toString(),
     dueAmount: due.toString(),
     notes: notes || null,
+    referenceNo: referenceNo || null,
+    lcNo: lcNo || null,
+    cnfAgent: cnfAgent || null,
+    paymentMethod: paymentMethod || "cash",
+    discount: discountAmt.toString(),
+    discountType: discountType || "fixed",
+    documentRef: documentRef || null,
+    isQuotation: isQuotation || false,
   }).returning();
 
   return res.status(201).json(parsePurchase(purchase));
@@ -120,7 +139,7 @@ router.get("/companies/:companyId/purchases/:purchaseId", async (req, res) => {
 router.patch("/companies/:companyId/purchases/:purchaseId", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
   const purchaseId = parseInt(req.params.purchaseId);
-  const { status, paidAmount, notes } = req.body;
+  const { status, paidAmount, notes, referenceNo, lcNo, cnfAgent, paymentMethod, documentRef } = req.body;
 
   const [existing] = await db.select().from(purchasesTable)
     .where(and(eq(purchasesTable.id, purchaseId), eq(purchasesTable.companyId, companyId)));
@@ -135,6 +154,11 @@ router.patch("/companies/:companyId/purchases/:purchaseId", async (req, res) => 
     paidAmount: paid.toString(),
     dueAmount: due.toString(),
     ...(notes !== undefined && { notes }),
+    ...(referenceNo !== undefined && { referenceNo }),
+    ...(lcNo !== undefined && { lcNo }),
+    ...(cnfAgent !== undefined && { cnfAgent }),
+    ...(paymentMethod !== undefined && { paymentMethod }),
+    ...(documentRef !== undefined && { documentRef }),
     updatedAt: new Date(),
   }).where(and(eq(purchasesTable.id, purchaseId), eq(purchasesTable.companyId, companyId))).returning();
 
