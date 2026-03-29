@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
@@ -16,7 +16,7 @@ import {
   FileText, RotateCcw, AlertTriangle, Receipt, PieChart,
   Activity, Lock, Monitor, Database,
   FolderKanban, CheckSquare,
-  Sun, Moon, SunMoon, ChevronLeft, ChevronRight, Star, History,
+  Sun, Moon, SunMoon, ChevronLeft, ChevronRight, Star,
   Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -218,19 +218,6 @@ const BOTTOM_NAV_ITEMS = [
   { path: "/employees", label: "Employees", icon: UserCheck, module: "employees" as Module },
 ];
 
-function useRecentPages() {
-  const [recent, setRecent] = useState<{ path: string; label: string }[]>(() => {
-    try { return JSON.parse(localStorage.getItem("kuber_recent_pages") ?? "[]"); } catch { return []; }
-  });
-  const addRecent = (path: string, label: string) => {
-    setRecent(prev => {
-      const next = [{ path, label }, ...prev.filter(p => p.path !== path)].slice(0, 5);
-      localStorage.setItem("kuber_recent_pages", JSON.stringify(next));
-      return next;
-    });
-  };
-  return { recent, addRecent };
-}
 
 function useFavorites() {
   const [favorites, setFavorites] = useState<{ path: string; label: string }[]>(() => {
@@ -463,11 +450,10 @@ function ThemeSwitcher() {
 }
 
 function Sidebar({
-  open, onClose, recent, favorites, isFavorite, toggleFavorite
+  open, onClose, favorites, isFavorite, toggleFavorite
 }: {
   open: boolean;
   onClose: () => void;
-  recent: { path: string; label: string }[];
   favorites: { path: string; label: string }[];
   isFavorite: (path: string) => boolean;
   toggleFavorite: (path: string, label: string) => void;
@@ -678,25 +664,6 @@ function Sidebar({
             </>
           )}
 
-          {!compact && recent.length > 0 && (
-            <div className="mt-3">
-              <div className="border-t border-sidebar-border pt-2 mb-1" />
-              <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-wider px-3 pb-1 flex items-center gap-1.5">
-                <History className="w-3 h-3" /> Recent
-              </p>
-              {recent.map(r => (
-                <Link
-                  key={r.path}
-                  href={r.path}
-                  onClick={onClose}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all"
-                >
-                  <ChevronRight className="w-3 h-3 flex-shrink-0" />
-                  {r.label}
-                </Link>
-              ))}
-            </div>
-          )}
         </nav>
 
         <div className="p-2 border-t border-sidebar-border space-y-1">
@@ -785,23 +752,10 @@ function BottomNav() {
 function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { activeCompanyId, companies, isLoading, user } = useApp();
-  const { recent, addRecent } = useRecentPages();
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const [location] = useLocation();
 
   const [compact] = useState(() => localStorage.getItem("kuber_sidebar_compact") === "true");
-
-  useEffect(() => {
-    const allItems = [
-      ...NAV,
-      ...HR_GROUPS.flatMap(g => g.items),
-      ...NAV_GROUPS.flatMap(g => g.items),
-    ];
-    const found = allItems.find(item => item.path === location || (item.path !== "/" && location.startsWith(item.path)));
-    if (found && location !== "/login") {
-      addRecent(location, found.label);
-    }
-  }, [location]);
 
   if (isLoading) {
     return (
@@ -825,7 +779,6 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        recent={recent}
         favorites={favorites}
         isFavorite={isFavorite}
         toggleFavorite={toggleFavorite}
