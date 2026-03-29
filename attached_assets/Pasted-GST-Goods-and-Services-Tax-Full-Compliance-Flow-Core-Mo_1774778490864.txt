@@ -1,0 +1,107 @@
+GST (Goods and Services Tax) – Full Compliance Flow
+Core Modules
+GST Registration (GSTIN)
+Invoice Management
+B2B (with GSTIN)
+B2C
+Export / SEZ
+Input Tax Credit (ITC) Tracking
+Output Tax Liability
+GST Ledger System
+Electronic Cash Ledger
+Credit Ledger
+Liability Ledger
+Returns Filing
+GSTR-1 → Sales (Outward supplies)
+GSTR-3B → Summary return + tax payment
+GSTR-2B → Auto ITC (read-only)
+GSTR-9 / 9C → Annual return
+Advanced Features (Important for Software)
+Auto GST calculation (CGST, SGST, IGST)
+HSN/SAC code mapping
+Reverse Charge Mechanism (RCM)
+GST reconciliation (Purchase vs GSTR-2B)
+Multi-branch GST handling (state-wise GSTIN)
+2. E-Way Bill System
+
+Used when goods movement > ₹50,000
+
+Key Components
+E-Way Bill Generation
+Part A → Invoice details
+Part B → Transport details
+Modes
+Road (Vehicle number required)
+Rail / Air / Ship
+Validity Logic
+1 day per 200 km (approx)
+Integration Features
+Generate directly from invoice
+Bulk E-way bill generation
+Transporter login access
+Consolidated E-way bill
+Compliance Rules
+Mandatory for inter-state movement
+Required for certain intra-state movements
+Cancellation within 24 hours
+3. TDS (Tax Deducted at Source)
+Where TDS Applies
+Salary
+Contractor payments
+Rent
+Professional fees
+Commission
+Core Modules
+TDS Deduction Engine
+Section-wise rules (194C, 194J, 192, etc.)
+PAN-based tracking
+Threshold checks
+Auto deduction while booking expense
+Returns & Payments
+TDS Payment (Challan ITNS 281)
+Quarterly Returns
+24Q → Salary
+26Q → Non-salary
+TDS Certificates
+Form 16 (salary)
+Form 16A (others)
+4. Integrated Workflow (How Everything Connects)
+Sales Flow
+Create Invoice
+Apply GST
+Generate E-Invoice (if applicable)
+Generate E-Way Bill
+Record GST liability
+File GSTR-1
+Purchase Flow
+Record Purchase Invoice
+Capture GST input
+Match with GSTR-2B
+Claim ITC
+Expense Flow (TDS)
+Add Expense / Vendor Bill
+Apply TDS rule
+Deduct TDS
+Pay net amount
+File TDS return
+5. Automation Opportunities (AI-Based – High Value)
+
+If you're building a product, this is where you win:
+
+Auto classify invoices (AI OCR + GST mapping)
+ITC mismatch alerts
+TDS auto-detection based on vendor type
+Smart compliance dashboard
+Filing reminders + penalty alerts
+Voice-based GST query (for SMEs)
+6. Must-Have Dashboard (For Your Software)
+GST Payable vs ITC
+Pending returns
+E-way bill status
+TDS payable & due dates
+Compliance score (very powerful feature)
+7. Compliance Risks (Don’t Ignore)
+ITC mismatch → penalties
+Late GST filing → interest + fines
+Wrong TDS deduction → legal notices
+Missing E-way bill → goods seizure
