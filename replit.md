@@ -50,7 +50,7 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `dashboard.tsx` — KPI cards + bar chart + recent sales
 - `contacts.tsx` — CRM contacts table + create/delete
 - `products.tsx` — Full product module with tabs: Products (All/Single/Variant/Combo/Service), Brand List, Category List (with sub-categories), Model List. Fields: SKU, Unit, Brand, Category/Sub-Cat, Model, Alert Qty, Image URL, Purchase/Selling/Min Selling Price, GST/Tax, Description
-- `inventory.tsx` — Stock tracking + adjustment dialog
+- `inventory.tsx` — Full 8-tab inventory module: Stock List (with info dialog), Product Movement log, Stock Adjustments (add/subtract/set), Opening Stock (multi-row entry), Receive PO (goods receipt), Product Costing & Margin Analysis, Stock Transfers, Product Serials (add/bulk-import/status tracking)
 - `sales.tsx` — Invoice list + create invoice with line items
 - `purchases.tsx` — Purchase order list (view only)
 - `expenses.tsx` — Expense records + create/delete
@@ -62,7 +62,14 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `/companies`, `/companies/:id/switch`
 - `/companies/:id/contacts`
 - `/companies/:id/products`
-- `/companies/:id/inventory`
+- `/companies/:id/inventory` — stock list
+- `/companies/:id/inventory/adjust` — manual adjustment
+- `/companies/:id/inventory/opening-stock` — opening stock entry
+- `/companies/:id/inventory/receive-po` — goods receipt
+- `/companies/:id/inventory/transfer` — stock transfer
+- `/companies/:id/inventory/costing` — product costing analysis
+- `/companies/:id/stock-movements` — full movement log (filterable)
+- `/companies/:id/product-serials` — serial/IMEI tracking (CRUD + bulk import)
 - `/companies/:id/sales`
 - `/companies/:id/purchases`
 - `/companies/:id/expenses`

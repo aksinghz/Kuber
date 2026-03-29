@@ -516,9 +516,19 @@ export interface InventoryItem {
   /** @nullable */
   alertQuantity?: number | null;
   unit: string;
+  /** @nullable */
+  productType?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
   purchasePrice: number;
+  sellingPrice: number;
+  /** @nullable */
+  minSellingPrice?: number | null;
+  gstRate: number;
   stockValue: number;
   isLowStock: boolean;
+  /** @nullable */
+  description?: string | null;
 }
 
 export type StockAdjustmentRequestType =
@@ -536,6 +546,136 @@ export interface StockAdjustmentRequest {
   type: StockAdjustmentRequestType;
   /** @nullable */
   reason?: string | null;
+}
+
+export interface OpeningStockItem {
+  productId: number;
+  quantity: number;
+  rate: number;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface OpeningStockRequest {
+  items: OpeningStockItem[];
+}
+
+export interface ReceivePOItem {
+  productId: number;
+  quantity: number;
+  rate: number;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface ReceivePORequest {
+  /** @nullable */
+  purchaseId?: number | null;
+  items: ReceivePOItem[];
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface TransferStockRequest {
+  fromProductId: number;
+  toProductId: number;
+  quantity: number;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface StockMovement {
+  id: number;
+  companyId: number;
+  productId: number;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  sku?: string | null;
+  /** @nullable */
+  unit?: string | null;
+  movementType: string;
+  quantity: number;
+  /** @nullable */
+  rate?: number | null;
+  /** @nullable */
+  referenceType?: string | null;
+  /** @nullable */
+  referenceId?: number | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ProductCosting {
+  productId: number;
+  productName: string;
+  /** @nullable */
+  sku?: string | null;
+  unit: string;
+  purchasePrice: number;
+  sellingPrice: number;
+  currentStock: number;
+  totalReceived: number;
+  totalSold: number;
+  cogs: number;
+  revenue: number;
+  grossProfit: number;
+  grossMargin: number;
+  stockValue: number;
+}
+
+export type ProductSerialStatus =
+  (typeof ProductSerialStatus)[keyof typeof ProductSerialStatus];
+
+export const ProductSerialStatus = {
+  available: "available",
+  sold: "sold",
+  damaged: "damaged",
+  returned: "returned",
+  in_repair: "in_repair",
+} as const;
+
+export interface ProductSerial {
+  id: number;
+  companyId: number;
+  productId: number;
+  /** @nullable */
+  productName?: string | null;
+  serialNumber: string;
+  /** @nullable */
+  imei?: string | null;
+  status: ProductSerialStatus;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  warrantyExpiry?: string | null;
+  createdAt: string;
+}
+
+export interface CreateProductSerialRequest {
+  productId: number;
+  serialNumber: string;
+  /** @nullable */
+  imei?: string | null;
+  status?: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  warrantyExpiry?: string | null;
+}
+
+export type BulkImportSerialsRequestSerialsItem = {
+  serialNumber: string;
+  /** @nullable */
+  imei?: string | null;
+  /** @nullable */
+  notes?: string | null;
+};
+
+export interface BulkImportSerialsRequest {
+  productId: number;
+  serials: BulkImportSerialsRequestSerialsItem[];
 }
 
 export type CreateSaleRequestItemsItem = {
@@ -729,6 +869,19 @@ export type GetProductsParams = {
   search?: string;
   category?: string;
   productType?: string;
+};
+
+export type GetStockMovementsParams = {
+  productId?: number;
+  movementType?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+};
+
+export type GetProductSerialsParams = {
+  productId?: number;
+  status?: string;
 };
 
 export type GetSalesParams = {

@@ -15,7 +15,17 @@ export interface InventoryItem {
   /** @nullable */
   alertQuantity?: number | null;
   unit: string;
+  /** @nullable */
+  productType?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
   purchasePrice: number;
+  sellingPrice: number;
+  /** @nullable */
+  minSellingPrice?: number | null;
+  gstRate: number;
   stockValue: number;
   isLowStock: boolean;
+  /** @nullable */
+  description?: string | null;
 }

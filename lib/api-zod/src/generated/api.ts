@@ -972,9 +972,15 @@ export const GetInventoryResponseItem = zod.object({
   currentStock: zod.number(),
   alertQuantity: zod.number().nullish(),
   unit: zod.string(),
+  productType: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
   purchasePrice: zod.number(),
+  sellingPrice: zod.number(),
+  minSellingPrice: zod.number().nullish(),
+  gstRate: zod.number(),
   stockValue: zod.number(),
   isLowStock: zod.boolean(),
+  description: zod.string().nullish(),
 });
 export const GetInventoryResponse = zod.array(GetInventoryResponseItem);
 
@@ -993,6 +999,224 @@ export const AdjustStockBody = zod.object({
 });
 
 export const AdjustStockResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Add opening stock for multiple products
+ */
+export const AddOpeningStockParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const AddOpeningStockBody = zod.object({
+  items: zod.array(
+    zod.object({
+      productId: zod.number(),
+      quantity: zod.number(),
+      rate: zod.number(),
+      notes: zod.string().nullish(),
+    }),
+  ),
+});
+
+/**
+ * @summary Receive goods against a purchase order
+ */
+export const ReceivePurchaseOrderParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const ReceivePurchaseOrderBody = zod.object({
+  purchaseId: zod.number().nullish(),
+  items: zod.array(
+    zod.object({
+      productId: zod.number(),
+      quantity: zod.number(),
+      rate: zod.number(),
+      notes: zod.string().nullish(),
+    }),
+  ),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Transfer stock between products
+ */
+export const TransferStockParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const TransferStockBody = zod.object({
+  fromProductId: zod.number(),
+  toProductId: zod.number(),
+  quantity: zod.number(),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get product costing and margin analysis
+ */
+export const GetProductCostingParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetProductCostingResponseItem = zod.object({
+  productId: zod.number(),
+  productName: zod.string(),
+  sku: zod.string().nullish(),
+  unit: zod.string(),
+  purchasePrice: zod.number(),
+  sellingPrice: zod.number(),
+  currentStock: zod.number(),
+  totalReceived: zod.number(),
+  totalSold: zod.number(),
+  cogs: zod.number(),
+  revenue: zod.number(),
+  grossProfit: zod.number(),
+  grossMargin: zod.number(),
+  stockValue: zod.number(),
+});
+export const GetProductCostingResponse = zod.array(
+  GetProductCostingResponseItem,
+);
+
+/**
+ * @summary Get stock movement log
+ */
+export const GetStockMovementsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetStockMovementsQueryParams = zod.object({
+  productId: zod.coerce.number().optional(),
+  movementType: zod.coerce.string().optional(),
+  from: zod.coerce.string().optional(),
+  to: zod.coerce.string().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const GetStockMovementsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  productId: zod.number(),
+  productName: zod.string().nullish(),
+  sku: zod.string().nullish(),
+  unit: zod.string().nullish(),
+  movementType: zod.string(),
+  quantity: zod.number(),
+  rate: zod.number().nullish(),
+  referenceType: zod.string().nullish(),
+  referenceId: zod.number().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const GetStockMovementsResponse = zod.array(
+  GetStockMovementsResponseItem,
+);
+
+/**
+ * @summary List product serial numbers
+ */
+export const GetProductSerialsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetProductSerialsQueryParams = zod.object({
+  productId: zod.coerce.number().optional(),
+  status: zod.coerce.string().optional(),
+});
+
+export const GetProductSerialsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  productId: zod.number(),
+  productName: zod.string().nullish(),
+  serialNumber: zod.string(),
+  imei: zod.string().nullish(),
+  status: zod.enum(["available", "sold", "damaged", "returned", "in_repair"]),
+  notes: zod.string().nullish(),
+  warrantyExpiry: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const GetProductSerialsResponse = zod.array(
+  GetProductSerialsResponseItem,
+);
+
+/**
+ * @summary Add a serial number
+ */
+export const CreateProductSerialParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateProductSerialBody = zod.object({
+  productId: zod.number(),
+  serialNumber: zod.string(),
+  imei: zod.string().nullish(),
+  status: zod.string().optional(),
+  notes: zod.string().nullish(),
+  warrantyExpiry: zod.string().nullish(),
+});
+
+/**
+ * @summary Bulk import serial numbers
+ */
+export const BulkImportSerialsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const BulkImportSerialsBody = zod.object({
+  productId: zod.number(),
+  serials: zod.array(
+    zod.object({
+      serialNumber: zod.string(),
+      imei: zod.string().nullish(),
+      notes: zod.string().nullish(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update a serial number
+ */
+export const UpdateProductSerialParams = zod.object({
+  companyId: zod.coerce.number(),
+  serialId: zod.coerce.number(),
+});
+
+export const UpdateProductSerialBody = zod.object({
+  productId: zod.number(),
+  serialNumber: zod.string(),
+  imei: zod.string().nullish(),
+  status: zod.string().optional(),
+  notes: zod.string().nullish(),
+  warrantyExpiry: zod.string().nullish(),
+});
+
+export const UpdateProductSerialResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  productId: zod.number(),
+  productName: zod.string().nullish(),
+  serialNumber: zod.string(),
+  imei: zod.string().nullish(),
+  status: zod.enum(["available", "sold", "damaged", "returned", "in_repair"]),
+  notes: zod.string().nullish(),
+  warrantyExpiry: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a serial number
+ */
+export const DeleteProductSerialParams = zod.object({
+  companyId: zod.coerce.number(),
+  serialId: zod.coerce.number(),
+});
+
+export const DeleteProductSerialResponse = zod.object({
   success: zod.boolean(),
   message: zod.string().optional(),
 });

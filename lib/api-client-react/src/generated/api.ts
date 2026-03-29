@@ -18,6 +18,7 @@ import type {
 
 import type {
   Brand,
+  BulkImportSerialsRequest,
   Company,
   Contact,
   CreateBrandRequest,
@@ -28,6 +29,7 @@ import type {
   CreateProductCategoryRequest,
   CreateProductModelRequest,
   CreateProductRequest,
+  CreateProductSerialRequest,
   CreatePurchaseRequest,
   CreateSaleRequest,
   DashboardData,
@@ -38,20 +40,28 @@ import type {
   GetDashboardParams,
   GetProductCategoriesParams,
   GetProductModelsParams,
+  GetProductSerialsParams,
   GetProductsParams,
   GetPurchasesParams,
   GetSalesParams,
+  GetStockMovementsParams,
   HealthStatus,
   InventoryItem,
   LoginRequest,
   LoginResponse,
+  OpeningStockRequest,
   Product,
   ProductCategory,
+  ProductCosting,
   ProductModel,
+  ProductSerial,
   Purchase,
+  ReceivePORequest,
   Sale,
   StockAdjustmentRequest,
+  StockMovement,
   SuccessResponse,
+  TransferStockRequest,
   UpdateCompanyRequest,
   User,
 } from "./api.schemas";
@@ -3303,6 +3313,977 @@ export const useAdjustStock = <
   TContext
 > => {
   return useMutation(getAdjustStockMutationOptions(options));
+};
+
+/**
+ * @summary Add opening stock for multiple products
+ */
+export const getAddOpeningStockUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/inventory/opening-stock`;
+};
+
+export const addOpeningStock = async (
+  companyId: number,
+  openingStockRequest: OpeningStockRequest,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getAddOpeningStockUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(openingStockRequest),
+  });
+};
+
+export const getAddOpeningStockMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addOpeningStock>>,
+    TError,
+    { companyId: number; data: BodyType<OpeningStockRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addOpeningStock>>,
+  TError,
+  { companyId: number; data: BodyType<OpeningStockRequest> },
+  TContext
+> => {
+  const mutationKey = ["addOpeningStock"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addOpeningStock>>,
+    { companyId: number; data: BodyType<OpeningStockRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return addOpeningStock(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddOpeningStockMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addOpeningStock>>
+>;
+export type AddOpeningStockMutationBody = BodyType<OpeningStockRequest>;
+export type AddOpeningStockMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add opening stock for multiple products
+ */
+export const useAddOpeningStock = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addOpeningStock>>,
+    TError,
+    { companyId: number; data: BodyType<OpeningStockRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addOpeningStock>>,
+  TError,
+  { companyId: number; data: BodyType<OpeningStockRequest> },
+  TContext
+> => {
+  return useMutation(getAddOpeningStockMutationOptions(options));
+};
+
+/**
+ * @summary Receive goods against a purchase order
+ */
+export const getReceivePurchaseOrderUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/inventory/receive-po`;
+};
+
+export const receivePurchaseOrder = async (
+  companyId: number,
+  receivePORequest: ReceivePORequest,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getReceivePurchaseOrderUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(receivePORequest),
+  });
+};
+
+export const getReceivePurchaseOrderMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof receivePurchaseOrder>>,
+    TError,
+    { companyId: number; data: BodyType<ReceivePORequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof receivePurchaseOrder>>,
+  TError,
+  { companyId: number; data: BodyType<ReceivePORequest> },
+  TContext
+> => {
+  const mutationKey = ["receivePurchaseOrder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof receivePurchaseOrder>>,
+    { companyId: number; data: BodyType<ReceivePORequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return receivePurchaseOrder(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReceivePurchaseOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof receivePurchaseOrder>>
+>;
+export type ReceivePurchaseOrderMutationBody = BodyType<ReceivePORequest>;
+export type ReceivePurchaseOrderMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Receive goods against a purchase order
+ */
+export const useReceivePurchaseOrder = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof receivePurchaseOrder>>,
+    TError,
+    { companyId: number; data: BodyType<ReceivePORequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof receivePurchaseOrder>>,
+  TError,
+  { companyId: number; data: BodyType<ReceivePORequest> },
+  TContext
+> => {
+  return useMutation(getReceivePurchaseOrderMutationOptions(options));
+};
+
+/**
+ * @summary Transfer stock between products
+ */
+export const getTransferStockUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/inventory/transfer`;
+};
+
+export const transferStock = async (
+  companyId: number,
+  transferStockRequest: TransferStockRequest,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getTransferStockUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(transferStockRequest),
+  });
+};
+
+export const getTransferStockMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transferStock>>,
+    TError,
+    { companyId: number; data: BodyType<TransferStockRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof transferStock>>,
+  TError,
+  { companyId: number; data: BodyType<TransferStockRequest> },
+  TContext
+> => {
+  const mutationKey = ["transferStock"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof transferStock>>,
+    { companyId: number; data: BodyType<TransferStockRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return transferStock(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TransferStockMutationResult = NonNullable<
+  Awaited<ReturnType<typeof transferStock>>
+>;
+export type TransferStockMutationBody = BodyType<TransferStockRequest>;
+export type TransferStockMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Transfer stock between products
+ */
+export const useTransferStock = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transferStock>>,
+    TError,
+    { companyId: number; data: BodyType<TransferStockRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof transferStock>>,
+  TError,
+  { companyId: number; data: BodyType<TransferStockRequest> },
+  TContext
+> => {
+  return useMutation(getTransferStockMutationOptions(options));
+};
+
+/**
+ * @summary Get product costing and margin analysis
+ */
+export const getGetProductCostingUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/inventory/costing`;
+};
+
+export const getProductCosting = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<ProductCosting[]> => {
+  return customFetch<ProductCosting[]>(getGetProductCostingUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProductCostingQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/inventory/costing`] as const;
+};
+
+export const getGetProductCostingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProductCosting>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductCosting>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProductCostingQueryKey(companyId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProductCosting>>
+  > = ({ signal }) =>
+    getProductCosting(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProductCosting>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProductCostingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProductCosting>>
+>;
+export type GetProductCostingQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get product costing and margin analysis
+ */
+
+export function useGetProductCosting<
+  TData = Awaited<ReturnType<typeof getProductCosting>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductCosting>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProductCostingQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get stock movement log
+ */
+export const getGetStockMovementsUrl = (
+  companyId: number,
+  params?: GetStockMovementsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/stock-movements?${stringifiedParams}`
+    : `/api/companies/${companyId}/stock-movements`;
+};
+
+export const getStockMovements = async (
+  companyId: number,
+  params?: GetStockMovementsParams,
+  options?: RequestInit,
+): Promise<StockMovement[]> => {
+  return customFetch<StockMovement[]>(
+    getGetStockMovementsUrl(companyId, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetStockMovementsQueryKey = (
+  companyId: number,
+  params?: GetStockMovementsParams,
+) => {
+  return [
+    `/api/companies/${companyId}/stock-movements`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetStockMovementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStockMovements>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetStockMovementsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStockMovements>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStockMovementsQueryKey(companyId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStockMovements>>
+  > = ({ signal }) =>
+    getStockMovements(companyId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStockMovements>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStockMovementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStockMovements>>
+>;
+export type GetStockMovementsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get stock movement log
+ */
+
+export function useGetStockMovements<
+  TData = Awaited<ReturnType<typeof getStockMovements>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetStockMovementsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStockMovements>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStockMovementsQueryOptions(
+    companyId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List product serial numbers
+ */
+export const getGetProductSerialsUrl = (
+  companyId: number,
+  params?: GetProductSerialsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/product-serials?${stringifiedParams}`
+    : `/api/companies/${companyId}/product-serials`;
+};
+
+export const getProductSerials = async (
+  companyId: number,
+  params?: GetProductSerialsParams,
+  options?: RequestInit,
+): Promise<ProductSerial[]> => {
+  return customFetch<ProductSerial[]>(
+    getGetProductSerialsUrl(companyId, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProductSerialsQueryKey = (
+  companyId: number,
+  params?: GetProductSerialsParams,
+) => {
+  return [
+    `/api/companies/${companyId}/product-serials`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetProductSerialsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProductSerials>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductSerialsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductSerials>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProductSerialsQueryKey(companyId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProductSerials>>
+  > = ({ signal }) =>
+    getProductSerials(companyId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProductSerials>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProductSerialsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProductSerials>>
+>;
+export type GetProductSerialsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List product serial numbers
+ */
+
+export function useGetProductSerials<
+  TData = Awaited<ReturnType<typeof getProductSerials>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetProductSerialsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductSerials>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProductSerialsQueryOptions(
+    companyId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a serial number
+ */
+export const getCreateProductSerialUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/product-serials`;
+};
+
+export const createProductSerial = async (
+  companyId: number,
+  createProductSerialRequest: CreateProductSerialRequest,
+  options?: RequestInit,
+): Promise<ProductSerial> => {
+  return customFetch<ProductSerial>(getCreateProductSerialUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProductSerialRequest),
+  });
+};
+
+export const getCreateProductSerialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductSerial>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductSerialRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProductSerial>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductSerialRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProductSerial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProductSerial>>,
+    { companyId: number; data: BodyType<CreateProductSerialRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createProductSerial(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProductSerialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProductSerial>>
+>;
+export type CreateProductSerialMutationBody =
+  BodyType<CreateProductSerialRequest>;
+export type CreateProductSerialMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a serial number
+ */
+export const useCreateProductSerial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductSerial>>,
+    TError,
+    { companyId: number; data: BodyType<CreateProductSerialRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProductSerial>>,
+  TError,
+  { companyId: number; data: BodyType<CreateProductSerialRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProductSerialMutationOptions(options));
+};
+
+/**
+ * @summary Bulk import serial numbers
+ */
+export const getBulkImportSerialsUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/product-serials/bulk-import`;
+};
+
+export const bulkImportSerials = async (
+  companyId: number,
+  bulkImportSerialsRequest: BulkImportSerialsRequest,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getBulkImportSerialsUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(bulkImportSerialsRequest),
+  });
+};
+
+export const getBulkImportSerialsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkImportSerials>>,
+    TError,
+    { companyId: number; data: BodyType<BulkImportSerialsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bulkImportSerials>>,
+  TError,
+  { companyId: number; data: BodyType<BulkImportSerialsRequest> },
+  TContext
+> => {
+  const mutationKey = ["bulkImportSerials"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bulkImportSerials>>,
+    { companyId: number; data: BodyType<BulkImportSerialsRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return bulkImportSerials(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BulkImportSerialsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bulkImportSerials>>
+>;
+export type BulkImportSerialsMutationBody = BodyType<BulkImportSerialsRequest>;
+export type BulkImportSerialsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Bulk import serial numbers
+ */
+export const useBulkImportSerials = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkImportSerials>>,
+    TError,
+    { companyId: number; data: BodyType<BulkImportSerialsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof bulkImportSerials>>,
+  TError,
+  { companyId: number; data: BodyType<BulkImportSerialsRequest> },
+  TContext
+> => {
+  return useMutation(getBulkImportSerialsMutationOptions(options));
+};
+
+/**
+ * @summary Update a serial number
+ */
+export const getUpdateProductSerialUrl = (
+  companyId: number,
+  serialId: number,
+) => {
+  return `/api/companies/${companyId}/product-serials/${serialId}`;
+};
+
+export const updateProductSerial = async (
+  companyId: number,
+  serialId: number,
+  createProductSerialRequest: CreateProductSerialRequest,
+  options?: RequestInit,
+): Promise<ProductSerial> => {
+  return customFetch<ProductSerial>(
+    getUpdateProductSerialUrl(companyId, serialId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createProductSerialRequest),
+    },
+  );
+};
+
+export const getUpdateProductSerialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductSerial>>,
+    TError,
+    {
+      companyId: number;
+      serialId: number;
+      data: BodyType<CreateProductSerialRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProductSerial>>,
+  TError,
+  {
+    companyId: number;
+    serialId: number;
+    data: BodyType<CreateProductSerialRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateProductSerial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProductSerial>>,
+    {
+      companyId: number;
+      serialId: number;
+      data: BodyType<CreateProductSerialRequest>;
+    }
+  > = (props) => {
+    const { companyId, serialId, data } = props ?? {};
+
+    return updateProductSerial(companyId, serialId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProductSerialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProductSerial>>
+>;
+export type UpdateProductSerialMutationBody =
+  BodyType<CreateProductSerialRequest>;
+export type UpdateProductSerialMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a serial number
+ */
+export const useUpdateProductSerial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductSerial>>,
+    TError,
+    {
+      companyId: number;
+      serialId: number;
+      data: BodyType<CreateProductSerialRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProductSerial>>,
+  TError,
+  {
+    companyId: number;
+    serialId: number;
+    data: BodyType<CreateProductSerialRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateProductSerialMutationOptions(options));
+};
+
+/**
+ * @summary Delete a serial number
+ */
+export const getDeleteProductSerialUrl = (
+  companyId: number,
+  serialId: number,
+) => {
+  return `/api/companies/${companyId}/product-serials/${serialId}`;
+};
+
+export const deleteProductSerial = async (
+  companyId: number,
+  serialId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteProductSerialUrl(companyId, serialId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteProductSerialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductSerial>>,
+    TError,
+    { companyId: number; serialId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProductSerial>>,
+  TError,
+  { companyId: number; serialId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProductSerial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProductSerial>>,
+    { companyId: number; serialId: number }
+  > = (props) => {
+    const { companyId, serialId } = props ?? {};
+
+    return deleteProductSerial(companyId, serialId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProductSerialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProductSerial>>
+>;
+
+export type DeleteProductSerialMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a serial number
+ */
+export const useDeleteProductSerial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductSerial>>,
+    TError,
+    { companyId: number; serialId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProductSerial>>,
+  TError,
+  { companyId: number; serialId: number },
+  TContext
+> => {
+  return useMutation(getDeleteProductSerialMutationOptions(options));
 };
 
 /**

@@ -835,6 +835,272 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  /companies/{companyId}/inventory/opening-stock:
+    post:
+      operationId: addOpeningStock
+      tags: [inventory]
+      summary: Add opening stock for multiple products
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpeningStockRequest"
+      responses:
+        "201":
+          description: Opening stock added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/inventory/receive-po:
+    post:
+      operationId: receivePurchaseOrder
+      tags: [inventory]
+      summary: Receive goods against a purchase order
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceivePORequest"
+      responses:
+        "201":
+          description: Purchase received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/inventory/transfer:
+    post:
+      operationId: transferStock
+      tags: [inventory]
+      summary: Transfer stock between products
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferStockRequest"
+      responses:
+        "201":
+          description: Stock transferred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/inventory/costing:
+    get:
+      operationId: getProductCosting
+      tags: [inventory]
+      summary: Get product costing and margin analysis
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product costing list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductCosting"
+
+  /companies/{companyId}/stock-movements:
+    get:
+      operationId: getStockMovements
+      tags: [inventory]
+      summary: Get stock movement log
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: productId
+          in: query
+          schema:
+            type: integer
+        - name: movementType
+          in: query
+          schema:
+            type: string
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stock movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockMovement"
+
+  /companies/{companyId}/product-serials:
+    get:
+      operationId: getProductSerials
+      tags: [inventory]
+      summary: List product serial numbers
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: productId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Serial numbers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductSerial"
+    post:
+      operationId: createProductSerial
+      tags: [inventory]
+      summary: Add a serial number
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductSerialRequest"
+      responses:
+        "201":
+          description: Serial added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSerial"
+
+  /companies/{companyId}/product-serials/bulk-import:
+    post:
+      operationId: bulkImportSerials
+      tags: [inventory]
+      summary: Bulk import serial numbers
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkImportSerialsRequest"
+      responses:
+        "201":
+          description: Serials imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/product-serials/{serialId}:
+    patch:
+      operationId: updateProductSerial
+      tags: [inventory]
+      summary: Update a serial number
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: serialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductSerialRequest"
+      responses:
+        "200":
+          description: Serial updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSerial"
+    delete:
+      operationId: deleteProductSerial
+      tags: [inventory]
+      summary: Delete a serial number
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: serialId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   # SALES
   /companies/{companyId}/sales:
     get:
@@ -1899,18 +2165,32 @@ components:
           type: ["number", "null"]
         unit:
           type: string
+        productType:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
         purchasePrice:
+          type: number
+        sellingPrice:
+          type: number
+        minSellingPrice:
+          type: ["number", "null"]
+        gstRate:
           type: number
         stockValue:
           type: number
         isLowStock:
           type: boolean
+        description:
+          type: ["string", "null"]
       required:
         - productId
         - productName
         - currentStock
         - unit
         - purchasePrice
+        - sellingPrice
+        - gstRate
         - stockValue
         - isLowStock
 
@@ -1930,6 +2210,237 @@ components:
         - productId
         - quantity
         - type
+
+    OpeningStockItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: number
+        rate:
+          type: number
+        notes:
+          type: ["string", "null"]
+      required:
+        - productId
+        - quantity
+        - rate
+
+    OpeningStockRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpeningStockItem"
+      required:
+        - items
+
+    ReceivePOItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: number
+        rate:
+          type: number
+        notes:
+          type: ["string", "null"]
+      required:
+        - productId
+        - quantity
+        - rate
+
+    ReceivePORequest:
+      type: object
+      properties:
+        purchaseId:
+          type: ["integer", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReceivePOItem"
+        notes:
+          type: ["string", "null"]
+      required:
+        - items
+
+    TransferStockRequest:
+      type: object
+      properties:
+        fromProductId:
+          type: integer
+        toProductId:
+          type: integer
+        quantity:
+          type: number
+        notes:
+          type: ["string", "null"]
+      required:
+        - fromProductId
+        - toProductId
+        - quantity
+
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: ["string", "null"]
+        sku:
+          type: ["string", "null"]
+        unit:
+          type: ["string", "null"]
+        movementType:
+          type: string
+        quantity:
+          type: number
+        rate:
+          type: ["number", "null"]
+        referenceType:
+          type: ["string", "null"]
+        referenceId:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - productId
+        - movementType
+        - quantity
+        - createdAt
+
+    ProductCosting:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        sku:
+          type: ["string", "null"]
+        unit:
+          type: string
+        purchasePrice:
+          type: number
+        sellingPrice:
+          type: number
+        currentStock:
+          type: number
+        totalReceived:
+          type: number
+        totalSold:
+          type: number
+        cogs:
+          type: number
+        revenue:
+          type: number
+        grossProfit:
+          type: number
+        grossMargin:
+          type: number
+        stockValue:
+          type: number
+      required:
+        - productId
+        - productName
+        - unit
+        - purchasePrice
+        - sellingPrice
+        - currentStock
+        - totalReceived
+        - totalSold
+        - cogs
+        - revenue
+        - grossProfit
+        - grossMargin
+        - stockValue
+
+    ProductSerial:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: ["string", "null"]
+        serialNumber:
+          type: string
+        imei:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, sold, damaged, returned, in_repair]
+        notes:
+          type: ["string", "null"]
+        warrantyExpiry:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - productId
+        - serialNumber
+        - status
+        - createdAt
+
+    CreateProductSerialRequest:
+      type: object
+      properties:
+        productId:
+          type: integer
+        serialNumber:
+          type: string
+        imei:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        warrantyExpiry:
+          type: ["string", "null"]
+      required:
+        - productId
+        - serialNumber
+
+    BulkImportSerialsRequest:
+      type: object
+      properties:
+        productId:
+          type: integer
+        serials:
+          type: array
+          items:
+            type: object
+            properties:
+              serialNumber:
+                type: string
+              imei:
+                type: ["string", "null"]
+              notes:
+                type: ["string", "null"]
+            required:
+              - serialNumber
+      required:
+        - productId
+        - serials
 
     SaleItem:
       type: object
