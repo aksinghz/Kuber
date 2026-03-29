@@ -58,6 +58,12 @@ export const leadsTable = pgTable("leads", {
   lostReason: text("lost_reason"),
   wonAt: timestamp("won_at"),
   lostAt: timestamp("lost_at"),
+  aiScore: integer("ai_score"),
+  aiScoreCategory: text("ai_score_category"),
+  aiScoreReason: text("ai_score_reason"),
+  aiScoredAt: timestamp("ai_scored_at"),
+  autoFollowupEnabled: boolean("auto_followup_enabled").default(false),
+  autoFollowupIntervalDays: integer("auto_followup_interval_days").default(3),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

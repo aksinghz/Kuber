@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useApp } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ import {
   MessageSquare, PhoneCall, Users, FileText, LayoutGrid, List,
   IndianRupee, Tag, AlertTriangle, CheckCircle2, Circle,
   ArrowRight, Pencil, Trash2, Loader2, RefreshCw,
+  Sparkles, Bell, BrainCircuit, Zap, BarChart2, Timer, Activity,
+  Flame, Snowflake, ThermometerSun, ToggleLeft, ToggleRight,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -117,7 +120,16 @@ export default function LeadsPage() {
 
   // Selected lead for detail panel
   const [selectedLead, setSelectedLead] = useState<any>(null);
-  const [detailTab, setDetailTab] = useState<"info" | "activities" | "quotations" | "qualify">("info");
+  const [detailTab, setDetailTab] = useState<"info" | "activities" | "quotations" | "qualify" | "ai" | "behavior">("info");
+
+  // AI Scoring
+  const [aiScores, setAiScores] = useState<Record<number, { score: number; category: string; signals: string[]; recommendation: string; scoredAt: string }>>({});
+  const [scoringLeadId, setScoringLeadId] = useState<number | null>(null);
+  const [scoringAll, setScoringAll] = useState(false);
+
+  // Auto follow-up
+  const [showAutoFollowupDialog, setShowAutoFollowupDialog] = useState(false);
+  const [autoFollowupIntervalDays, setAutoFollowupIntervalDays] = useState(3);
 
   // Dialogs
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -155,12 +167,89 @@ export default function LeadsPage() {
     { query: { enabled: !!selectedLead } }
   );
 
+  const { data: followupQueue } = useQuery({
+    queryKey: [`/companies/${companyId}/leads/followup-queue`],
+    queryFn: async () => {
+      const r = await fetch(`/api/companies/${companyId}/leads/followup-queue`, { credentials: "include" });
+      return r.json();
+    },
+    refetchInterval: 60000,
+  });
+
   const createLead = useCreateLead();
   const updateLead = useUpdateLead();
   const deleteLead = useDeleteLead();
   const addActivity = useAddLeadActivity();
   const createQuotation = useCreateQuotation();
   const convertLead = useConvertLead();
+
+  // Merge persisted AI scores from lead data into local state on load
+  useEffect(() => {
+    const scoredLeads = (allLeads as any[]).filter((l: any) => l.aiScore != null);
+    if (scoredLeads.length === 0) return;
+    setAiScores(prev => {
+      const next = { ...prev };
+      scoredLeads.forEach((l: any) => {
+        if (!next[l.id]) {
+          let parsed: any = {};
+          try { parsed = JSON.parse(l.aiScoreReason || "{}"); } catch {}
+          next[l.id] = { score: l.aiScore, category: l.aiScoreCategory || "warm", signals: parsed.signals || [], recommendation: parsed.recommendation || "", scoredAt: l.aiScoredAt || "" };
+        }
+      });
+      return next;
+    });
+  }, [allLeads]);
+
+  const scoreLeadWithAI = useCallback(async (lead: any) => {
+    setScoringLeadId(lead.id);
+    try {
+      const r = await fetch(`/api/companies/${companyId}/leads/${lead.id}/score`, { method: "POST", credentials: "include" });
+      const data = await r.json();
+      if (r.ok) {
+        setAiScores(prev => ({ ...prev, [lead.id]: data }));
+        qc.invalidateQueries({ queryKey: [`/companies/${companyId}/leads`] });
+        toast({ title: `AI scored "${lead.title}" — ${data.category.toUpperCase()} (${data.score}/100)` });
+      } else {
+        toast({ title: data.error || "Scoring failed", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Failed to connect AI scoring", variant: "destructive" });
+    } finally { setScoringLeadId(null); }
+  }, [companyId, qc, toast]);
+
+  const scoreAllLeads = useCallback(async () => {
+    setScoringAll(true);
+    try {
+      const r = await fetch(`/api/companies/${companyId}/leads/score-all`, { method: "POST", credentials: "include" });
+      const data = await r.json();
+      toast({ title: `${data.message} Scores will appear in a few seconds.` });
+      setTimeout(() => {
+        qc.invalidateQueries({ queryKey: [`/companies/${companyId}/leads`] });
+        setScoringAll(false);
+      }, (data.total ?? 5) * 700);
+    } catch {
+      toast({ title: "Batch scoring failed", variant: "destructive" });
+      setScoringAll(false);
+    }
+  }, [companyId, qc, toast]);
+
+  const toggleAutoFollowup = useCallback(async (lead: any, enabled: boolean, intervalDays?: number) => {
+    try {
+      const r = await fetch(`/api/companies/${companyId}/leads/${lead.id}/auto-followup`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled, intervalDays: intervalDays ?? lead.autoFollowupIntervalDays ?? 3 }),
+      });
+      if (r.ok) {
+        qc.invalidateQueries({ queryKey: [`/companies/${companyId}/leads`] });
+        if (selectedLead?.id === lead.id) setSelectedLead((prev: any) => ({ ...prev, autoFollowupEnabled: enabled }));
+        toast({ title: enabled ? "Auto follow-up enabled" : "Auto follow-up disabled" });
+      }
+    } catch {
+      toast({ title: "Failed to update auto follow-up", variant: "destructive" });
+    }
+  }, [companyId, qc, selectedLead, toast]);
 
   const leads = useMemo(() => {
     let l = allLeads as any[];
@@ -391,6 +480,10 @@ export default function LeadsPage() {
               <Button variant="outline" size="sm" onClick={() => refetch()} className="h-8 w-8 p-0">
                 <RefreshCw className="w-3.5 h-3.5" />
               </Button>
+              <Button variant="outline" size="sm" onClick={scoreAllLeads} disabled={scoringAll} className="flex items-center gap-1.5 h-8 text-purple-700 border-purple-200 hover:bg-purple-50">
+                {scoringAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {scoringAll ? "Scoring..." : "Score All"}
+              </Button>
               <Button size="sm" onClick={openCreate} className="flex items-center gap-1.5">
                 <Plus className="w-4 h-4" /> Add Lead
               </Button>
@@ -445,14 +538,53 @@ export default function LeadsPage() {
           </div>
         </div>
 
+        {/* Follow-up Queue Banner */}
+        {followupQueue && (followupQueue.summary?.overdueCount > 0 || followupQueue.summary?.dueTodayCount > 0 || followupQueue.summary?.dormantCount > 0) && (
+          <div className="mx-4 mt-2 flex-shrink-0">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <Bell className="w-4 h-4 text-amber-600" />
+                <p className="text-sm font-semibold text-amber-800">Follow-up Alerts</p>
+                <span className="ml-auto text-xs text-amber-600">{(followupQueue.summary?.overdueCount ?? 0) + (followupQueue.summary?.dueTodayCount ?? 0) + (followupQueue.summary?.dormantCount ?? 0)} leads need attention</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {followupQueue.overdue?.slice(0, 3).map((l: any) => (
+                  <button key={l.id} onClick={() => { setSelectedLead(l); setDetailTab("info"); }}
+                    className="flex items-center gap-1.5 bg-red-100 border border-red-200 rounded-lg px-2.5 py-1 text-xs text-red-700 hover:bg-red-200 transition-colors">
+                    <AlertTriangle className="w-3 h-3" />
+                    <span className="font-medium">{l.title.slice(0, 25)}{l.title.length > 25 ? "..." : ""}</span>
+                    <span className="text-red-500">Overdue</span>
+                  </button>
+                ))}
+                {followupQueue.dueToday?.slice(0, 2).map((l: any) => (
+                  <button key={l.id} onClick={() => { setSelectedLead(l); setDetailTab("info"); }}
+                    className="flex items-center gap-1.5 bg-orange-100 border border-orange-200 rounded-lg px-2.5 py-1 text-xs text-orange-700 hover:bg-orange-200 transition-colors">
+                    <Clock className="w-3 h-3" />
+                    <span className="font-medium">{l.title.slice(0, 25)}{l.title.length > 25 ? "..." : ""}</span>
+                    <span>Due Today</span>
+                  </button>
+                ))}
+                {followupQueue.dormant?.slice(0, 2).map((l: any) => (
+                  <button key={l.id} onClick={() => { setSelectedLead(l); setDetailTab("info"); }}
+                    className="flex items-center gap-1.5 bg-gray-100 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-200 transition-colors">
+                    <Timer className="w-3 h-3" />
+                    <span className="font-medium">{l.title.slice(0, 25)}{l.title.length > 25 ? "..." : ""}</span>
+                    <span>Dormant ({l.dormancyDays}d)</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Pipeline / List view */}
         <div className="flex-1 overflow-auto p-4">
           {isLoading ? (
             <div className="flex items-center justify-center h-full"><Loader2 className="w-8 h-8 animate-spin text-gray-300" /></div>
           ) : view === "pipeline" ? (
-            <PipelineView leads={leads} onSelect={setSelectedLead} selectedId={selectedLead?.id} onStatusChange={handleStatusChange} />
+            <PipelineView leads={leads} onSelect={setSelectedLead} selectedId={selectedLead?.id} onStatusChange={handleStatusChange} aiScores={aiScores} />
           ) : (
-            <ListView leads={leads} onSelect={setSelectedLead} selectedId={selectedLead?.id} onEdit={openEdit} onDelete={handleDeleteLead} />
+            <ListView leads={leads} onSelect={setSelectedLead} selectedId={selectedLead?.id} onEdit={openEdit} onDelete={handleDeleteLead} aiScores={aiScores} />
           )}
         </div>
       </div>
@@ -464,11 +596,14 @@ export default function LeadsPage() {
           <div className="px-5 py-4 border-b flex-shrink-0">
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", statusStage(selectedLead.status).color)}>
                     {statusStage(selectedLead.status).label}
                   </span>
                   <PriorityIcon priority={selectedLead.priority} />
+                  {aiScores[selectedLead.id] && (
+                    <AiScoreBadge score={aiScores[selectedLead.id]} compact />
+                  )}
                 </div>
                 <h2 className="font-bold text-gray-900 text-base leading-tight truncate">{selectedLead.title}</h2>
                 <p className="text-sm text-gray-500 mt-0.5">{selectedLead.contactName}
@@ -495,7 +630,11 @@ export default function LeadsPage() {
                 </SelectContent>
               </Select>
               <Button size="sm" className="h-7 text-xs bg-orange-500 hover:bg-orange-600" onClick={() => setShowActivityDialog(true)}>
-                <Phone className="w-3 h-3 mr-1" /> Log Activity
+                <Phone className="w-3 h-3 mr-1" /> Log
+              </Button>
+              <Button size="sm" variant="outline" className="h-7 text-xs text-purple-700 border-purple-200 hover:bg-purple-50"
+                disabled={scoringLeadId === selectedLead.id} onClick={() => scoreLeadWithAI(selectedLead)}>
+                {scoringLeadId === selectedLead.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
               </Button>
             </div>
 
@@ -514,25 +653,30 @@ export default function LeadsPage() {
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b flex-shrink-0">
+          <div className="flex border-b flex-shrink-0 overflow-x-auto">
             {[
-              { key: "info", label: "Info" },
-              { key: "activities", label: `Activities (${(activities as any[]).length})` },
+              { key: "info",       label: "Info" },
+              { key: "activities", label: `Activity (${(activities as any[]).length})` },
               { key: "quotations", label: `Quotes (${(quotations as any[]).length})` },
-              { key: "qualify", label: `Qualify (${qualScore}/4)` },
+              { key: "qualify",    label: `Qualify (${qualScore}/4)` },
+              { key: "ai",         label: "AI Score" },
+              { key: "behavior",   label: "Behavior" },
             ].map(t => (
               <button key={t.key} onClick={() => setDetailTab(t.key as any)}
-                className={cn("flex-1 py-2.5 text-xs font-medium border-b-2 transition-colors",
-                  detailTab === t.key ? "border-blue-500 text-blue-600" : "border-transparent text-gray-500 hover:text-gray-700"
+                className={cn("flex-shrink-0 px-2 py-2.5 text-xs font-medium border-b-2 transition-colors",
+                  detailTab === t.key
+                    ? (t.key === "ai" ? "border-purple-500 text-purple-600" : "border-blue-500 text-blue-600")
+                    : "border-transparent text-gray-500 hover:text-gray-700"
                 )}>
-                {t.label}
+                {t.key === "ai" && <span className="flex items-center gap-1"><Sparkles className="w-2.5 h-2.5" />{t.label}</span>}
+                {t.key !== "ai" && t.label}
               </button>
             ))}
           </div>
 
           {/* Tab content */}
           <div className="flex-1 overflow-y-auto">
-            {detailTab === "info" && <InfoTab lead={selectedLead} />}
+            {detailTab === "info" && <InfoTab lead={selectedLead} onToggleAutoFollowup={toggleAutoFollowup} />}
             {detailTab === "activities" && <ActivitiesTab activities={activities as any[]} />}
             {detailTab === "quotations" && (
               <QuotationsTab
@@ -544,6 +688,17 @@ export default function LeadsPage() {
             )}
             {detailTab === "qualify" && (
               <QualifyTab lead={selectedLead} onToggle={handleQualToggle} onConvert={() => setShowConvertDialog(true)} />
+            )}
+            {detailTab === "ai" && (
+              <AIInsightsTab
+                lead={selectedLead}
+                aiScore={aiScores[selectedLead.id]}
+                scoring={scoringLeadId === selectedLead.id}
+                onScore={() => scoreLeadWithAI(selectedLead)}
+              />
+            )}
+            {detailTab === "behavior" && companyId && (
+              <BehaviorTab lead={selectedLead} companyId={companyId} />
             )}
           </div>
         </div>
@@ -810,10 +965,27 @@ export default function LeadsPage() {
   );
 }
 
+// ── AI Score Badge ─────────────────────────────────────────────────────────
+function AiScoreBadge({ score, compact }: { score: { score: number; category: string }; compact?: boolean }) {
+  const cfg = score.category === "hot"
+    ? { bg: "bg-red-100", text: "text-red-700", icon: Flame, label: "Hot" }
+    : score.category === "warm"
+    ? { bg: "bg-amber-100", text: "text-amber-700", icon: ThermometerSun, label: "Warm" }
+    : { bg: "bg-blue-100", text: "text-blue-700", icon: Snowflake, label: "Cold" };
+  const Icon = cfg.icon;
+  return (
+    <span className={cn("flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold", cfg.bg, cfg.text)}>
+      <Icon className="w-3 h-3" />
+      {compact ? score.score : `${cfg.label} · ${score.score}/100`}
+    </span>
+  );
+}
+
 // ── Pipeline View ─────────────────────────────────────────────────────────
-function PipelineView({ leads, onSelect, selectedId, onStatusChange }: {
+function PipelineView({ leads, onSelect, selectedId, onStatusChange, aiScores }: {
   leads: any[]; onSelect: (l: any) => void; selectedId?: number;
   onStatusChange: (lead: any, status: string) => void;
+  aiScores: Record<number, any>;
 }) {
   return (
     <div className="flex gap-3 h-full overflow-x-auto pb-2">
@@ -836,7 +1008,7 @@ function PipelineView({ leads, onSelect, selectedId, onStatusChange }: {
               {stageLeads.length === 0 ? (
                 <p className="text-center text-xs text-gray-300 py-6">No leads</p>
               ) : stageLeads.map(lead => (
-                <LeadCard key={lead.id} lead={lead} selected={lead.id === selectedId} onClick={() => onSelect(lead)} />
+                <LeadCard key={lead.id} lead={lead} selected={lead.id === selectedId} onClick={() => onSelect(lead)} aiScore={aiScores[lead.id]} />
               ))}
             </div>
           </div>
@@ -846,7 +1018,7 @@ function PipelineView({ leads, onSelect, selectedId, onStatusChange }: {
   );
 }
 
-function LeadCard({ lead, selected, onClick }: { lead: any; selected: boolean; onClick: () => void }) {
+function LeadCard({ lead, selected, onClick, aiScore }: { lead: any; selected: boolean; onClick: () => void; aiScore?: any }) {
   return (
     <div onClick={onClick} className={cn(
       "bg-white border rounded-xl p-3 cursor-pointer transition-all hover:shadow-md",
@@ -881,6 +1053,11 @@ function LeadCard({ lead, selected, onClick }: { lead: any; selected: boolean; o
           </div>
         )}
       </div>
+      {aiScore && (
+        <div className="mt-2">
+          <AiScoreBadge score={aiScore} />
+        </div>
+      )}
       {lead.assignedToName && (
         <div className="mt-1.5 flex items-center gap-1 text-gray-400">
           <div className="w-4 h-4 rounded-full bg-blue-100 flex items-center justify-center text-[9px] font-bold text-blue-700 flex-shrink-0">
@@ -894,9 +1071,10 @@ function LeadCard({ lead, selected, onClick }: { lead: any; selected: boolean; o
 }
 
 // ── List View ─────────────────────────────────────────────────────────────
-function ListView({ leads, onSelect, selectedId, onEdit, onDelete }: {
+function ListView({ leads, onSelect, selectedId, onEdit, onDelete, aiScores }: {
   leads: any[]; onSelect: (l: any) => void; selectedId?: number;
   onEdit: (l: any) => void; onDelete: (l: any) => void;
+  aiScores: Record<number, any>;
 }) {
   return (
     <div className="bg-white border rounded-xl overflow-hidden">
@@ -906,6 +1084,7 @@ function ListView({ leads, onSelect, selectedId, onEdit, onDelete }: {
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Lead</th>
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Contact</th>
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Status</th>
+            <th className="p-3 text-left font-medium text-gray-600 text-xs">AI Score</th>
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Value</th>
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Follow-up</th>
             <th className="p-3 text-left font-medium text-gray-600 text-xs">Assigned</th>
@@ -934,6 +1113,9 @@ function ListView({ leads, onSelect, selectedId, onEdit, onDelete }: {
                   <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", stage.color)}>{stage.label}</span>
                 </td>
                 <td className="p-3">
+                  {aiScores[lead.id] ? <AiScoreBadge score={aiScores[lead.id]} /> : <span className="text-xs text-gray-300">—</span>}
+                </td>
+                <td className="p-3">
                   <span className="text-xs font-semibold text-green-700">
                     {parseFloat(lead.value) > 0 ? formatINR(parseFloat(lead.value)) : "—"}
                   </span>
@@ -956,7 +1138,7 @@ function ListView({ leads, onSelect, selectedId, onEdit, onDelete }: {
 }
 
 // ── Info Tab ─────────────────────────────────────────────────────────────
-function InfoTab({ lead }: { lead: any }) {
+function InfoTab({ lead, onToggleAutoFollowup }: { lead: any; onToggleAutoFollowup?: (lead: any, enabled: boolean) => void }) {
   return (
     <div className="p-4 space-y-4">
       <div className="grid grid-cols-2 gap-3">
@@ -998,6 +1180,30 @@ function InfoTab({ lead }: { lead: any }) {
         <div>
           <p className="text-xs font-medium text-gray-500 mb-1.5">Notes</p>
           <p className="text-sm text-gray-700 bg-gray-50 rounded-lg p-3">{lead.notes}</p>
+        </div>
+      )}
+
+      {/* Auto Follow-up */}
+      {onToggleAutoFollowup && (
+        <div className={cn("border rounded-xl p-3 transition-all", lead.autoFollowupEnabled ? "bg-indigo-50 border-indigo-200" : "bg-white border-gray-200")}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-800 flex items-center gap-1.5">
+                <Zap className={cn("w-3.5 h-3.5", lead.autoFollowupEnabled ? "text-indigo-600" : "text-gray-400")} />
+                Auto Follow-up
+              </p>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {lead.autoFollowupEnabled
+                  ? `Active · Every ${lead.autoFollowupIntervalDays ?? 3} days`
+                  : "Automatically remind when lead goes silent"}
+              </p>
+            </div>
+            <button onClick={() => onToggleAutoFollowup(lead, !lead.autoFollowupEnabled)}>
+              {lead.autoFollowupEnabled
+                ? <ToggleRight className="w-8 h-8 text-indigo-600" />
+                : <ToggleLeft className="w-8 h-8 text-gray-300" />}
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -1186,6 +1392,203 @@ function QualifyTab({ lead, onToggle, onConvert }: {
         <Button className="w-full bg-green-600 hover:bg-green-700" onClick={onConvert}>
           <Trophy className="w-4 h-4 mr-2" /> Convert Lead to Customer
         </Button>
+      )}
+    </div>
+  );
+}
+
+// ── AI Insights Tab ────────────────────────────────────────────────────────
+function AIInsightsTab({ lead, aiScore, onScore, scoring }: {
+  lead: any; aiScore?: any; onScore: () => void; scoring: boolean;
+}) {
+  return (
+    <div className="p-4 space-y-4">
+      {aiScore ? (
+        <>
+          {/* Score summary card */}
+          <div className={cn(
+            "border rounded-xl p-4",
+            aiScore.category === "hot" ? "bg-red-50 border-red-200" :
+            aiScore.category === "warm" ? "bg-amber-50 border-amber-200" :
+            "bg-blue-50 border-blue-200"
+          )}>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-semibold text-gray-800">AI Confidence Score</p>
+              <AiScoreBadge score={aiScore} />
+            </div>
+            <div className="w-full bg-white/60 rounded-full h-3 mb-3">
+              <div
+                className={cn("h-3 rounded-full transition-all", aiScore.category === "hot" ? "bg-red-500" : aiScore.category === "warm" ? "bg-amber-400" : "bg-blue-400")}
+                style={{ width: `${aiScore.score}%` }}
+              />
+            </div>
+            {aiScore.recommendation && (
+              <p className="text-xs text-gray-700 bg-white/60 rounded-lg p-2.5 leading-relaxed">
+                <strong>Recommendation:</strong> {aiScore.recommendation}
+              </p>
+            )}
+          </div>
+
+          {/* Positive signals */}
+          {aiScore.signals?.positive?.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Positive Signals</p>
+              <ul className="space-y-1">
+                {aiScore.signals.positive.map((s: string, i: number) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-green-700">
+                    <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 text-green-500 flex-shrink-0" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Negative signals */}
+          {aiScore.signals?.negative?.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Risk Factors</p>
+              <ul className="space-y-1">
+                {aiScore.signals.negative.map((s: string, i: number) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-red-700">
+                    <AlertTriangle className="w-3.5 h-3.5 mt-0.5 text-red-400 flex-shrink-0" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="text-right">
+            <Button variant="outline" size="sm" onClick={onScore} disabled={scoring} className="text-xs">
+              {scoring ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-1" />}
+              Re-score
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="text-center py-12">
+          <BrainCircuit className="w-12 h-12 mx-auto text-gray-200 mb-3" />
+          <p className="text-sm font-medium text-gray-600">No AI score yet</p>
+          <p className="text-xs text-gray-400 mt-1 mb-4">Let AI analyse this lead's conversion potential</p>
+          <Button onClick={onScore} disabled={scoring} className="bg-indigo-600 hover:bg-indigo-700">
+            {scoring ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+            Score with AI
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Behavior Tab ───────────────────────────────────────────────────────────
+function BehaviorTab({ lead, companyId }: { lead: any; companyId: number }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["lead-behavior", companyId, lead.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/companies/${companyId}/leads/${lead.id}/behavior`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    staleTime: 30_000,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="w-6 h-6 animate-spin text-gray-300" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="p-6 text-center text-gray-400">
+        <Activity className="w-8 h-8 mx-auto mb-2 opacity-30" />
+        <p className="text-sm">No behavior data</p>
+      </div>
+    );
+  }
+
+  const typeLabels: Record<string, string> = {
+    call: "Calls", email: "Emails", meeting: "Meetings", whatsapp: "WhatsApp", note: "Notes",
+  };
+
+  const weekColors = ["bg-green-200", "bg-green-300", "bg-green-400", "bg-green-500", "bg-green-600"];
+
+  return (
+    <div className="p-4 space-y-4">
+      {/* Engagement score */}
+      <div className="bg-white border rounded-xl p-4">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm font-semibold text-gray-800">Engagement Score</p>
+          <span className={cn("text-2xl font-bold", data.engagementScore >= 70 ? "text-green-600" : data.engagementScore >= 40 ? "text-amber-500" : "text-gray-400")}>
+            {data.engagementScore}<span className="text-sm text-gray-400">/100</span>
+          </span>
+        </div>
+        <div className="w-full bg-gray-100 rounded-full h-2">
+          <div
+            className={cn("h-2 rounded-full", data.engagementScore >= 70 ? "bg-green-500" : data.engagementScore >= 40 ? "bg-amber-400" : "bg-gray-300")}
+            style={{ width: `${data.engagementScore}%` }}
+          />
+        </div>
+        {data.summary && <p className="text-xs text-gray-500 mt-2">{data.summary}</p>}
+      </div>
+
+      {/* Activity breakdown */}
+      {data.byType && Object.keys(data.byType).length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Interaction Breakdown</p>
+          <div className="grid grid-cols-3 gap-2">
+            {Object.entries(data.byType).map(([type, count]) => (
+              <div key={type} className="bg-white border rounded-xl p-3 text-center">
+                <p className="text-lg font-bold text-gray-800">{count as number}</p>
+                <p className="text-[10px] text-gray-400">{typeLabels[type] ?? type}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Weekly trend */}
+      {data.weeklyTrend && data.weeklyTrend.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Weekly Activity (Last 8 weeks)</p>
+          <div className="flex items-end gap-1.5 h-16">
+            {data.weeklyTrend.map((w: any, i: number) => {
+              const maxCount = Math.max(...data.weeklyTrend.map((x: any) => x.count), 1);
+              const pct = (w.count / maxCount) * 100;
+              const colorIdx = Math.min(Math.floor(pct / 25), 4);
+              return (
+                <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                  <div className="w-full flex-1 flex items-end">
+                    <div
+                      className={cn("w-full rounded-sm transition-all", w.count > 0 ? weekColors[colorIdx] : "bg-gray-100")}
+                      style={{ height: `${Math.max(pct, 4)}%` }}
+                      title={`Week of ${w.weekStart}: ${w.count} interaction(s)`}
+                    />
+                  </div>
+                  <span className="text-[8px] text-gray-300">{new Date(w.weekStart).toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit" })}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Days since last activity */}
+      {data.daysSinceLastActivity !== undefined && (
+        <div className={cn("border rounded-xl p-3 flex items-center gap-3", data.daysSinceLastActivity > 14 ? "bg-red-50 border-red-200" : "bg-white border-gray-200")}>
+          <Timer className={cn("w-5 h-5 flex-shrink-0", data.daysSinceLastActivity > 14 ? "text-red-400" : "text-gray-400")} />
+          <div>
+            <p className="text-sm font-medium text-gray-800">
+              {data.daysSinceLastActivity === 0 ? "Contacted today" : `${data.daysSinceLastActivity} day${data.daysSinceLastActivity === 1 ? "" : "s"} since last contact`}
+            </p>
+            <p className="text-xs text-gray-400">
+              {data.daysSinceLastActivity > 14 ? "High risk of going cold — follow up now!" : "Within healthy engagement window"}
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

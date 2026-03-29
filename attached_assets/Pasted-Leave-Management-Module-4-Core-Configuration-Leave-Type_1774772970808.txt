@@ -1,0 +1,94 @@
+Leave Management Module
+4
+Core Configuration
+Leave Types (Casual, Sick, Paid, Unpaid, Maternity, etc.)
+Leave Definition (rules: accrual, limits, carry forward)
+Leave Defined by Role (e.g., Managers vs Staff)
+Leave Defined by Staff (custom overrides)
+Leave Operations
+Apply Leave (self-service portal)
+Leave Approval Workflow (multi-level approval)
+Pending Leave Requests Dashboard
+Adjust Previous Leave (manual correction)
+Leave Balance Forward (monthly/yearly)
+Policy & Calendar
+Yearly Holiday Setup (company-wise / branch-wise)
+Leave Carry Forward List (automated + rule-based)
+🔹 Human Resource Module
+4
+Employee Master Data
+Staff List
+Add New Staff
+Role & Dynamic Role Creation
+Department & Department List
+Branch Mapping
+Employee Profile Fields
+Email / Password (login credentials)
+Applicable Leave Policy
+Signature Upload
+Bank Information (salary processing)
+Payroll Information
+Join Date
+Employment Type (Full-time, Contract, etc.)
+Provision/Probation Period
+Basic Salary
+Attendance & Workforce Tracking
+Attendance (manual / biometric / GPS)
+Attendance Reports
+Event (meetings, training, company events)
+Payroll System
+Payroll Processing
+Payroll Reports
+Salary Components (allowances, deductions)
+Staff Workload Management
+Staff Load Apply (task allocation)
+Staff Load History
+Staff Load Approval System
+🚀 2. AI in HR & Workforce Management (REAL VALUE ADD)
+
+This is where your product becomes premium. Most ERPs don’t go deep here.
+
+🔹 AI for Recruitment & Hiring
+4
+AI Resume Screening (auto shortlisting)
+Candidate Scoring System
+JD vs Resume Matching %
+Auto Interview Scheduling
+Predictive Hiring Success Score
+
+👉 Impact: Reduces hiring time by 60–70%
+
+🔹 AI Attendance & Behavior Intelligence
+4
+Late Coming Pattern Detection
+Absenteeism Prediction
+Work Pattern Analysis (productive hours)
+Geo-tag attendance fraud detection
+Face recognition (optional integration)
+
+👉 Insight Example:
+“Employee likely to take leave next week based on past trends”
+
+🔹 AI Leave Intelligence
+Smart Leave Approval Suggestions
+Conflict Detection (team understaffing alerts)
+Leave Abuse Detection
+Auto Leave Planner (suggest best leave days)
+
+👉 Example:
+“Reject leave: 3 team members already on leave”
+
+🔹 AI Payroll Automation
+4
+Auto Salary Calculation (attendance + leave sync)
+Tax Prediction (India compliance ready)
+Salary Benchmarking (market comparison)
+Error Detection in Payroll
+🔹 AI Workforce Productivity Engine
+Task vs Output Tracking
+Employee Efficiency Score
+Smart Workload Distribution
+Burnout Detection
+
+👉 Example:
+“Shift workload from Employee A to B to optimize output”
