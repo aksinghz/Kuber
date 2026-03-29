@@ -23,49 +23,217 @@ async function seed() {
     console.log("✅ Demo user created: demo@kuber.in / demo123");
   }
 
-  const existingCompanies = await db.select().from(companiesTable).limit(1);
+  const existingCompany1 = await db.select().from(companiesTable).where(eq(companiesTable.name, "Sharma Traders Pvt Ltd")).limit(1);
+  const existingCompany2 = await db.select().from(companiesTable).where(eq(companiesTable.name, "Delhi Tech Solutions")).limit(1);
 
   let company1Id: number;
   let company2Id: number;
 
-  if (existingCompanies.length > 0) {
-    console.log("✅ Companies already exist, skipping...");
-    const uc = await db.select().from(userCompaniesTable).where(eq(userCompaniesTable.userId, userId));
-    company1Id = uc[0]?.companyId || 1;
-    company2Id = uc[1]?.companyId || 2;
+  const company1Fields = {
+    name: "Sharma Traders Pvt Ltd",
+    legalName: "Sharma Traders Private Limited",
+    gstin: "27AAAAA0000A1Z5",
+    pan: "AAAAA0000A",
+    phone: "+91-9876543210",
+    email: "info@sharmatraders.com",
+    address: "Shop No. 12, Linking Road",
+    city: "Mumbai",
+    state: "Maharashtra",
+    pincode: "400050",
+    country: "India",
+    currency: "INR",
+    financialYearStart: "04-01",
+    website: "https://www.sharmatraders.com",
+    bankName: "HDFC Bank",
+    bankAccountNumber: "50100123456789",
+    bankIfsc: "HDFC0001234",
+    bankAccountHolder: "Sharma Traders Private Limited",
+    bankBranch: "Linking Road, Mumbai",
+    upiId: "sharmatraders@hdfcbank",
+    msmeNumber: "MH-2019-0012345",
+    cin: "U51900MH2010PTC123456",
+    invoicePrefix: "ST",
+    invoiceNotes: "Thank you for your business! Payment due within 30 days. For queries, contact accounts@sharmatraders.com.",
+    logo: "https://placehold.co/200x200/2563eb/ffffff?text=ST",
+  };
+  const company2Fields = {
+    name: "Delhi Tech Solutions",
+    legalName: "Delhi Tech Solutions LLP",
+    gstin: "07BBBBB0000B1Z5",
+    pan: "BBBBB0000B",
+    phone: "+91-9876543211",
+    email: "info@delhitech.com",
+    address: "C-45, Connaught Place",
+    city: "New Delhi",
+    state: "Delhi",
+    pincode: "110001",
+    country: "India",
+    currency: "INR",
+    financialYearStart: "04-01",
+    website: "https://www.delhitechsolutions.in",
+    bankName: "ICICI Bank",
+    bankAccountNumber: "002201234567890",
+    bankIfsc: "ICIC0000022",
+    bankAccountHolder: "Delhi Tech Solutions LLP",
+    bankBranch: "Connaught Place, New Delhi",
+    upiId: "delhitech@icici",
+    msmeNumber: "DL-2020-0098765",
+    cin: "AAA-0887",
+    invoicePrefix: "DTS",
+    invoiceNotes: "GST registered entity. E-way bill mandatory for goods above Rs 50,000. Contact billing@delhitechsolutions.in for invoice queries.",
+    logo: "https://placehold.co/200x200/16a34a/ffffff?text=DTS",
+  };
+
+  if (existingCompany1.length > 0 || existingCompany2.length > 0) {
+    if (existingCompany1.length > 0) {
+      company1Id = existingCompany1[0].id;
+      await db.update(companiesTable).set({
+        website: company1Fields.website, bankName: company1Fields.bankName,
+        bankAccountNumber: company1Fields.bankAccountNumber, bankIfsc: company1Fields.bankIfsc,
+        bankAccountHolder: company1Fields.bankAccountHolder, bankBranch: company1Fields.bankBranch,
+        upiId: company1Fields.upiId, msmeNumber: company1Fields.msmeNumber,
+        cin: company1Fields.cin, invoicePrefix: company1Fields.invoicePrefix,
+        invoiceNotes: company1Fields.invoiceNotes, logo: company1Fields.logo,
+      }).where(eq(companiesTable.id, company1Id));
+      console.log("✅ Company 1 updated with full details");
+    } else {
+      const [c1] = await db.insert(companiesTable).values(company1Fields).returning();
+      company1Id = c1.id;
+      console.log("✅ Company 1 created");
+    }
+
+    if (existingCompany2.length > 0) {
+      company2Id = existingCompany2[0].id;
+      await db.update(companiesTable).set({
+        website: company2Fields.website, bankName: company2Fields.bankName,
+        bankAccountNumber: company2Fields.bankAccountNumber, bankIfsc: company2Fields.bankIfsc,
+        bankAccountHolder: company2Fields.bankAccountHolder, bankBranch: company2Fields.bankBranch,
+        upiId: company2Fields.upiId, msmeNumber: company2Fields.msmeNumber,
+        cin: company2Fields.cin, invoicePrefix: company2Fields.invoicePrefix,
+        invoiceNotes: company2Fields.invoiceNotes, logo: company2Fields.logo,
+      }).where(eq(companiesTable.id, company2Id));
+      console.log("✅ Company 2 updated with full details");
+    } else {
+      const [c2] = await db.insert(companiesTable).values(company2Fields).returning();
+      company2Id = c2.id;
+      console.log("✅ Company 2 created");
+    }
+
+    const allComp2Employees = [
+      { companyId: company2Id, name: "Arjun Khanna",      employeeCode: "DTS001", designation: "CTO",                   department: "Technology",  phone: "9871234501", email: "arjun@delhitechsolutions.in",   salary: "120000", joiningDate: new Date("2020-06-01") },
+      { companyId: company2Id, name: "Neha Agarwal",      employeeCode: "DTS002", designation: "Project Manager",       department: "PMO",         phone: "9871234502", email: "neha@delhitechsolutions.in",    salary: "85000",  joiningDate: new Date("2020-09-15") },
+      { companyId: company2Id, name: "Varun Malhotra",    employeeCode: "DTS003", designation: "Senior Developer",      department: "Engineering", phone: "9871234503", email: "varun@delhitechsolutions.in",   salary: "75000",  joiningDate: new Date("2021-01-10") },
+      { companyId: company2Id, name: "Pooja Kapoor",      employeeCode: "DTS004", designation: "UX Designer",           department: "Design",      phone: "9871234504", email: "pooja@delhitechsolutions.in",   salary: "60000",  joiningDate: new Date("2021-04-01") },
+      { companyId: company2Id, name: "Rahul Bose",        employeeCode: "DTS005", designation: "Business Analyst",      department: "Analytics",   phone: "9871234505", email: "rahul@delhitechsolutions.in",   salary: "65000",  joiningDate: new Date("2021-07-01") },
+      { companyId: company2Id, name: "Divya Srivastava",  employeeCode: "DTS006", designation: "QA Engineer",           department: "Quality",     phone: "9871234506", email: "divya@delhitechsolutions.in",   salary: "50000",  joiningDate: new Date("2022-01-15") },
+      { companyId: company2Id, name: "Sandeep Rao",       employeeCode: "DTS007", designation: "DevOps Engineer",       department: "Engineering", phone: "9871234507", email: "sandeep@delhitechsolutions.in", salary: "70000",  joiningDate: new Date("2022-03-01") },
+      { companyId: company2Id, name: "Meghna Tripathi",   employeeCode: "DTS008", designation: "HR Manager",            department: "HR",          phone: "9871234508", email: "meghna@delhitechsolutions.in",  salary: "55000",  joiningDate: new Date("2022-06-01") },
+      { companyId: company2Id, name: "Vikrant Singh",     employeeCode: "DTS009", designation: "Sales Executive",       department: "Sales",       phone: "9871234509", email: "vikrant@delhitechsolutions.in", salary: "40000",  joiningDate: new Date("2023-02-01") },
+      { companyId: company2Id, name: "Priyanka Nair",     employeeCode: "DTS010", designation: "Finance Manager",       department: "Finance",     phone: "9871234510", email: "priyanka@delhitechsolutions.in",salary: "80000",  joiningDate: new Date("2023-05-15") },
+    ];
+    const existingComp2Employees = await db.select().from(employeesTable).where(eq(employeesTable.companyId, company2Id));
+    const existingComp2Codes = new Set(existingComp2Employees.map(e => e.employeeCode));
+    const comp2ToInsert = allComp2Employees.filter(e => !existingComp2Codes.has(e.employeeCode));
+    if (comp2ToInsert.length > 0) {
+      await db.insert(employeesTable).values(comp2ToInsert);
+      console.log(`✅ ${comp2ToInsert.length} employees seeded for company 2`);
+    } else {
+      console.log("✅ Company 2 employees already exist, skipping...");
+    }
+
+    const allComp1Employees = [
+      { companyId: company1Id, name: "Ravi Sharma",       employeeCode: "EMP001", designation: "Sales Manager",         department: "Sales",       phone: "9876543220", email: "ravi@sharmatraders.com",       salary: "45000", joiningDate: new Date("2022-04-01") },
+      { companyId: company1Id, name: "Sunita Verma",      employeeCode: "EMP002", designation: "Accountant",            department: "Finance",     phone: "9876543221", email: "sunita@sharmatraders.com",     salary: "35000", joiningDate: new Date("2022-06-15") },
+      { companyId: company1Id, name: "Kiran Mehta",       employeeCode: "EMP003", designation: "Store Manager",         department: "Operations",  phone: "9876543222", email: "kiran@sharmatraders.com",      salary: "30000", joiningDate: new Date("2023-01-10") },
+      { companyId: company1Id, name: "Anjali Desai",      employeeCode: "EMP004", designation: "HR Executive",          department: "HR",          phone: "9876543223", email: "anjali@sharmatraders.com",     salary: "28000", joiningDate: new Date("2023-03-01") },
+      { companyId: company1Id, name: "Manoj Tiwari",      employeeCode: "EMP005", designation: "IT Support",            department: "IT",          phone: "9876543224", email: "manoj@sharmatraders.com",      salary: "32000", joiningDate: new Date("2023-06-01") },
+      { companyId: company1Id, name: "Preeti Bhatia",     employeeCode: "EMP006", designation: "Sales Executive",       department: "Sales",       phone: "9876543225", email: "preeti@sharmatraders.com",     salary: "22000", joiningDate: new Date("2023-08-15") },
+      { companyId: company1Id, name: "Rohit Pillai",      employeeCode: "EMP007", designation: "Logistics Coordinator", department: "Logistics",   phone: "9876543226", email: "rohit@sharmatraders.com",      salary: "26000", joiningDate: new Date("2023-10-01") },
+      { companyId: company1Id, name: "Kavita Joshi",      employeeCode: "EMP008", designation: "Admin Assistant",       department: "Admin",       phone: "9876543227", email: "kavita@sharmatraders.com",     salary: "20000", joiningDate: new Date("2024-01-05") },
+      { companyId: company1Id, name: "Deepak Choudhary",  employeeCode: "EMP009", designation: "Warehouse Incharge",    department: "Logistics",   phone: "9876543228", email: "deepak@sharmatraders.com",     salary: "24000", joiningDate: new Date("2024-03-20") },
+      { companyId: company1Id, name: "Shalini Gupta",     employeeCode: "EMP010", designation: "Finance Analyst",       department: "Finance",     phone: "9876543229", email: "shalini@sharmatraders.com",    salary: "38000", joiningDate: new Date("2024-05-01") },
+    ];
+    const existingComp1Employees = await db.select().from(employeesTable).where(eq(employeesTable.companyId, company1Id));
+    const existingComp1Codes = new Set(existingComp1Employees.map(e => e.employeeCode));
+    const comp1ToInsert = allComp1Employees.filter(e => !existingComp1Codes.has(e.employeeCode));
+    if (comp1ToInsert.length > 0) {
+      await db.insert(employeesTable).values(comp1ToInsert);
+      console.log(`✅ ${comp1ToInsert.length} employees seeded for company 1`);
+    } else {
+      console.log("✅ Company 1 employees already exist, skipping...");
+    }
+
+    const userRoles = [
+      "admin", "hr_manager", "account_manager", "contact_manager", "product_manager",
+      "inventory_manager", "purchase_manager", "ca", "project_manager", "admin",
+      "hr_manager", "account_manager", "contact_manager", "product_manager",
+      "inventory_manager", "purchase_manager", "ca", "project_manager", "admin", "hr_manager",
+    ] as const;
+    const moduleAccessSets = [
+      ["sales", "purchases", "expenses", "contacts"],
+      ["hr", "employees", "payroll"],
+      ["sales", "invoices", "expenses", "reports"],
+      ["contacts", "leads", "sales"],
+      ["products", "inventory", "purchases"],
+      ["inventory", "stock", "products"],
+      ["purchases", "suppliers", "expenses"],
+      ["accounts", "reports", "tax"],
+      ["projects", "tasks", "reports"],
+      ["sales", "purchases", "inventory", "expenses", "contacts"],
+      ["hr", "employees", "attendance", "payroll"],
+      ["sales", "invoices", "reports"],
+      ["contacts", "leads", "crm"],
+      ["products", "catalog", "inventory"],
+      ["inventory", "warehouse", "logistics"],
+      ["purchases", "vendors", "expenses"],
+      ["accounts", "gst", "tds", "reports"],
+      ["projects", "milestones", "billing"],
+      ["sales", "leads", "contacts", "reports"],
+      ["hr", "recruitment", "onboarding"],
+    ];
+    const userNames = [
+      "Amit Sharma",      "Babita Verma",    "Chetan Patel",     "Divya Joshi",
+      "Eshan Gupta",      "Falguni Mehta",   "Gaurav Nair",      "Hina Kapoor",
+      "Ishaan Bose",      "Jyoti Agarwal",   "Karan Malhotra",   "Lalita Singh",
+      "Manish Tiwari",    "Nalini Desai",    "Omkar Pillai",     "Priya Choudhary",
+      "Qadir Khan",       "Rupa Srivastava", "Siddharth Rao",    "Tanvi Kulkarni",
+    ];
+
+    let newUserCount = 0;
+    for (let i = 1; i <= 20; i++) {
+      const email = `user${i}@kuber.in`;
+      const companyId = i <= 10 ? company1Id : company2Id;
+      const existingU = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+      let uId: number;
+      if (existingU.length === 0) {
+        const [newUser] = await db.insert(usersTable).values({
+          email,
+          passwordHash,
+          name: userNames[i - 1],
+          role: userRoles[i - 1],
+          isActive: true,
+          moduleAccess: moduleAccessSets[i - 1],
+          activeCompanyId: companyId,
+        }).returning();
+        uId = newUser.id;
+        newUserCount++;
+      } else {
+        uId = existingU[0].id;
+        await db.update(usersTable).set({ activeCompanyId: companyId }).where(eq(usersTable.id, uId));
+      }
+      const existingLink = await db.select().from(userCompaniesTable)
+        .where(eq(userCompaniesTable.userId, uId))
+        .limit(1);
+      if (existingLink.length === 0) {
+        await db.insert(userCompaniesTable).values({ userId: uId, companyId, role: "member" });
+      }
+    }
+    console.log(`✅ ${newUserCount} new users created, 20 users fully reconciled`);
   } else {
-    const [company1] = await db.insert(companiesTable).values({
-      name: "Sharma Traders Pvt Ltd",
-      legalName: "Sharma Traders Private Limited",
-      gstin: "27AAAAA0000A1Z5",
-      pan: "AAAAA0000A",
-      phone: "+91-9876543210",
-      email: "info@sharmatraders.com",
-      address: "Shop No. 12, Linking Road",
-      city: "Mumbai",
-      state: "Maharashtra",
-      pincode: "400050",
-      country: "India",
-      currency: "INR",
-      financialYearStart: "04-01",
-    }).returning();
+    const [company1] = await db.insert(companiesTable).values(company1Fields).returning();
     company1Id = company1.id;
 
-    const [company2] = await db.insert(companiesTable).values({
-      name: "Delhi Tech Solutions",
-      legalName: "Delhi Tech Solutions LLP",
-      gstin: "07BBBBB0000B1Z5",
-      pan: "BBBBB0000B",
-      phone: "+91-9876543211",
-      email: "info@delhitech.com",
-      address: "C-45, Connaught Place",
-      city: "New Delhi",
-      state: "Delhi",
-      pincode: "110001",
-      country: "India",
-      currency: "INR",
-      financialYearStart: "04-01",
-    }).returning();
+    const [company2] = await db.insert(companiesTable).values(company2Fields).returning();
     company2Id = company2.id;
 
     await db.insert(userCompaniesTable).values([
@@ -382,21 +550,95 @@ async function seed() {
     await db.insert(expensesTable).values(expensesData);
     console.log(`✅ ${expensesData.length} expenses seeded`);
 
-    // ─── EMPLOYEES (10) ──────────────────────────────────────────────────────────
+    // ─── EMPLOYEES (20: 10 per company) ─────────────────────────────────────────
     const employeesData = [
-      { companyId: company1Id, name: "Ravi Sharma",       employeeCode: "EMP001", designation: "Sales Manager",         department: "Sales",       phone: "9876543220", email: "ravi@sharmatraders.com",     salary: "45000", joiningDate: new Date("2022-04-01") },
-      { companyId: company1Id, name: "Sunita Verma",      employeeCode: "EMP002", designation: "Accountant",            department: "Finance",     phone: "9876543221", email: "sunita@sharmatraders.com",   salary: "35000", joiningDate: new Date("2022-06-15") },
-      { companyId: company1Id, name: "Kiran Mehta",       employeeCode: "EMP003", designation: "Store Manager",         department: "Operations",  phone: "9876543222", salary: "30000", joiningDate: new Date("2023-01-10") },
-      { companyId: company1Id, name: "Anjali Desai",      employeeCode: "EMP004", designation: "HR Executive",          department: "HR",          phone: "9876543223", email: "anjali@sharmatraders.com",   salary: "28000", joiningDate: new Date("2023-03-01") },
-      { companyId: company1Id, name: "Manoj Tiwari",      employeeCode: "EMP005", designation: "IT Support",            department: "IT",          phone: "9876543224", email: "manoj@sharmatraders.com",    salary: "32000", joiningDate: new Date("2023-06-01") },
-      { companyId: company1Id, name: "Preeti Bhatia",     employeeCode: "EMP006", designation: "Sales Executive",       department: "Sales",       phone: "9876543225", email: "preeti@sharmatraders.com",   salary: "22000", joiningDate: new Date("2023-08-15") },
-      { companyId: company1Id, name: "Rohit Pillai",      employeeCode: "EMP007", designation: "Logistics Coordinator", department: "Logistics",   phone: "9876543226", email: "rohit@sharmatraders.com",    salary: "26000", joiningDate: new Date("2023-10-01") },
-      { companyId: company1Id, name: "Kavita Joshi",      employeeCode: "EMP008", designation: "Admin Assistant",       department: "Admin",       phone: "9876543227", email: "kavita@sharmatraders.com",   salary: "20000", joiningDate: new Date("2024-01-05") },
-      { companyId: company1Id, name: "Deepak Choudhary",  employeeCode: "EMP009", designation: "Warehouse Incharge",    department: "Logistics",   phone: "9876543228", salary: "24000", joiningDate: new Date("2024-03-20") },
-      { companyId: company1Id, name: "Shalini Gupta",     employeeCode: "EMP010", designation: "Finance Analyst",       department: "Finance",     phone: "9876543229", email: "shalini@sharmatraders.com",  salary: "38000", joiningDate: new Date("2024-05-01") },
+      { companyId: company1Id, name: "Ravi Sharma",       employeeCode: "EMP001", designation: "Sales Manager",         department: "Sales",       phone: "9876543220", email: "ravi@sharmatraders.com",       salary: "45000", joiningDate: new Date("2022-04-01") },
+      { companyId: company1Id, name: "Sunita Verma",      employeeCode: "EMP002", designation: "Accountant",            department: "Finance",     phone: "9876543221", email: "sunita@sharmatraders.com",     salary: "35000", joiningDate: new Date("2022-06-15") },
+      { companyId: company1Id, name: "Kiran Mehta",       employeeCode: "EMP003", designation: "Store Manager",         department: "Operations",  phone: "9876543222", email: "kiran@sharmatraders.com",      salary: "30000", joiningDate: new Date("2023-01-10") },
+      { companyId: company1Id, name: "Anjali Desai",      employeeCode: "EMP004", designation: "HR Executive",          department: "HR",          phone: "9876543223", email: "anjali@sharmatraders.com",     salary: "28000", joiningDate: new Date("2023-03-01") },
+      { companyId: company1Id, name: "Manoj Tiwari",      employeeCode: "EMP005", designation: "IT Support",            department: "IT",          phone: "9876543224", email: "manoj@sharmatraders.com",      salary: "32000", joiningDate: new Date("2023-06-01") },
+      { companyId: company1Id, name: "Preeti Bhatia",     employeeCode: "EMP006", designation: "Sales Executive",       department: "Sales",       phone: "9876543225", email: "preeti@sharmatraders.com",     salary: "22000", joiningDate: new Date("2023-08-15") },
+      { companyId: company1Id, name: "Rohit Pillai",      employeeCode: "EMP007", designation: "Logistics Coordinator", department: "Logistics",   phone: "9876543226", email: "rohit@sharmatraders.com",      salary: "26000", joiningDate: new Date("2023-10-01") },
+      { companyId: company1Id, name: "Kavita Joshi",      employeeCode: "EMP008", designation: "Admin Assistant",       department: "Admin",       phone: "9876543227", email: "kavita@sharmatraders.com",     salary: "20000", joiningDate: new Date("2024-01-05") },
+      { companyId: company1Id, name: "Deepak Choudhary",  employeeCode: "EMP009", designation: "Warehouse Incharge",    department: "Logistics",   phone: "9876543228", email: "deepak@sharmatraders.com",     salary: "24000", joiningDate: new Date("2024-03-20") },
+      { companyId: company1Id, name: "Shalini Gupta",     employeeCode: "EMP010", designation: "Finance Analyst",       department: "Finance",     phone: "9876543229", email: "shalini@sharmatraders.com",    salary: "38000", joiningDate: new Date("2024-05-01") },
+      { companyId: company2Id, name: "Arjun Khanna",      employeeCode: "DTS001", designation: "CTO",                   department: "Technology",  phone: "9871234501", email: "arjun@delhitechsolutions.in",  salary: "120000", joiningDate: new Date("2020-06-01") },
+      { companyId: company2Id, name: "Neha Agarwal",      employeeCode: "DTS002", designation: "Project Manager",       department: "PMO",         phone: "9871234502", email: "neha@delhitechsolutions.in",   salary: "85000",  joiningDate: new Date("2020-09-15") },
+      { companyId: company2Id, name: "Varun Malhotra",    employeeCode: "DTS003", designation: "Senior Developer",      department: "Engineering", phone: "9871234503", email: "varun@delhitechsolutions.in",  salary: "75000",  joiningDate: new Date("2021-01-10") },
+      { companyId: company2Id, name: "Pooja Kapoor",      employeeCode: "DTS004", designation: "UX Designer",           department: "Design",      phone: "9871234504", email: "pooja@delhitechsolutions.in",  salary: "60000",  joiningDate: new Date("2021-04-01") },
+      { companyId: company2Id, name: "Rahul Bose",        employeeCode: "DTS005", designation: "Business Analyst",      department: "Analytics",   phone: "9871234505", email: "rahul@delhitechsolutions.in",  salary: "65000",  joiningDate: new Date("2021-07-01") },
+      { companyId: company2Id, name: "Divya Srivastava",  employeeCode: "DTS006", designation: "QA Engineer",           department: "Quality",     phone: "9871234506", email: "divya@delhitechsolutions.in",  salary: "50000",  joiningDate: new Date("2022-01-15") },
+      { companyId: company2Id, name: "Sandeep Rao",       employeeCode: "DTS007", designation: "DevOps Engineer",       department: "Engineering", phone: "9871234507", email: "sandeep@delhitechsolutions.in",salary: "70000",  joiningDate: new Date("2022-03-01") },
+      { companyId: company2Id, name: "Meghna Tripathi",   employeeCode: "DTS008", designation: "HR Manager",            department: "HR",          phone: "9871234508", email: "meghna@delhitechsolutions.in", salary: "55000",  joiningDate: new Date("2022-06-01") },
+      { companyId: company2Id, name: "Vikrant Singh",     employeeCode: "DTS009", designation: "Sales Executive",       department: "Sales",       phone: "9871234509", email: "vikrant@delhitechsolutions.in",salary: "40000",  joiningDate: new Date("2023-02-01") },
+      { companyId: company2Id, name: "Priyanka Nair",     employeeCode: "DTS010", designation: "Finance Manager",       department: "Finance",     phone: "9871234510", email: "priyanka@delhitechsolutions.in",salary: "80000", joiningDate: new Date("2023-05-15") },
     ];
     await db.insert(employeesTable).values(employeesData);
     console.log(`✅ ${employeesData.length} employees seeded`);
+
+    // ─── USERS (20) ──────────────────────────────────────────────────────────────
+    const userRoles = [
+      "admin", "hr_manager", "account_manager", "contact_manager", "product_manager",
+      "inventory_manager", "purchase_manager", "ca", "project_manager", "admin",
+      "hr_manager", "account_manager", "contact_manager", "product_manager",
+      "inventory_manager", "purchase_manager", "ca", "project_manager", "admin", "hr_manager",
+    ] as const;
+    const moduleAccessSets = [
+      ["sales", "purchases", "expenses", "contacts"],
+      ["hr", "employees", "payroll"],
+      ["sales", "invoices", "expenses", "reports"],
+      ["contacts", "leads", "sales"],
+      ["products", "inventory", "purchases"],
+      ["inventory", "stock", "products"],
+      ["purchases", "suppliers", "expenses"],
+      ["accounts", "reports", "tax"],
+      ["projects", "tasks", "reports"],
+      ["sales", "purchases", "inventory", "expenses", "contacts"],
+      ["hr", "employees", "attendance", "payroll"],
+      ["sales", "invoices", "reports"],
+      ["contacts", "leads", "crm"],
+      ["products", "catalog", "inventory"],
+      ["inventory", "warehouse", "logistics"],
+      ["purchases", "vendors", "expenses"],
+      ["accounts", "gst", "tds", "reports"],
+      ["projects", "milestones", "billing"],
+      ["sales", "leads", "contacts", "reports"],
+      ["hr", "recruitment", "onboarding"],
+    ];
+    const userNames = [
+      "Amit Sharma",      "Babita Verma",    "Chetan Patel",     "Divya Joshi",
+      "Eshan Gupta",      "Falguni Mehta",   "Gaurav Nair",      "Hina Kapoor",
+      "Ishaan Bose",      "Jyoti Agarwal",   "Karan Malhotra",   "Lalita Singh",
+      "Manish Tiwari",    "Nalini Desai",    "Omkar Pillai",     "Priya Choudhary",
+      "Qadir Khan",       "Rupa Srivastava", "Siddharth Rao",    "Tanvi Kulkarni",
+    ];
+
+    const insertedUsers: { id: number }[] = [];
+    for (let i = 1; i <= 20; i++) {
+      const [newUser] = await db.insert(usersTable).values({
+        email: `user${i}@kuber.in`,
+        passwordHash,
+        name: userNames[i - 1],
+        role: userRoles[i - 1],
+        isActive: true,
+        moduleAccess: moduleAccessSets[i - 1],
+      }).returning();
+      insertedUsers.push(newUser);
+    }
+
+    const userCompanyLinks = insertedUsers.map((u, idx) => ({
+      userId: u.id,
+      companyId: idx < 10 ? company1Id : company2Id,
+      role: "member",
+    }));
+    await db.insert(userCompaniesTable).values(userCompanyLinks);
+
+    for (const [idx, u] of insertedUsers.entries()) {
+      const compId = idx < 10 ? company1Id : company2Id;
+      await db.update(usersTable).set({ activeCompanyId: compId }).where(eq(usersTable.id, u.id));
+    }
+
+    console.log(`✅ ${insertedUsers.length} users seeded`);
   }
 
   console.log("\n🎉 Seed complete!");
