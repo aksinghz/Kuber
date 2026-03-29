@@ -20,6 +20,8 @@ import type {
   ActivityLogListResponse,
   AddProjectMemberBody,
   AddTeamMemberBody,
+  BackupListResponse,
+  BackupResult,
   Branch,
   Brand,
   BulkImportSerialsRequest,
@@ -53,7 +55,10 @@ import type {
   Employee,
   ErrorResponse,
   Expense,
+  ExportApiStatsParams,
   GetActivityLogsParams,
+  GetApiMonitorStatsParams,
+  GetBackupLogsParams,
   GetContactsParams,
   GetDashboardParams,
   GetEmployeesParams,
@@ -74,6 +79,8 @@ import type {
   LeadActivity,
   LoginRequest,
   LoginResponse,
+  ModuleSettingUpdate,
+  ModuleStat,
   OpeningStockRequest,
   Product,
   ProductCategory,
@@ -96,6 +103,7 @@ import type {
   TransferStockRequest,
   UpdateCompanyRequest,
   UpdateLeadRequest,
+  UpdateModuleEnabled200,
   UpdateQuotationBody,
   UpdateUserRequest,
   User,
@@ -185,6 +193,546 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get aggregated API stats per module
+ */
+export const getGetApiMonitorStatsUrl = (params?: GetApiMonitorStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/api-monitor/stats?${stringifiedParams}`
+    : `/api/api-monitor/stats`;
+};
+
+export const getApiMonitorStats = async (
+  params?: GetApiMonitorStatsParams,
+  options?: RequestInit,
+): Promise<ModuleStat[]> => {
+  return customFetch<ModuleStat[]>(getGetApiMonitorStatsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetApiMonitorStatsQueryKey = (
+  params?: GetApiMonitorStatsParams,
+) => {
+  return [`/api/api-monitor/stats`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetApiMonitorStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiMonitorStats>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetApiMonitorStatsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getApiMonitorStats>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetApiMonitorStatsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getApiMonitorStats>>
+  > = ({ signal }) => getApiMonitorStats(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiMonitorStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetApiMonitorStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiMonitorStats>>
+>;
+export type GetApiMonitorStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get aggregated API stats per module
+ */
+
+export function useGetApiMonitorStats<
+  TData = Awaited<ReturnType<typeof getApiMonitorStats>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetApiMonitorStatsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getApiMonitorStats>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetApiMonitorStatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Enable or disable a module
+ */
+export const getUpdateModuleEnabledUrl = (moduleKey: string) => {
+  return `/api/api-monitor/modules/${moduleKey}`;
+};
+
+export const updateModuleEnabled = async (
+  moduleKey: string,
+  moduleSettingUpdate: ModuleSettingUpdate,
+  options?: RequestInit,
+): Promise<UpdateModuleEnabled200> => {
+  return customFetch<UpdateModuleEnabled200>(
+    getUpdateModuleEnabledUrl(moduleKey),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(moduleSettingUpdate),
+    },
+  );
+};
+
+export const getUpdateModuleEnabledMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateModuleEnabled>>,
+    TError,
+    { moduleKey: string; data: BodyType<ModuleSettingUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateModuleEnabled>>,
+  TError,
+  { moduleKey: string; data: BodyType<ModuleSettingUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateModuleEnabled"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateModuleEnabled>>,
+    { moduleKey: string; data: BodyType<ModuleSettingUpdate> }
+  > = (props) => {
+    const { moduleKey, data } = props ?? {};
+
+    return updateModuleEnabled(moduleKey, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateModuleEnabledMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateModuleEnabled>>
+>;
+export type UpdateModuleEnabledMutationBody = BodyType<ModuleSettingUpdate>;
+export type UpdateModuleEnabledMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Enable or disable a module
+ */
+export const useUpdateModuleEnabled = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateModuleEnabled>>,
+    TError,
+    { moduleKey: string; data: BodyType<ModuleSettingUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateModuleEnabled>>,
+  TError,
+  { moduleKey: string; data: BodyType<ModuleSettingUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateModuleEnabledMutationOptions(options));
+};
+
+/**
+ * @summary Export API stats as CSV
+ */
+export const getExportApiStatsUrl = (params?: ExportApiStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/api-monitor/export?${stringifiedParams}`
+    : `/api/api-monitor/export`;
+};
+
+export const exportApiStats = async (
+  params?: ExportApiStatsParams,
+  options?: RequestInit,
+): Promise<string> => {
+  return customFetch<string>(getExportApiStatsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getExportApiStatsQueryKey = (params?: ExportApiStatsParams) => {
+  return [`/api/api-monitor/export`, ...(params ? [params] : [])] as const;
+};
+
+export const getExportApiStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportApiStats>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ExportApiStatsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportApiStats>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getExportApiStatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportApiStats>>> = ({
+    signal,
+  }) => exportApiStats(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof exportApiStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ExportApiStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportApiStats>>
+>;
+export type ExportApiStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Export API stats as CSV
+ */
+
+export function useExportApiStats<
+  TData = Awaited<ReturnType<typeof exportApiStats>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ExportApiStatsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportApiStats>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getExportApiStatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List backup logs
+ */
+export const getGetBackupLogsUrl = (params?: GetBackupLogsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/backups?${stringifiedParams}`
+    : `/api/backups`;
+};
+
+export const getBackupLogs = async (
+  params?: GetBackupLogsParams,
+  options?: RequestInit,
+): Promise<BackupListResponse> => {
+  return customFetch<BackupListResponse>(getGetBackupLogsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBackupLogsQueryKey = (params?: GetBackupLogsParams) => {
+  return [`/api/backups`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetBackupLogsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBackupLogs>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetBackupLogsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBackupLogs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBackupLogsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBackupLogs>>> = ({
+    signal,
+  }) => getBackupLogs(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBackupLogs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetBackupLogsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBackupLogs>>
+>;
+export type GetBackupLogsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List backup logs
+ */
+
+export function useGetBackupLogs<
+  TData = Awaited<ReturnType<typeof getBackupLogs>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetBackupLogsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBackupLogs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBackupLogsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Trigger a manual backup
+ */
+export const getTriggerBackupUrl = () => {
+  return `/api/backups/now`;
+};
+
+export const triggerBackup = async (
+  options?: RequestInit,
+): Promise<BackupResult> => {
+  return customFetch<BackupResult>(getTriggerBackupUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getTriggerBackupMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof triggerBackup>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof triggerBackup>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["triggerBackup"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof triggerBackup>>,
+    void
+  > = () => {
+    return triggerBackup(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TriggerBackupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof triggerBackup>>
+>;
+
+export type TriggerBackupMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Trigger a manual backup
+ */
+export const useTriggerBackup = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof triggerBackup>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof triggerBackup>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getTriggerBackupMutationOptions(options));
+};
+
+/**
+ * @summary Restore database from backup
+ */
+export const getRestoreBackupUrl = (id: number) => {
+  return `/api/backups/${id}/restore`;
+};
+
+export const restoreBackup = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getRestoreBackupUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRestoreBackupMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreBackup>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreBackup>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["restoreBackup"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreBackup>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return restoreBackup(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreBackupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreBackup>>
+>;
+
+export type RestoreBackupMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Restore database from backup
+ */
+export const useRestoreBackup = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreBackup>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof restoreBackup>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getRestoreBackupMutationOptions(options));
+};
 
 /**
  * @summary Login

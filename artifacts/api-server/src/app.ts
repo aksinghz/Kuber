@@ -5,6 +5,8 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { activityLoggerMiddleware } from "./middleware/activity-logger";
+import { apiMetricsMiddleware } from "./middlewares/api-metrics.js";
+import { startBackupScheduler } from "./lib/backup.js";
 
 const app: Express = express();
 
@@ -27,6 +29,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(activityLoggerMiddleware);
 
+app.use("/api", apiMetricsMiddleware);
 app.use("/api", router);
+
+startBackupScheduler();
 
 export default app;

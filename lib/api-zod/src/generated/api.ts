@@ -15,6 +15,99 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
+ * @summary Get aggregated API stats per module
+ */
+export const GetApiMonitorStatsQueryParams = zod.object({
+  from: zod.date().optional(),
+  to: zod.date().optional(),
+});
+
+export const GetApiMonitorStatsResponseItem = zod.object({
+  moduleKey: zod.string(),
+  isEnabled: zod.boolean(),
+  totalRequests: zod.number(),
+  avgResponseTimeMs: zod.number().nullish(),
+  errorRate: zod.number(),
+  lastCalledAt: zod.coerce.date().nullish(),
+});
+export const GetApiMonitorStatsResponse = zod.array(
+  GetApiMonitorStatsResponseItem,
+);
+
+/**
+ * @summary Enable or disable a module
+ */
+export const UpdateModuleEnabledParams = zod.object({
+  moduleKey: zod.coerce.string(),
+});
+
+export const UpdateModuleEnabledBody = zod.object({
+  isEnabled: zod.boolean(),
+});
+
+export const UpdateModuleEnabledResponse = zod.object({}).passthrough();
+
+/**
+ * @summary Export API stats as CSV
+ */
+export const ExportApiStatsQueryParams = zod.object({
+  from: zod.date().optional(),
+  to: zod.date().optional(),
+});
+
+/**
+ * @summary List backup logs
+ */
+export const getBackupLogsQueryPageDefault = 1;
+export const getBackupLogsQueryLimitDefault = 20;
+
+export const GetBackupLogsQueryParams = zod.object({
+  page: zod.coerce.number().default(getBackupLogsQueryPageDefault),
+  limit: zod.coerce.number().default(getBackupLogsQueryLimitDefault),
+});
+
+export const GetBackupLogsResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.number(),
+      triggeredBy: zod.enum(["auto", "manual"]),
+      filePath: zod.string().nullish(),
+      fileSize: zod.number().nullish(),
+      status: zod.enum(["pending", "in_progress", "success", "failed"]),
+      errorMessage: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  pagination: zod.object({
+    page: zod.number(),
+    limit: zod.number(),
+    total: zod.number(),
+    totalPages: zod.number(),
+  }),
+});
+
+/**
+ * @summary Trigger a manual backup
+ */
+export const TriggerBackupResponse = zod.object({
+  success: zod.boolean(),
+  id: zod.number().optional(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Restore database from backup
+ */
+export const RestoreBackupParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RestoreBackupResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary Login
  */
 export const LoginBody = zod.object({

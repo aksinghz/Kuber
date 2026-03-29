@@ -15,3 +15,4 @@ export * from "./hr";
 export * from "./gst";
 export * from "./accounts";
 export * from "./projects";
+export * from "./monitoring";

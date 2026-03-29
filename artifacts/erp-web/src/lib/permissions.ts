@@ -40,7 +40,17 @@ export type Module =
   | "users"
   | "branches"
   | "warehouses"
-  | "project-management";
+  | "project-management"
+  | "api-monitor"
+  | "db-backup"
+  | "income"
+  | "bank-accounts"
+  | "chart-of-accounts"
+  | "money-transfers"
+  | "purchase-returns"
+  | "financial-reports"
+  | "leave"
+  | "hr";
 
 export const MODULE_LABELS: Record<Module, string> = {
   dashboard: "Dashboard",
@@ -58,6 +68,16 @@ export const MODULE_LABELS: Record<Module, string> = {
   branches: "Branch Management",
   warehouses: "Warehouse Management",
   "project-management": "Project Management",
+  "api-monitor": "API Monitor",
+  "db-backup": "Database Backup",
+  income: "Income",
+  "bank-accounts": "Bank Accounts",
+  "chart-of-accounts": "Chart of Accounts",
+  "money-transfers": "Money Transfers",
+  "purchase-returns": "Purchase Returns",
+  "financial-reports": "Financial Reports",
+  leave: "Leave Management",
+  hr: "HR Operations",
 };
 
 export const ALL_MODULES: Module[] = [
@@ -76,6 +96,16 @@ export const ALL_MODULES: Module[] = [
   "company-setup",
   "users",
   "project-management",
+  "income",
+  "bank-accounts",
+  "chart-of-accounts",
+  "money-transfers",
+  "purchase-returns",
+  "financial-reports",
+  "leave",
+  "hr",
+  "api-monitor",
+  "db-backup",
 ];
 
 /** Which modules each role can access by default */

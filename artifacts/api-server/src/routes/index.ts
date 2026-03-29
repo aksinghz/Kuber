@@ -28,6 +28,8 @@ import seedRouter from "./seed";
 import activityLogsRouter from "./activity-logs";
 import projectsRouter from "./projects";
 import adminRouter from "./admin";
+import apiMonitorRouter from "./api-monitor";
+import backupsRouter from "./backups";
 
 const router: IRouter = Router();
 
@@ -60,5 +62,7 @@ router.use(seedRouter);
 router.use(activityLogsRouter);
 router.use(projectsRouter);
 router.use(adminRouter);
+router.use(apiMonitorRouter);
+router.use(backupsRouter);
 
 export default router;

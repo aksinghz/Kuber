@@ -45,6 +45,16 @@ const MODULE_ICONS: Record<Module, any> = {
   users: Key,
   branches: Building2,
   warehouses: Warehouse,
+  "api-monitor": ShieldCheck,
+  "db-backup": Building2,
+  income: Receipt,
+  "bank-accounts": ShieldCheck,
+  "chart-of-accounts": Building2,
+  "money-transfers": ShieldCheck,
+  "purchase-returns": ShoppingCart,
+  "financial-reports": FileText,
+  leave: UserRound,
+  hr: UserRound,
 };
 
 function RoleBadge({ role }: { role: string }) {

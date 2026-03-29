@@ -1,5 +1,5 @@
 import { Switch, Route, Router as WouterRouter, useLocation, Link } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useApp } from "@/context/AppContext";
@@ -113,15 +113,18 @@ const NAV: NavItem[] = [
   { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
   { path: "/admin/module-access", label: "Module Access", icon: Lock,     module: "users", section: "admin" },
   { path: "/admin/activity-logs", label: "Activity Logs", icon: Activity, module: "users", section: "admin" },
-  { path: "/admin/api-monitor",   label: "API Monitor",   icon: Monitor,  module: "users", section: "admin" },
-  { path: "/admin/db-backup",     label: "DB Backup",     icon: Database, module: "users", section: "admin" },
+  { path: "/admin/api-monitor",   label: "API Monitor",   icon: Monitor,  module: "api-monitor", section: "admin" },
+  { path: "/admin/db-backup",     label: "DB Backup",     icon: Database, module: "db-backup", section: "admin" },
 ];
+
+type NavGroupItem = { path: string; label: string; icon: React.ElementType; module?: Module };
 
 type NavGroup = {
   label: string;
   icon: React.ElementType;
   module: Module;
-  items: { path: string; label: string; icon: React.ElementType }[];
+  accessModule?: Module;
+  items: NavGroupItem[];
 };
 
 const PM_GROUP: NavGroup = {
@@ -178,34 +181,36 @@ const NAV_GROUPS: NavGroup[] = [
     icon: Landmark,
     module: "expenses",
     items: [
-      { path: "/expenses", label: "Expenses", icon: CreditCard },
-      { path: "/accounts/income", label: "Income", icon: TrendingUp },
-      { path: "/accounts/bank-accounts", label: "Bank Accounts", icon: Landmark },
-      { path: "/accounts/opening-balance", label: "Opening Balance", icon: DollarSign },
-      { path: "/accounts/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen },
+      { path: "/expenses", label: "Expenses", icon: CreditCard, module: "expenses" },
+      { path: "/accounts/income", label: "Income", icon: TrendingUp, module: "income" },
+      { path: "/accounts/bank-accounts", label: "Bank Accounts", icon: Landmark, module: "bank-accounts" },
+      { path: "/accounts/opening-balance", label: "Opening Balance", icon: DollarSign, module: "chart-of-accounts" },
+      { path: "/accounts/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen, module: "chart-of-accounts" },
     ],
   },
   {
     label: "Reports",
     icon: BarChart3,
-    module: "expenses",
+    module: "financial-reports",
+    accessModule: "expenses",
     items: [
-      { path: "/reports/transactions", label: "Transactions", icon: Receipt },
-      { path: "/reports/statement", label: "Statement", icon: FileText },
-      { path: "/reports/profit-loss", label: "Profit & Loss", icon: TrendingUp },
-      { path: "/reports/account-balance", label: "Account Balance", icon: Landmark },
-      { path: "/reports/income-by-customer", label: "Income by Customer", icon: Users },
-      { path: "/reports/expense-by-supplier", label: "Expense by Supplier", icon: Building2 },
-      { path: "/reports/sales-tax", label: "Sales Tax", icon: PieChart },
+      { path: "/reports/transactions", label: "Transactions", icon: Receipt, module: "financial-reports" },
+      { path: "/reports/statement", label: "Statement", icon: FileText, module: "financial-reports" },
+      { path: "/reports/profit-loss", label: "Profit & Loss", icon: TrendingUp, module: "financial-reports" },
+      { path: "/reports/account-balance", label: "Account Balance", icon: Landmark, module: "financial-reports" },
+      { path: "/reports/income-by-customer", label: "Income by Customer", icon: Users, module: "financial-reports" },
+      { path: "/reports/expense-by-supplier", label: "Expense by Supplier", icon: Building2, module: "financial-reports" },
+      { path: "/reports/sales-tax", label: "Sales Tax", icon: PieChart, module: "financial-reports" },
     ],
   },
   {
     label: "Transfer",
     icon: ArrowLeftRight,
-    module: "expenses",
+    module: "money-transfers",
+    accessModule: "expenses",
     items: [
-      { path: "/transfer/new", label: "Money Transfer", icon: ArrowLeftRight },
-      { path: "/transfer/list", label: "Transferred List", icon: FileText },
+      { path: "/transfer/new", label: "Money Transfer", icon: ArrowLeftRight, module: "money-transfers" },
+      { path: "/transfer/list", label: "Transferred List", icon: FileText, module: "money-transfers" },
     ],
   },
 ];
@@ -300,18 +305,22 @@ function CompanySwitcher() {
 }
 
 function CollapsibleNavGroup({
-  group, onClose, compact, isFav, onFavToggle
+  group, onClose, compact, isFav, onFavToggle, isModuleEnabled = () => true
 }: {
   group: NavGroup;
   onClose: () => void;
-  compact: boolean;
+  compact?: boolean;
   isFav?: (path: string) => boolean;
   onFavToggle?: (path: string, label: string) => void;
+  isModuleEnabled?: (mod: string) => boolean;
 }) {
   const [location] = useLocation();
-  const [open, setOpen] = useState(() => group.items.some(item => location.startsWith(item.path)));
+  const visibleItems = group.items.filter(item => !item.module || isModuleEnabled(item.module));
+  const [open, setOpen] = useState(() => visibleItems.some(item => location.startsWith(item.path)));
   const Icon = group.icon;
-  const isAnyActive = group.items.some(item => location.startsWith(item.path));
+  const isAnyActive = visibleItems.some(item => location.startsWith(item.path));
+
+  if (visibleItems.length === 0) return null;
 
   useEffect(() => {
     if (compact) setOpen(false);
@@ -384,7 +393,7 @@ function CollapsibleNavGroup({
             className="overflow-hidden"
           >
             <div className="mt-0.5 ml-3 pl-3 border-l border-sidebar-border space-y-0.5 pb-1">
-              {group.items.map(item => {
+              {visibleItems.map(item => {
                 const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));
                 const ItemIcon = item.icon;
                 return (
@@ -469,12 +478,42 @@ function Sidebar({
   const role = user?.role;
   const moduleAccess = user?.moduleAccess ?? null;
 
-  const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess));
-  const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess));
+  const { data: moduleStatusMap = {} } = useQuery<Record<string, boolean>>({
+    queryKey: ["module-settings-sidebar"],
+    queryFn: async () => {
+      const res = await fetch("/api/api-monitor/module-status", { credentials: "include" });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+
+  const moduleKeyForNavModule: Record<string, string> = {
+    dashboard: "dashboard", leads: "leads", contacts: "contacts",
+    products: "products", inventory: "inventory", sales: "sales",
+    purchases: "purchases", expenses: "expenses", employees: "employees",
+    gst: "gst", branches: "branches", warehouses: "inventory",
+    "company-setup": "companies", users: "users",
+    "api-monitor": "api-monitor", "db-backup": "backups",
+    income: "income", "bank-accounts": "bank-accounts",
+    "chart-of-accounts": "chart-of-accounts", "money-transfers": "money-transfers",
+    "purchase-returns": "purchase-returns", "financial-reports": "financial-reports",
+    leave: "leave", hr: "hr",
+  };
+
+  function isModuleEnabled(module: string): boolean {
+    const key = moduleKeyForNavModule[module] ?? module;
+    if (key in moduleStatusMap) return moduleStatusMap[key];
+    return true;
+  }
+
+  const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess) && isModuleEnabled(item.module));
+  const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess) && isModuleEnabled(item.module));
 
   const coreNav = mainNav.filter(item => item.path !== "/employees" && item.path !== "/expenses");
-  const filteredFinanceGroups = NAV_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
-  const filteredHrGroups = HR_GROUPS.filter(g => canAccess(role, g.module, moduleAccess));
+  const filteredFinanceGroups = NAV_GROUPS.filter(g => canAccess(role, g.accessModule ?? g.module, moduleAccess) && isModuleEnabled(g.module));
+  const filteredHrGroups = HR_GROUPS.filter(g => canAccess(role, g.module, moduleAccess) && isModuleEnabled(g.module));
   const showPmGroup = canAccess(role, "project-management", moduleAccess);
 
   const toggleCompact = () => {
@@ -628,6 +667,7 @@ function Sidebar({
                   compact={compact}
                   isFav={isFavorite}
                   onFavToggle={toggleFavorite}
+                  isModuleEnabled={isModuleEnabled}
                 />
               ))}
             </>
@@ -652,6 +692,7 @@ function Sidebar({
               compact={compact}
               isFav={isFavorite}
               onFavToggle={toggleFavorite}
+              isModuleEnabled={isModuleEnabled}
             />
           ))}
 

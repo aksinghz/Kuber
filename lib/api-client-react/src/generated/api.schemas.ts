@@ -1376,7 +1376,60 @@ export interface ActivityLog {
   userEmail?: string | null;
 }
 
+export interface ModuleStat {
+  moduleKey: string;
+  isEnabled: boolean;
+  totalRequests: number;
+  /** @nullable */
+  avgResponseTimeMs?: number | null;
+  errorRate: number;
+  /** @nullable */
+  lastCalledAt?: string | null;
+}
+
+export interface ModuleSettingUpdate {
+  isEnabled: boolean;
+}
+
+export type BackupLogTriggeredBy =
+  (typeof BackupLogTriggeredBy)[keyof typeof BackupLogTriggeredBy];
+
+export const BackupLogTriggeredBy = {
+  auto: "auto",
+  manual: "manual",
+} as const;
+
+export type BackupLogStatus =
+  (typeof BackupLogStatus)[keyof typeof BackupLogStatus];
+
+export const BackupLogStatus = {
+  pending: "pending",
+  in_progress: "in_progress",
+  success: "success",
+  failed: "failed",
+} as const;
+
+export interface BackupLog {
+  id: number;
+  triggeredBy: BackupLogTriggeredBy;
+  /** @nullable */
+  filePath?: string | null;
+  /** @nullable */
+  fileSize?: number | null;
+  status: BackupLogStatus;
+  /** @nullable */
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
 export type ActivityLogListResponsePagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type BackupListResponsePagination = {
   page: number;
   limit: number;
   total: number;
@@ -1388,6 +1441,33 @@ export interface ActivityLogListResponse {
   pagination: ActivityLogListResponsePagination;
 }
 
+export interface BackupListResponse {
+  data: BackupLog[];
+  pagination: BackupListResponsePagination;
+}
+
+export interface BackupResult {
+  success: boolean;
+  id?: number;
+  message: string;
+}
+
+export type GetApiMonitorStatsParams = {
+  from?: string;
+  to?: string;
+};
+
+export type UpdateModuleEnabled200 = { [key: string]: unknown };
+
+export type ExportApiStatsParams = {
+  from?: string;
+  to?: string;
+};
+
+export type GetBackupLogsParams = {
+  page?: number;
+  limit?: number;
+};
 export type GetWarehousesParams = {
   branchId?: number;
 };
