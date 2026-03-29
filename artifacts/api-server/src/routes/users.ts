@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 const router: IRouter = Router();
 
 function requireSuperAdmin(req: any, res: any, next: any) {
-  const uid = req.cookies?.["bizos_uid"];
+  const uid = req.cookies?.["kuber_uid"];
   if (!uid) return res.status(401).json({ error: "Not authenticated" });
   db.select().from(usersTable).where(eq(usersTable.id, parseInt(uid))).limit(1).then(users => {
     if (!users.length || users[0].role !== "super_admin") {

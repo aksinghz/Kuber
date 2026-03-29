@@ -5,7 +5,7 @@ import { eq, and } from "drizzle-orm";
 const router: IRouter = Router();
 
 async function getUid(req: any): Promise<number | null> {
-  const uid = req.cookies?.["bizos_uid"];
+  const uid = req.cookies?.["kuber_uid"];
   return uid ? parseInt(uid) : null;
 }
 

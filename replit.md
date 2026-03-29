@@ -1,7 +1,7 @@
-# BizOS - Multi-Company AI-Driven Business Operating System
+# Kuber - Multi-Company AI-Driven Business Operating System
 
 ## Overview
-BizOS is a comprehensive ERP/business OS for Indian SMEs, built as a React/Vite web application with an Express API server and PostgreSQL database. It supports multi-company management, GST-compliant invoicing, CRM, inventory, HR, and more.
+Kuber is a comprehensive ERP/business OS for Indian SMEs, built as a React/Vite web application with an Express API server and PostgreSQL database. It supports multi-company management, GST-compliant invoicing, CRM, inventory, HR, and more.
 
 ## Architecture
 
@@ -16,7 +16,7 @@ BizOS is a comprehensive ERP/business OS for Indian SMEs, built as a React/Vite 
 ### Key Tech Stack
 - **Frontend**: React 18, Vite, TailwindCSS, shadcn/ui, TanStack Query, Wouter (routing), Recharts
 - **Backend**: Express.js, Drizzle ORM, PostgreSQL
-- **Auth**: Cookie-based session (no JWT) — `bizos_uid` cookie
+- **Auth**: Cookie-based session (no JWT) — `kuber_uid` cookie
 - **API Client**: Auto-generated via Orval from OpenAPI spec (`lib/api-spec/openapi.yaml`)
 
 ## Database Schema
@@ -34,13 +34,13 @@ All tables are in `lib/db/src/schema/index.ts`:
 
 ## Authentication
 - **Login**: POST `/api/auth/login` with `{email, password}`
-- **Session**: Cookie `bizos_uid` set on login (httpOnly)
+- **Session**: Cookie `kuber_uid` set on login (httpOnly)
 - **Me**: GET `/api/auth/me` to check logged-in user
-- **Demo credentials**: `demo@bizos.in` / `demo123`
+- **Demo credentials**: `demo@kuber.in` / `demo123`
 
 ## Multi-Company
 - User can belong to multiple companies
-- Active company stored in `localStorage` as `bizos_active_company`
+- Active company stored in `localStorage` as `kuber_active_company`
 - All company-scoped API routes: `/api/companies/:companyId/...`
 - Switch company: POST `/api/companies/:companyId/switch`
 
@@ -90,7 +90,7 @@ Roles: `super_admin`, `admin`, `project_manager`, `account_manager`, `contact_ma
 
 ## Seeded Demo Data
 Run `pnpm --filter @workspace/scripts run seed` to populate:
-- Demo user: `demo@bizos.in` / `demo123` — role: `super_admin`
+- Demo user: `demo@kuber.in` / `demo123` — role: `super_admin`
 - Two companies: Sharma Traders Pvt Ltd + Delhi Tech Solutions
 - 5 contacts, 6 products, 3 employees, 3 sales, 4 expenses
 

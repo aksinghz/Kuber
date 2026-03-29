@@ -17,7 +17,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const [activeCompanyId, setLocalActiveCompanyId] = useState<number | null>(() => {
-    const saved = localStorage.getItem("bizos_active_company");
+    const saved = localStorage.getItem("kuber_active_company");
     return saved ? parseInt(saved, 10) : null;
   });
 
@@ -46,18 +46,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Fallback to user's default or first company
         const newId = user.activeCompanyId || companies[0].id;
         setLocalActiveCompanyId(newId);
-        localStorage.setItem("bizos_active_company", newId.toString());
+        localStorage.setItem("kuber_active_company", newId.toString());
       }
     }
   }, [user, companies, activeCompanyId]);
 
   const setActiveCompanyId = (id: number) => {
     setLocalActiveCompanyId(id);
-    localStorage.setItem("bizos_active_company", id.toString());
+    localStorage.setItem("kuber_active_company", id.toString());
   };
 
   const logout = () => {
-    localStorage.removeItem("bizos_active_company");
+    localStorage.removeItem("kuber_active_company");
     window.location.href = "/login"; // Force reload to clear query cache
   };
 

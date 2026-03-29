@@ -454,7 +454,7 @@ function OpeningStock({ companyId }: { companyId: number }) {
   return (
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
-        <strong>Opening Stock</strong> — Use this to enter the initial stock quantity when starting to use BizOS. Each entry creates a stock movement record for traceability.
+        <strong>Opening Stock</strong> — Use this to enter the initial stock quantity when starting to use Kuber. Each entry creates a stock movement record for traceability.
       </div>
 
       <div className="border rounded-xl overflow-hidden">

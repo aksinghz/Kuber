@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "BizOS - Business Operating System"
+title = "Kuber - Business Operating System"
 version = "1.0.0"
 id = "artifacts/erp-web"
 router = "path"

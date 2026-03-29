@@ -19,7 +19,7 @@ router.post("/auth/login", async (req, res) => {
     return res.status(401).json({ error: "Invalid credentials" });
   }
   (req as any).session = { userId: user[0].id };
-  req.res?.cookie("bizos_uid", user[0].id.toString(), { httpOnly: true, maxAge: 7 * 24 * 3600 * 1000, sameSite: "lax" });
+  req.res?.cookie("kuber_uid", user[0].id.toString(), { httpOnly: true, maxAge: 7 * 24 * 3600 * 1000, sameSite: "lax" });
   return res.json({
     user: {
       id: user[0].id,
@@ -34,12 +34,12 @@ router.post("/auth/login", async (req, res) => {
 });
 
 router.post("/auth/logout", (_req, res) => {
-  res.clearCookie("bizos_uid");
+  res.clearCookie("kuber_uid");
   res.json({ success: true, message: "Logged out" });
 });
 
 router.get("/auth/me", async (req, res) => {
-  const uid = req.cookies?.["bizos_uid"];
+  const uid = req.cookies?.["kuber_uid"];
   if (!uid) return res.status(401).json({ error: "Not authenticated" });
   const user = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(uid))).limit(1);
   if (!user.length) return res.status(401).json({ error: "User not found" });

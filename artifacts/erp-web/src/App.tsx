@@ -170,7 +170,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
             <Building2 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-sidebar-foreground">BizOS</h1>
+            <h1 className="text-base font-bold text-sidebar-foreground">Kuber</h1>
             <p className="text-xs text-sidebar-foreground/50">Business OS</p>
           </div>
           <button onClick={onClose} className="ml-auto lg:hidden text-sidebar-foreground/50">
@@ -236,7 +236,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center animate-pulse">
             <Building2 className="w-6 h-6 text-primary" />
           </div>
-          <p className="text-muted-foreground text-sm">Loading BizOS...</p>
+          <p className="text-muted-foreground text-sm">Loading Kuber...</p>
         </div>
       </div>
     );

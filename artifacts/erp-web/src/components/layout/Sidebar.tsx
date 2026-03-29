@@ -33,7 +33,7 @@ export function Sidebar() {
     <div className="w-64 h-screen flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-2xl z-20 shrink-0">
       <div className="h-16 flex items-center px-6 border-b border-sidebar-border bg-sidebar-accent/30">
         <Hexagon className="w-8 h-8 text-primary fill-primary/20 mr-3" />
-        <span className="text-xl font-display font-bold text-white tracking-wide">BizOS</span>
+        <span className="text-xl font-display font-bold text-white tracking-wide">Kuber</span>
       </div>
       
       <div className="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1 custom-scrollbar">
