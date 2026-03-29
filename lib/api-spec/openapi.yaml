@@ -1700,6 +1700,11 @@ components:
           type: string
         activeCompanyId:
           type: ["integer", "null"]
+        moduleAccess:
+          type: array
+          items:
+            type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -2554,6 +2559,11 @@ components:
           type: ["string", "null"]
         isActive:
           type: boolean
+        moduleAccess:
+          type: array
+          items:
+            type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -2578,6 +2588,11 @@ components:
           type: string
         profileImage:
           type: ["string", "null"]
+        moduleAccess:
+          type: array
+          items:
+            type: string
+          nullable: true
       required:
         - name
         - email
@@ -2597,6 +2612,11 @@ components:
           type: ["string", "null"]
         password:
           type: ["string", "null"]
+        moduleAccess:
+          type: array
+          items:
+            type: string
+          nullable: true
 
     SaleItem:
       type: object

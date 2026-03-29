@@ -37,6 +37,7 @@ router.get("/companies/:companyId/users", requireSuperAdmin, async (req, res) =>
       role: currentUser.role,
       profileImage: currentUser.profileImage,
       isActive: currentUser.isActive,
+      moduleAccess: currentUser.moduleAccess ?? [],
       createdAt: currentUser.createdAt,
     }]);
   }
@@ -60,6 +61,7 @@ router.get("/companies/:companyId/users", requireSuperAdmin, async (req, res) =>
         role: usersTable.role,
         profileImage: usersTable.profileImage,
         isActive: usersTable.isActive,
+        moduleAccess: usersTable.moduleAccess,
         createdAt: usersTable.createdAt,
       }).from(usersTable).where(eq(usersTable.id, uid)).limit(1)
     )
@@ -71,7 +73,7 @@ router.get("/companies/:companyId/users", requireSuperAdmin, async (req, res) =>
 // Create a new user and add to the company
 router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { name, email, password, role = "admin", profileImage } = req.body;
+  const { name, email, password, role = "admin", profileImage, moduleAccess } = req.body;
 
   if (!name || !email || !password) {
     return res.status(400).json({ error: "Name, email, and password are required" });
@@ -98,6 +100,7 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
     role,
     profileImage: profileImage || null,
     isActive: true,
+    moduleAccess: Array.isArray(moduleAccess) ? moduleAccess : [],
     activeCompanyId: companyId,
   }).returning();
 
@@ -114,6 +117,7 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
     role: newUser.role,
     profileImage: newUser.profileImage,
     isActive: newUser.isActive,
+    moduleAccess: newUser.moduleAccess ?? [],
     createdAt: newUser.createdAt,
   });
 });
@@ -122,7 +126,7 @@ router.post("/companies/:companyId/users", requireSuperAdmin, async (req, res) =
 router.patch("/companies/:companyId/users/:userId", requireSuperAdmin, async (req, res) => {
   const companyId = parseInt(req.params.companyId);
   const userId = parseInt(req.params.userId);
-  const { name, role, isActive, profileImage, password } = req.body;
+  const { name, role, isActive, profileImage, password, moduleAccess } = req.body;
 
   const currentUser = (req as any).currentUser;
   if (userId === currentUser.id && isActive === false) {
@@ -135,6 +139,7 @@ router.patch("/companies/:companyId/users/:userId", requireSuperAdmin, async (re
   if (isActive !== undefined) updates.isActive = isActive;
   if (profileImage !== undefined) updates.profileImage = profileImage;
   if (password) updates.passwordHash = await bcrypt.hash(password, 10);
+  if (moduleAccess !== undefined) updates.moduleAccess = Array.isArray(moduleAccess) ? moduleAccess : [];
 
   const [updated] = await db.update(usersTable).set(updates).where(eq(usersTable.id, userId)).returning();
   if (!updated) return res.status(404).json({ error: "User not found" });
@@ -152,6 +157,7 @@ router.patch("/companies/:companyId/users/:userId", requireSuperAdmin, async (re
     role: updated.role,
     profileImage: updated.profileImage,
     isActive: updated.isActive,
+    moduleAccess: updated.moduleAccess ?? [],
     createdAt: updated.createdAt,
   });
 });

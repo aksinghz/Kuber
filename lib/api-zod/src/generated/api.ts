@@ -29,6 +29,7 @@ export const LoginResponse = zod.object({
     name: zod.string(),
     role: zod.string(),
     activeCompanyId: zod.number().nullish(),
+    moduleAccess: zod.array(zod.string()).nullish(),
     createdAt: zod.coerce.date(),
   }),
   activeCompanyId: zod.number().nullish(),
@@ -51,6 +52,7 @@ export const GetMeResponse = zod.object({
   name: zod.string(),
   role: zod.string(),
   activeCompanyId: zod.number().nullish(),
+  moduleAccess: zod.array(zod.string()).nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -1235,6 +1237,7 @@ export const GetCompanyUsersResponseItem = zod.object({
   role: zod.string(),
   profileImage: zod.string().nullish(),
   isActive: zod.boolean(),
+  moduleAccess: zod.array(zod.string()).nullish(),
   createdAt: zod.coerce.date(),
 });
 export const GetCompanyUsersResponse = zod.array(GetCompanyUsersResponseItem);
@@ -1252,6 +1255,7 @@ export const CreateCompanyUserBody = zod.object({
   password: zod.string(),
   role: zod.string(),
   profileImage: zod.string().nullish(),
+  moduleAccess: zod.array(zod.string()).nullish(),
 });
 
 /**
@@ -1268,6 +1272,7 @@ export const UpdateCompanyUserBody = zod.object({
   isActive: zod.boolean().nullish(),
   profileImage: zod.string().nullish(),
   password: zod.string().nullish(),
+  moduleAccess: zod.array(zod.string()).nullish(),
 });
 
 export const UpdateCompanyUserResponse = zod.object({
@@ -1277,6 +1282,7 @@ export const UpdateCompanyUserResponse = zod.object({
   role: zod.string(),
   profileImage: zod.string().nullish(),
   isActive: zod.boolean(),
+  moduleAccess: zod.array(zod.string()).nullish(),
   createdAt: zod.coerce.date(),
 });
 

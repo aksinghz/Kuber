@@ -17,4 +17,5 @@ export interface UpdateUserRequest {
   profileImage?: string | null;
   /** @nullable */
   password?: string | null;
+  moduleAccess?: string[] | null;
 }

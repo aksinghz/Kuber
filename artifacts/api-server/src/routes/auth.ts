@@ -49,6 +49,7 @@ router.get("/auth/me", async (req, res) => {
     name: user[0].name,
     role: user[0].role,
     activeCompanyId: user[0].activeCompanyId,
+    moduleAccess: user[0].moduleAccess ?? [],
     createdAt: user[0].createdAt,
   });
 });

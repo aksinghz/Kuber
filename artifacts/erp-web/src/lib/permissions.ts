@@ -37,7 +37,33 @@ export type Module =
   | "company-setup"
   | "users";
 
-/** Which modules each role can access */
+export const MODULE_LABELS: Record<Module, string> = {
+  dashboard: "Dashboard",
+  contacts: "Contacts / CRM",
+  products: "Products",
+  inventory: "Inventory",
+  sales: "Sales / Invoices",
+  purchases: "Purchases",
+  expenses: "Expenses",
+  employees: "Employees / HR",
+  "company-setup": "Company Setup",
+  users: "User Management",
+};
+
+export const ALL_MODULES: Module[] = [
+  "dashboard",
+  "contacts",
+  "products",
+  "inventory",
+  "sales",
+  "purchases",
+  "expenses",
+  "employees",
+  "company-setup",
+  "users",
+];
+
+/** Which modules each role can access by default */
 const ROLE_MODULES: Record<string, Module[]> = {
   super_admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup", "users"],
   admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup"],
@@ -51,14 +77,50 @@ const ROLE_MODULES: Record<string, Module[]> = {
   hr_manager: ["dashboard", "employees"],
 };
 
-export function canAccess(role: string | undefined, module: Module): boolean {
+/**
+ * Checks whether a user can access a module.
+ * If `moduleAccess` is provided and non-empty, it overrides role defaults.
+ * Super Admin always has access to everything.
+ */
+export function canAccess(
+  role: string | undefined,
+  module: Module,
+  moduleAccess?: string[] | null
+): boolean {
   if (!role) return false;
+  if (role === "super_admin") return true;
+
+  // If the user has explicit module access set, use that
+  if (moduleAccess && moduleAccess.length > 0) {
+    return moduleAccess.includes(module);
+  }
+
+  // Otherwise fall back to role defaults
   const allowed = ROLE_MODULES[role] ?? [];
   return allowed.includes(module);
 }
 
-export function getAllowedModules(role: string | undefined): Module[] {
+/**
+ * Returns the list of modules a user can access.
+ * If `moduleAccess` is provided and non-empty, it overrides role defaults.
+ */
+export function getAllowedModules(
+  role: string | undefined,
+  moduleAccess?: string[] | null
+): Module[] {
   if (!role) return ["dashboard"];
+  if (role === "super_admin") return ALL_MODULES;
+
+  if (moduleAccess && moduleAccess.length > 0) {
+    return moduleAccess.filter((m): m is Module => ALL_MODULES.includes(m as Module));
+  }
+
+  return ROLE_MODULES[role] ?? ["dashboard"];
+}
+
+/** Default modules for a given role (used to pre-fill checkboxes) */
+export function getDefaultModulesForRole(role: string): Module[] {
+  if (role === "super_admin") return ALL_MODULES;
   return ROLE_MODULES[role] ?? ["dashboard"];
 }
 

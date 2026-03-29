@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, boolean, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, boolean, integer, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -25,6 +25,7 @@ export const usersTable = pgTable("users", {
   role: text("role").notNull().default("admin"),
   profileImage: text("profile_image"),
   isActive: boolean("is_active").notNull().default(true),
+  moduleAccess: json("module_access").$type<string[]>().default([]),
   activeCompanyId: integer("active_company_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

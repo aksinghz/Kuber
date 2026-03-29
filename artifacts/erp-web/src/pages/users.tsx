@@ -20,22 +20,27 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Shield, Plus, Pencil, UserX, UserCheck2, Search,
-  ShieldCheck, Mail, User, KeyRound, Crown,
+  ShieldCheck, Mail, User, Crown,
   CheckCircle2, XCircle, Users, Lock,
+  LayoutDashboard, BookUser, Package, Warehouse,
+  FileText, ShoppingCart, Receipt, UserRound, Building2, Key,
 } from "lucide-react";
-import { ROLE_LABELS, ROLE_COLORS, ALL_ROLES, isSuperAdmin } from "@/lib/permissions";
+import {
+  ROLE_LABELS, ROLE_COLORS, ALL_ROLES, isSuperAdmin,
+  ALL_MODULES, MODULE_LABELS, getDefaultModulesForRole, type Module,
+} from "@/lib/permissions";
 
-const MODULE_ACCESS: Record<string, string[]> = {
-  super_admin: ["Dashboard", "Contacts CRM", "Products", "Inventory", "Sales", "Purchases", "Expenses", "Employees", "Company Setup", "User Management"],
-  admin: ["Dashboard", "Contacts CRM", "Products", "Inventory", "Sales", "Purchases", "Expenses", "Employees", "Company Setup"],
-  project_manager: ["Dashboard"],
-  account_manager: ["Dashboard", "Contacts CRM", "Sales"],
-  contact_manager: ["Dashboard", "Contacts CRM"],
-  product_manager: ["Dashboard", "Products"],
-  inventory_manager: ["Dashboard", "Products", "Inventory"],
-  purchase_manager: ["Dashboard", "Products", "Inventory", "Purchases"],
-  ca: ["Dashboard", "Contacts CRM", "Sales", "Purchases", "Expenses"],
-  hr_manager: ["Dashboard", "Employees"],
+const MODULE_ICONS: Record<Module, any> = {
+  dashboard: LayoutDashboard,
+  contacts: BookUser,
+  products: Package,
+  inventory: Warehouse,
+  sales: FileText,
+  purchases: ShoppingCart,
+  expenses: Receipt,
+  employees: UserRound,
+  "company-setup": Building2,
+  users: Key,
 };
 
 function RoleBadge({ role }: { role: string }) {
@@ -46,15 +51,18 @@ function RoleBadge({ role }: { role: string }) {
   );
 }
 
-function ModuleList({ role }: { role: string }) {
-  const modules = MODULE_ACCESS[role] ?? [];
+function ModuleChips({ modules }: { modules: string[] }) {
+  if (!modules || modules.length === 0) return <span className="text-xs text-gray-400">No access</span>;
   return (
     <div className="flex flex-wrap gap-1">
-      {modules.map(m => (
-        <span key={m} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">
-          {m}
+      {modules.slice(0, 4).map(m => (
+        <span key={m} className="text-xs bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded-md font-medium">
+          {MODULE_LABELS[m as Module] ?? m}
         </span>
       ))}
+      {modules.length > 4 && (
+        <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md">+{modules.length - 4} more</span>
+      )}
     </div>
   );
 }
@@ -65,9 +73,16 @@ type FormState = {
   password: string;
   role: string;
   profileImage: string;
+  moduleAccess: string[];
 };
 
-const DEFAULT_FORM: FormState = { name: "", email: "", password: "", role: "admin", profileImage: "" };
+function makeDefaultForm(): FormState {
+  return {
+    name: "", email: "", password: "", role: "admin",
+    profileImage: "",
+    moduleAccess: getDefaultModulesForRole("admin"),
+  };
+}
 
 export default function UsersPage() {
   const { user, activeCompanyId } = useApp();
@@ -83,7 +98,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+  const [form, setForm] = useState<FormState>(makeDefaultForm());
   const [saving, setSaving] = useState(false);
 
   if (!isSuperAdmin(user?.role)) {
@@ -92,7 +107,7 @@ export default function UsersPage() {
         <Shield className="w-16 h-16 text-gray-200 mb-4" />
         <h2 className="text-xl font-bold text-gray-700">Access Restricted</h2>
         <p className="text-gray-500 mt-2 max-w-sm">
-          Only the Super Admin can manage users and assign roles. Contact your Super Admin if you need access changes.
+          Only the Super Admin can manage users and assign roles.
         </p>
       </div>
     );
@@ -107,14 +122,48 @@ export default function UsersPage() {
 
   function openCreate() {
     setEditingUser(null);
-    setForm(DEFAULT_FORM);
+    setForm(makeDefaultForm());
     setShowDialog(true);
   }
 
   function openEdit(u: any) {
     setEditingUser(u);
-    setForm({ name: u.name, email: u.email, password: "", role: u.role, profileImage: u.profileImage ?? "" });
+    const userModules: string[] = Array.isArray(u.moduleAccess) && u.moduleAccess.length > 0
+      ? u.moduleAccess
+      : getDefaultModulesForRole(u.role);
+    setForm({
+      name: u.name,
+      email: u.email,
+      password: "",
+      role: u.role,
+      profileImage: u.profileImage ?? "",
+      moduleAccess: userModules,
+    });
     setShowDialog(true);
+  }
+
+  function handleRoleChange(newRole: string) {
+    const defaults = getDefaultModulesForRole(newRole);
+    setForm(f => ({ ...f, role: newRole, moduleAccess: defaults }));
+  }
+
+  function toggleModule(mod: Module) {
+    setForm(f => {
+      const has = f.moduleAccess.includes(mod);
+      if (has) {
+        return { ...f, moduleAccess: f.moduleAccess.filter(m => m !== mod) };
+      } else {
+        return { ...f, moduleAccess: [...f.moduleAccess, mod] };
+      }
+    });
+  }
+
+  function selectAllModules() {
+    setForm(f => ({ ...f, moduleAccess: [...ALL_MODULES] }));
+  }
+
+  function clearAllModules() {
+    setForm(f => ({ ...f, moduleAccess: ["dashboard"] }));
   }
 
   async function handleSave() {
@@ -124,12 +173,15 @@ export default function UsersPage() {
     if (!editingUser && !form.password) {
       return toast({ title: "Password is required for new users", variant: "destructive" });
     }
+    if (form.moduleAccess.length === 0) {
+      return toast({ title: "At least one module must be selected", variant: "destructive" });
+    }
     setSaving(true);
     try {
       if (editingUser) {
-        const payload: any = { name: form.name, role: form.role };
+        const payload: any = { name: form.name, role: form.role, moduleAccess: form.moduleAccess };
         if (form.password) payload.password = form.password;
-        if (form.profileImage) payload.profileImage = form.profileImage;
+        if (form.profileImage !== undefined) payload.profileImage = form.profileImage;
         await updateUser.mutateAsync({ companyId, userId: editingUser.id, data: payload });
         toast({ title: `${form.name}'s profile updated` });
       } else {
@@ -141,6 +193,7 @@ export default function UsersPage() {
             password: form.password,
             role: form.role,
             profileImage: form.profileImage || null,
+            moduleAccess: form.moduleAccess,
           }
         });
         toast({ title: `${form.name} added successfully` });
@@ -186,7 +239,7 @@ export default function UsersPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
-              <p className="text-gray-500 text-sm mt-0.5">Create managers and assign role-based module access</p>
+              <p className="text-gray-500 text-sm mt-0.5">Create managers and assign module-level access</p>
             </div>
           </div>
         </div>
@@ -213,18 +266,6 @@ export default function UsersPage() {
           <p className="text-xs text-purple-600 font-medium">Roles in Use</p>
           <p className="text-2xl font-bold text-purple-700 mt-1">{Object.keys(rolesDistribution).length}</p>
         </div>
-      </div>
-
-      {/* Role Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {Object.entries(rolesDistribution).map(([role, count]) => (
-          <div key={role} className={cn("rounded-xl border p-3", ROLE_COLORS[role]?.replace("text-", "border-").split(" ")[0] ?? "border-gray-200", "bg-white border")}>
-            <div className="flex items-center justify-between">
-              <RoleBadge role={role} />
-              <span className="text-lg font-bold">{count as number}</span>
-            </div>
-          </div>
-        ))}
       </div>
 
       {/* Search + Table */}
@@ -254,93 +295,82 @@ export default function UsersPage() {
                     No users found
                   </TableCell>
                 </TableRow>
-              ) : filtered.map((u: any) => (
-                <TableRow key={u.id} className={cn("hover:bg-gray-50", !u.isActive && "opacity-60 bg-gray-50/50")}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      {u.profileImage ? (
-                        <img src={u.profileImage} alt={u.name} className="w-9 h-9 rounded-full object-cover border-2 border-white shadow" />
-                      ) : (
-                        <div className={cn("w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0", u.role === "super_admin" ? "bg-purple-600" : "bg-blue-600")}>
-                          {u.name.charAt(0).toUpperCase()}
+              ) : filtered.map((u: any) => {
+                const effectiveModules: string[] = Array.isArray(u.moduleAccess) && u.moduleAccess.length > 0
+                  ? u.moduleAccess
+                  : getDefaultModulesForRole(u.role);
+                return (
+                  <TableRow key={u.id} className={cn("hover:bg-gray-50", !u.isActive && "opacity-60 bg-gray-50/50")}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        {u.profileImage ? (
+                          <img src={u.profileImage} alt={u.name} className="w-9 h-9 rounded-full object-cover border-2 border-white shadow" />
+                        ) : (
+                          <div className={cn("w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0", u.role === "super_admin" ? "bg-purple-600" : "bg-blue-600")}>
+                            {u.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-semibold text-sm text-gray-900">{u.name}</span>
+                            {u.id === user?.id && (
+                              <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">You</span>
+                            )}
+                          </div>
+                          <span className="text-xs text-gray-400">{u.email}</span>
                         </div>
-                      )}
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-sm text-gray-900">{u.name}</span>
-                          {u.id === user?.id && (
-                            <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">You</span>
-                          )}
-                        </div>
-                        <span className="text-xs text-gray-400">{u.email}</span>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <RoleBadge role={u.role} />
-                  </TableCell>
-                  <TableCell>
-                    <ModuleList role={u.role} />
-                  </TableCell>
-                  <TableCell>
-                    {u.isActive ? (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-green-700">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Active
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-gray-400">
-                        <XCircle className="w-3.5 h-3.5" /> Inactive
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-xs text-gray-400">
-                    {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2 justify-end">
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(u)} title="Edit user">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
-                      {u.id !== user?.id && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className={cn("h-8 w-8 p-0", u.isActive ? "text-red-400 hover:text-red-600" : "text-green-500 hover:text-green-700")}
-                          onClick={() => handleToggleActive(u)}
-                          title={u.isActive ? "Deactivate user" : "Reactivate user"}
-                        >
-                          {u.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck2 className="w-3.5 h-3.5" />}
-                        </Button>
+                    </TableCell>
+                    <TableCell>
+                      <RoleBadge role={u.role} />
+                    </TableCell>
+                    <TableCell>
+                      <ModuleChips modules={effectiveModules} />
+                    </TableCell>
+                    <TableCell>
+                      {u.isActive ? (
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-green-700">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Active
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1.5 text-xs font-medium text-gray-400">
+                          <XCircle className="w-3.5 h-3.5" /> Inactive
+                        </span>
                       )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-400">
+                      {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2 justify-end">
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(u)} title="Edit user">
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Button>
+                        {u.id !== user?.id && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className={cn("h-8 w-8 p-0", u.isActive ? "text-red-400 hover:text-red-600" : "text-green-500 hover:text-green-700")}
+                            onClick={() => handleToggleActive(u)}
+                            title={u.isActive ? "Deactivate user" : "Reactivate user"}
+                          >
+                            {u.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck2 className="w-3.5 h-3.5" />}
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
         <p className="text-xs text-gray-400">{filtered.length} user(s)</p>
       </div>
 
-      {/* Role Permission Reference */}
-      <div className="mt-6">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">Role Permissions Reference</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {ALL_ROLES.map(role => (
-            <div key={role} className="border rounded-xl p-4 bg-white">
-              <div className="flex items-center gap-2 mb-2">
-                {role === "super_admin" ? <ShieldCheck className="w-4 h-4 text-purple-600" /> : <Shield className="w-4 h-4 text-blue-500" />}
-                <RoleBadge role={role} />
-              </div>
-              <ModuleList role={role} />
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Create / Edit Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {editingUser ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -348,7 +378,8 @@ export default function UsersPage() {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4 py-1">
+          <div className="space-y-5 py-1">
+            {/* Basic Info */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label className="flex items-center gap-1.5 mb-1.5">
@@ -375,11 +406,12 @@ export default function UsersPage() {
               </div>
             </div>
 
+            {/* Role */}
             <div>
               <Label className="flex items-center gap-1.5 mb-1.5">
                 <Shield className="w-3.5 h-3.5" /> Role *
               </Label>
-              <Select value={form.role} onValueChange={v => setForm(f => ({ ...f, role: v }))}>
+              <Select value={form.role} onValueChange={handleRoleChange}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
@@ -394,16 +426,78 @@ export default function UsersPage() {
                   ))}
                 </SelectContent>
               </Select>
-
-              {/* Module access preview */}
-              {form.role && (
-                <div className="mt-2 p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500 font-medium mb-1.5">This role can access:</p>
-                  <ModuleList role={form.role} />
-                </div>
-              )}
+              <p className="text-xs text-gray-400 mt-1">
+                Selecting a role pre-fills the module access below. You can customize it further.
+              </p>
             </div>
 
+            {/* Module Access Checkboxes */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label className="flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-blue-500" />
+                  Module Access
+                  <span className="text-xs text-gray-400 font-normal ml-1">({form.moduleAccess.length} of {ALL_MODULES.length} selected)</span>
+                </Label>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAllModules}
+                    className="text-xs text-blue-600 hover:underline font-medium"
+                  >
+                    Select All
+                  </button>
+                  <span className="text-gray-300">|</span>
+                  <button
+                    type="button"
+                    onClick={clearAllModules}
+                    className="text-xs text-gray-500 hover:underline font-medium"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 border rounded-xl p-3 bg-gray-50/60">
+                {ALL_MODULES.map(mod => {
+                  const Icon = MODULE_ICONS[mod];
+                  const checked = form.moduleAccess.includes(mod);
+                  const isAlwaysOn = mod === "dashboard" || (form.role === "super_admin");
+                  return (
+                    <button
+                      key={mod}
+                      type="button"
+                      onClick={() => !isAlwaysOn && toggleModule(mod)}
+                      className={cn(
+                        "flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all text-left",
+                        checked
+                          ? "bg-blue-50 border-blue-300 text-blue-800"
+                          : "bg-white border-gray-200 text-gray-500 hover:border-gray-300",
+                        isAlwaysOn && "cursor-default opacity-75"
+                      )}
+                    >
+                      <div className={cn(
+                        "w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0",
+                        checked ? "bg-blue-600 border-blue-600" : "border-gray-300 bg-white"
+                      )}>
+                        {checked && (
+                          <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 10 8">
+                            <path d="M1 4l3 3 5-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </div>
+                      <Icon className={cn("w-3.5 h-3.5 flex-shrink-0", checked ? "text-blue-600" : "text-gray-400")} />
+                      <span className="leading-none">{MODULE_LABELS[mod]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-gray-400 mt-1.5">
+                Dashboard is always enabled. Super Admin has unrestricted access.
+              </p>
+            </div>
+
+            {/* Password */}
             <div>
               <Label className="flex items-center gap-1.5 mb-1.5">
                 <Lock className="w-3.5 h-3.5 text-gray-500" />

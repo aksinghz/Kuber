@@ -80,10 +80,13 @@ All pages at `artifacts/erp-web/src/pages/`:
 ## Role-Based Access Control (RBAC)
 Roles: `super_admin`, `admin`, `project_manager`, `account_manager`, `contact_manager`, `product_manager`, `inventory_manager`, `purchase_manager`, `ca`, `hr_manager`
 - Permissions utility: `artifacts/erp-web/src/lib/permissions.ts`
-- Sidebar items filtered by `canAccess(role, module)` — only shows what the user's role permits
-- "User Management" nav item only visible to `super_admin`
+- `canAccess(role, module, moduleAccess?)` — checks per-user moduleAccess first, falls back to role defaults
+- Sidebar items filtered by user role + `moduleAccess` — only shows what the user is allowed
+- **Per-user module access**: `moduleAccess` JSON column on users table — stores explicit list of allowed modules for each user
+- When creating/editing a user, a checkbox grid lets Super Admin pick exactly which modules to grant (pre-fills from role defaults, fully customizable)
+- "User Management" nav item only visible to `super_admin`; route is guarded by `SuperAdminGuard` in App.tsx
 - User creation/management API requires `super_admin` cookie; returns 403 otherwise
-- DB columns added to users table: `isActive` (boolean), `profileImage` (text)
+- DB columns added to users table: `isActive` (boolean), `profileImage` (text), `moduleAccess` (JSON array)
 
 ## Seeded Demo Data
 Run `pnpm --filter @workspace/scripts run seed` to populate:

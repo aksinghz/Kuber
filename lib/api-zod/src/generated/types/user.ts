@@ -13,5 +13,6 @@ export interface User {
   role: string;
   /** @nullable */
   activeCompanyId?: number | null;
+  moduleAccess?: string[] | null;
   createdAt: Date;
 }

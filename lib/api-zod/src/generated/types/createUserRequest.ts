@@ -13,4 +13,5 @@ export interface CreateUserRequest {
   role: string;
   /** @nullable */
   profileImage?: string | null;
+  moduleAccess?: string[] | null;
 }

@@ -30,6 +30,7 @@ export interface User {
   role: string;
   /** @nullable */
   activeCompanyId?: number | null;
+  moduleAccess?: string[] | null;
   createdAt: string;
 }
 
@@ -686,6 +687,7 @@ export interface CompanyUser {
   /** @nullable */
   profileImage?: string | null;
   isActive: boolean;
+  moduleAccess?: string[] | null;
   createdAt: string;
 }
 
@@ -696,6 +698,7 @@ export interface CreateUserRequest {
   role: string;
   /** @nullable */
   profileImage?: string | null;
+  moduleAccess?: string[] | null;
 }
 
 export interface UpdateUserRequest {
@@ -709,6 +712,7 @@ export interface UpdateUserRequest {
   profileImage?: string | null;
   /** @nullable */
   password?: string | null;
+  moduleAccess?: string[] | null;
 }
 
 export type CreateSaleRequestItemsItem = {

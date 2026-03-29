@@ -126,10 +126,11 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { logout, user } = useApp();
 
   const role = user?.role;
+  const moduleAccess = user?.moduleAccess ?? null;
 
-  // Filter nav items by role permissions
-  const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module));
-  const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module));
+  // Filter nav items by role permissions (respects per-user moduleAccess overrides)
+  const mainNav = NAV.filter(item => !item.section && canAccess(role, item.module, moduleAccess));
+  const adminNav = NAV.filter(item => item.section === "admin" && canAccess(role, item.module, moduleAccess));
 
   function navLink(item: NavItem) {
     const active = location === item.path || (item.path !== "/" && location.startsWith(item.path));

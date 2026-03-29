@@ -14,5 +14,6 @@ export interface CompanyUser {
   /** @nullable */
   profileImage?: string | null;
   isActive: boolean;
+  moduleAccess?: string[] | null;
   createdAt: Date;
 }
