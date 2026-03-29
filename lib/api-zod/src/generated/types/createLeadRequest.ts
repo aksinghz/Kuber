@@ -7,6 +7,8 @@
  */
 
 export interface CreateLeadRequest {
+  /** @nullable */
+  branchId?: number | null;
   title: string;
   contactName: string;
   /** @nullable */

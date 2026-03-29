@@ -29,6 +29,7 @@ import {
   Flame, Snowflake, ThermometerSun, ToggleLeft, ToggleRight,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { BranchFilter, BranchSelect } from "@/components/BranchFilter";
 
 const PIPELINE_STAGES = [
   { key: "new",               label: "New Lead",         color: "bg-gray-100 text-gray-700",    dot: "bg-gray-400",     border: "border-gray-200" },
@@ -91,12 +92,14 @@ type LeadFormState = {
   nextFollowupDate: string;
   assignedToName: string;
   tags: string;
+  branchId: string;
 };
 
 const DEFAULT_LEAD_FORM: LeadFormState = {
   title: "", contactName: "", contactEmail: "", contactPhone: "",
   contactCompany: "", source: "other", status: "new", priority: "medium",
   value: "", notes: "", nextFollowupDate: "", assignedToName: "", tags: "",
+  branchId: "",
 };
 
 type QuotationItemForm = {
@@ -117,6 +120,7 @@ export default function LeadsPage() {
   const [view, setView] = useState<"pipeline" | "list">("pipeline");
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [branchFilter, setBranchFilter] = useState("all");
 
   // Selected lead for detail panel
   const [selectedLead, setSelectedLead] = useState<any>(null);
@@ -157,7 +161,9 @@ export default function LeadsPage() {
   const [converting, setConverting] = useState(false);
 
   // Queries
-  const { data: allLeads = [], isLoading, refetch } = useGetLeads(companyId, {});
+  const { data: allLeads = [], isLoading, refetch } = useGetLeads(companyId, {
+    branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined,
+  });
   const { data: activities = [] } = useGetLeadActivities(
     companyId, selectedLead?.id ?? 0,
     { query: { enabled: !!selectedLead } }
@@ -312,6 +318,7 @@ export default function LeadsPage() {
         tags: leadForm.tags ? leadForm.tags.split(",").map(t => t.trim()).filter(Boolean) : [],
         createdById: user?.id,
         createdByName: user?.name,
+        branchId: leadForm.branchId ? parseInt(leadForm.branchId) : null,
       };
 
       if (editingLead) {
@@ -527,6 +534,7 @@ export default function LeadsPage() {
                 ))}
               </SelectContent>
             </Select>
+            <BranchFilter value={branchFilter} onChange={setBranchFilter} className="w-36 h-8" />
             <div className="flex border rounded-lg overflow-hidden">
               <button onClick={() => setView("pipeline")} className={cn("px-3 py-1.5 text-xs font-medium flex items-center gap-1", view === "pipeline" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50")}>
                 <LayoutGrid className="w-3 h-3" /> Pipeline
@@ -788,6 +796,10 @@ export default function LeadsPage() {
             <div>
               <Label className="mb-1 block text-sm">Notes</Label>
               <Textarea value={leadForm.notes} onChange={e => setLeadForm(f => ({ ...f, notes: e.target.value }))} placeholder="Any additional notes..." rows={3} />
+            </div>
+            <div>
+              <Label className="mb-1 block text-sm">Branch</Label>
+              <BranchSelect value={leadForm.branchId} onChange={v => setLeadForm(f => ({ ...f, branchId: v }))} />
             </div>
           </div>
           <DialogFooter>

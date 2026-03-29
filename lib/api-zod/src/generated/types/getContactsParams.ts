@@ -10,4 +10,5 @@ import type { GetContactsType } from "./getContactsType";
 export type GetContactsParams = {
   type?: GetContactsType;
   search?: string;
+  branchId?: number;
 };

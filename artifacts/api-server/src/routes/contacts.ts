@@ -6,13 +6,12 @@ const router: IRouter = Router();
 
 router.get("/companies/:companyId/contacts", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { search, type } = req.query as { search?: string; type?: string };
-
-  let query = db.select().from(contactsTable).where(eq(contactsTable.companyId, companyId));
+  const { search, type, branchId } = req.query as { search?: string; type?: string; branchId?: string };
 
   const conditions = [eq(contactsTable.companyId, companyId)];
   if (type) conditions.push(eq(contactsTable.type, type));
   if (search) conditions.push(ilike(contactsTable.name, `%${search}%`));
+  if (branchId) conditions.push(eq(contactsTable.branchId, parseInt(branchId)));
 
   const contacts = await db.select().from(contactsTable).where(and(...conditions));
   return res.json(contacts.map(c => ({
@@ -24,11 +23,12 @@ router.get("/companies/:companyId/contacts", async (req, res) => {
 
 router.post("/companies/:companyId/contacts", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { type, name, phone, email, gstin, pan, address, city, state, creditLimit } = req.body;
+  const { type, name, phone, email, gstin, pan, address, city, state, creditLimit, branchId } = req.body;
   if (!name) return res.status(400).json({ error: "Name required" });
 
   const [contact] = await db.insert(contactsTable).values({
     companyId, type: type || "customer", name, phone, email, gstin, pan, address, city, state,
+    branchId: branchId || null,
     creditLimit: creditLimit?.toString(),
   }).returning();
 
@@ -47,7 +47,7 @@ router.get("/companies/:companyId/contacts/:contactId", async (req, res) => {
 router.patch("/companies/:companyId/contacts/:contactId", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
   const contactId = parseInt(req.params.contactId);
-  const { type, name, phone, email, gstin, pan, address, city, state, creditLimit } = req.body;
+  const { type, name, phone, email, gstin, pan, address, city, state, creditLimit, branchId } = req.body;
 
   const [updated] = await db.update(contactsTable).set({
     ...(type && { type }),
@@ -60,6 +60,7 @@ router.patch("/companies/:companyId/contacts/:contactId", async (req, res) => {
     ...(city !== undefined && { city }),
     ...(state !== undefined && { state }),
     ...(creditLimit !== undefined && { creditLimit: creditLimit?.toString() }),
+    ...(branchId !== undefined && { branchId: branchId || null }),
     updatedAt: new Date(),
   }).where(and(eq(contactsTable.id, contactId), eq(contactsTable.companyId, companyId))).returning();
 

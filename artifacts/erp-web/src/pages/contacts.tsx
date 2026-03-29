@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BranchFilter, BranchSelect } from "@/components/BranchFilter";
 import { formatCurrency } from "@/lib/utils";
-import { Plus, Search, Trash2, Edit, Phone, Mail, Building } from "lucide-react";
+import { Plus, Search, Trash2, Edit, Phone, Mail, Building, GitBranch } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -20,9 +21,16 @@ export default function Contacts() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [formBranchId, setFormBranchId] = useState("");
 
-  const { data: contacts, isLoading } = useGetContacts(activeCompanyId as number, 
-    { search: search || undefined, type: typeFilter !== 'all' ? typeFilter as any : undefined },
+  const { data: contacts, isLoading } = useGetContacts(
+    activeCompanyId as number,
+    {
+      search: search || undefined,
+      type: typeFilter !== 'all' ? typeFilter as any : undefined,
+      branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined,
+    },
     { query: { enabled: !!activeCompanyId } }
   );
 
@@ -31,6 +39,7 @@ export default function Contacts() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetContactsQueryKey(activeCompanyId!) });
         setIsCreateOpen(false);
+        setFormBranchId("");
         toast({ title: "Contact created successfully" });
       },
       onError: (e: any) => toast({ title: "Error creating contact", description: e.message, variant: "destructive" })
@@ -60,6 +69,7 @@ export default function Contacts() {
       city: fd.get("city") as string || null,
       state: fd.get("state") as string || null,
       creditLimit: fd.get("creditLimit") ? Number(fd.get("creditLimit")) : null,
+      branchId: formBranchId ? parseInt(formBranchId) : null,
     };
     createMutation.mutate({ companyId: activeCompanyId!, data });
   };
@@ -86,18 +96,21 @@ export default function Contacts() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-full sm:w-[180px] h-11 rounded-xl">
-            <SelectValue placeholder="Filter by type" />
-          </SelectTrigger>
-          <SelectContent className="rounded-xl">
-            <SelectItem value="all">All Contacts</SelectItem>
-            <SelectItem value="customer">Customers</SelectItem>
-            <SelectItem value="supplier">Suppliers</SelectItem>
-            <SelectItem value="lead">Leads</SelectItem>
-            <SelectItem value="vendor">Vendors</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex gap-3 items-center">
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-[160px] h-11 rounded-xl">
+              <SelectValue placeholder="Filter by type" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl">
+              <SelectItem value="all">All Contacts</SelectItem>
+              <SelectItem value="customer">Customers</SelectItem>
+              <SelectItem value="supplier">Suppliers</SelectItem>
+              <SelectItem value="lead">Leads</SelectItem>
+              <SelectItem value="vendor">Vendors</SelectItem>
+            </SelectContent>
+          </Select>
+          <BranchFilter value={branchFilter} onChange={setBranchFilter} className="w-36" />
+        </div>
       </div>
 
       <div className="bg-card rounded-2xl shadow-sm border border-border/50 overflow-hidden">
@@ -203,6 +216,12 @@ export default function Contacts() {
               <div className="space-y-2">
                 <Label htmlFor="gstin">GSTIN</Label>
                 <Input id="gstin" name="gstin" className="h-11 rounded-xl uppercase font-mono" placeholder="22AAAAA0000A1Z5" />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <Label className="flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5" /> Branch
+                </Label>
+                <BranchSelect value={formBranchId} onChange={setFormBranchId} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="pan">PAN</Label>

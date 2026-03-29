@@ -25,13 +25,16 @@ All tables are in `lib/db/src/schema/`:
 - `users` — User accounts
 - `companies` — Multi-company support
 - `userCompanies` — User-to-company membership (many-to-many)
-- `contacts` — CRM contacts (customers, suppliers, leads, vendors)
+- `branches` — Company branches (name, code, address, city, state, phone, email, isActive)
+- `warehouses` — Warehouses linked to branches (branchId FK, nullable)
+- `contacts` — CRM contacts (customers, suppliers, leads, vendors); has `branchId` FK
 - `products` — Product master (inventory items + services)
-- `inventoryLogs` — Stock movement history
-- `sales` + `saleItems` — Invoices with line items
-- `purchases` + `purchaseItems` — Purchase orders with line items
-- `expenses` — Operational expense records
-- `employees` — HR staff directory
+- `inventoryLogs` — Stock movement history; has `branchId` FK
+- `sales` + `saleItems` — Invoices with line items; `sales` has `branchId` FK
+- `purchases` + `purchaseItems` — Purchase orders with line items; `purchases` has `branchId` FK
+- `expenses` — Operational expense records; has `branchId` FK
+- `employees` — HR staff directory; has `branchId` FK
+- `leads` — Lead records; has `branchId` FK
 - **Leave Management** (`leave.ts`):
   - `leaveTypesTable` — Types (Casual, Sick, Paid, Unpaid, etc.)
   - `leaveDefinitionsTable` — Accrual rules, limits, carry forward settings
@@ -70,10 +73,12 @@ All pages at `artifacts/erp-web/src/pages/`:
 - `inventory.tsx` — Full 8-tab inventory module
 - `sales.tsx` — Invoice list + create invoice with line items
 - `purchases.tsx` — Purchase order list (view only)
-- `expenses.tsx` — Expense records + create/delete
-- `employees.tsx` — HR staff cards + onboard/remove
-- `company-setup.tsx` — Full company profile
-- `users.tsx` — User Management (Super Admin only)
+- `expenses.tsx` — Expense records + create/delete; branch filter + branch select in form
+- `employees.tsx` — HR staff cards + onboard/remove; branch filter + branch select in form
+- `branches.tsx` — Branch Management: card grid, create/edit/delete branches with code, address, city, state, phone, email; shows warehouseCount per branch
+- `warehouses.tsx` — Warehouse Management: card grid, create/edit/delete warehouses, link to a branch; branch filter dropdown
+- `company-setup.tsx` — Full company profile: Business Info, Tax & Legal (GSTIN/PAN/CIN/MSME), Address, Bank Details, Invoice Settings
+- `users.tsx` — User Management (Super Admin only): create managers, assign roles, activate/deactivate, see module permissions per role
 - **Leave Management**:
   - `leave-types.tsx` — Configure leave types with color coding
   - `leave-definitions.tsx` — Accrual rules, limits, carry forward
@@ -91,14 +96,30 @@ All pages at `artifacts/erp-web/src/pages/`:
   - `ai-payroll.tsx` — Tax prediction, benchmarking, error detection
   - `ai-productivity.tsx` — Efficiency score, burnout alerts, workload distribution
 
+### Shared Branch Components (`artifacts/erp-web/src/components/BranchFilter.tsx`)
+- `BranchFilter` — Dropdown to filter a list by branch (renders only if branches exist)
+- `BranchSelect` — Form field to assign a record to a branch (renders only if branches exist)
+
 ## API Routes (all under `/api`)
 - `/auth/login`, `/auth/me`, `/auth/logout`
 - `/companies`, `/companies/:id/switch`
 - `/companies/:id/contacts`, `/companies/:id/leads`
-- `/companies/:id/products`, `/companies/:id/inventory`
-- `/companies/:id/sales`, `/companies/:id/purchases`, `/companies/:id/expenses`
-- `/companies/:id/employees`
+- `/companies/:id/products`
+- `/companies/:id/inventory` — stock list; supports `?branchId=` filter
+- `/companies/:id/inventory/adjust` — manual adjustment
+- `/companies/:id/inventory/opening-stock` — opening stock entry
+- `/companies/:id/inventory/receive-po` — goods receipt
+- `/companies/:id/inventory/transfer` — stock transfer
+- `/companies/:id/inventory/costing` — product costing analysis
+- `/companies/:id/stock-movements` — full movement log (filterable)
+- `/companies/:id/product-serials` — serial/IMEI tracking (CRUD + bulk import)
+- `/companies/:id/sales` — supports `?branchId=` filter
+- `/companies/:id/purchases` — supports `?branchId=` filter
+- `/companies/:id/expenses` — supports `?branchId=` filter
+- `/companies/:id/employees` — supports `?branchId=` filter
 - `/companies/:id/dashboard`
+- `/companies/:id/branches` — full CRUD; GET returns `warehouseCount` per branch
+- `/companies/:id/warehouses` — full CRUD; GET supports `?branchId=` filter; response includes `branchName`
 - **Leave Management**:
   - `/companies/:id/leave-types` (CRUD)
   - `/companies/:id/leave-definitions` (CRUD)

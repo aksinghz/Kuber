@@ -10,4 +10,5 @@ import type { GetSalesStatus } from "./getSalesStatus";
 export type GetSalesParams = {
   status?: GetSalesStatus;
   search?: string;
+  branchId?: number;
 };

@@ -4,16 +4,21 @@ import { useGetPurchases, useGetContacts, useCreatePurchase, getGetPurchasesQuer
 import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { BranchFilter } from "@/components/BranchFilter";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Plus, ShoppingBag } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Purchases() {
   const { activeCompanyId } = useApp();
+  const [branchFilter, setBranchFilter] = useState("all");
 
-  const { data: purchases, isLoading } = useGetPurchases(activeCompanyId as number, {}, {
-    query: { enabled: !!activeCompanyId }
-  });
+  const { data: purchases, isLoading } = useGetPurchases(
+    activeCompanyId as number,
+    { branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined },
+    { query: { enabled: !!activeCompanyId } }
+  );
 
   return (
     <div className="space-y-6">
@@ -26,6 +31,11 @@ export default function Purchases() {
           </Button>
         }
       />
+
+      <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-4 flex items-center gap-3">
+        <Label className="text-sm font-medium whitespace-nowrap">Branch:</Label>
+        <BranchFilter value={branchFilter} onChange={setBranchFilter} />
+      </div>
 
       <div className="bg-card rounded-2xl shadow-sm border border-border/50 overflow-hidden">
         <div className="overflow-x-auto">

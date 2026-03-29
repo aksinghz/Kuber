@@ -10,6 +10,8 @@ import type { CreateSaleRequestStatus } from "./createSaleRequestStatus";
 
 export interface CreateSaleRequest {
   /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
   contactId?: number | null;
   invoiceDate: string;
   /** @nullable */

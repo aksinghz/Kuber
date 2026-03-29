@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BranchFilter, BranchSelect } from "@/components/BranchFilter";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Plus, Trash2, Receipt, CreditCard } from "lucide-react";
+import { Plus, Trash2, Receipt, CreditCard, GitBranch } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -17,8 +18,12 @@ export default function Expenses() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [formBranchId, setFormBranchId] = useState("");
 
-  const { data: expenses, isLoading } = useGetExpenses(activeCompanyId as number, 
+  const { data: expenses, isLoading } = useGetExpenses(
+    activeCompanyId as number,
+    { branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined },
     { query: { enabled: !!activeCompanyId } }
   );
 
@@ -27,6 +32,7 @@ export default function Expenses() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetExpensesQueryKey(activeCompanyId!) });
         setIsCreateOpen(false);
+        setFormBranchId("");
         toast({ title: "Expense recorded" });
       }
     }
@@ -52,6 +58,7 @@ export default function Expenses() {
       expenseDate: fd.get("expenseDate") as string,
       paymentMode: fd.get("paymentMode") as any,
       reference: fd.get("reference") as string,
+      branchId: formBranchId ? parseInt(formBranchId) : null,
     };
     createMutation.mutate({ companyId: activeCompanyId!, data });
   };
@@ -67,6 +74,11 @@ export default function Expenses() {
           </Button>
         }
       />
+
+      <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-4 flex items-center gap-3">
+        <Label className="text-sm font-medium whitespace-nowrap">Branch:</Label>
+        <BranchFilter value={branchFilter} onChange={setBranchFilter} />
+      </div>
 
       <div className="bg-card rounded-2xl shadow-sm border border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
@@ -169,6 +181,12 @@ export default function Expenses() {
               <div className="space-y-2 col-span-2 sm:col-span-1">
                 <Label>Reference/Txn ID</Label>
                 <Input name="reference" className="h-11 rounded-xl" placeholder="UPI Ref / Cheque No" />
+              </div>
+              <div className="space-y-2 col-span-2">
+                <Label className="flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5" /> Branch
+                </Label>
+                <BranchSelect value={formBranchId} onChange={setFormBranchId} />
               </div>
             </div>
             

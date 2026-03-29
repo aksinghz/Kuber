@@ -9,4 +9,5 @@ import type { GetPurchasesStatus } from "./getPurchasesStatus";
 
 export type GetPurchasesParams = {
   status?: GetPurchasesStatus;
+  branchId?: number;
 };

@@ -3,10 +3,12 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { companiesTable } from "./companies";
 import { contactsTable } from "./contacts";
+import { branchesTable } from "./branches";
 
 export const salesTable = pgTable("sales", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  branchId: integer("branch_id").references(() => branchesTable.id, { onDelete: "set null" }),
   invoiceNumber: text("invoice_number").notNull(),
   contactId: integer("contact_id").references(() => contactsTable.id),
   contactName: text("contact_name"),

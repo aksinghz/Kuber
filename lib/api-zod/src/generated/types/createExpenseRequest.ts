@@ -8,6 +8,8 @@
 import type { CreateExpenseRequestPaymentMode } from "./createExpenseRequestPaymentMode";
 
 export interface CreateExpenseRequest {
+  /** @nullable */
+  branchId?: number | null;
   category: string;
   description: string;
   amount: number;

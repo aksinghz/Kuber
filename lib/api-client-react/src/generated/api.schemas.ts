@@ -5,6 +5,73 @@
  * Kuber - AI-Driven Business Operating System API
  * OpenAPI spec version: 0.1.0
  */
+export interface Branch {
+  id: number;
+  companyId: number;
+  name: string;
+  /** @nullable */
+  code?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  city?: string | null;
+  /** @nullable */
+  state?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  isActive: boolean;
+  warehouseCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateBranchRequest {
+  name: string;
+  /** @nullable */
+  code?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  city?: string | null;
+  /** @nullable */
+  state?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  isActive?: boolean;
+}
+
+export interface Warehouse {
+  id: number;
+  companyId: number;
+  /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
+  branchName?: string | null;
+  name: string;
+  /** @nullable */
+  code?: string | null;
+  /** @nullable */
+  address?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateWarehouseRequest {
+  /** @nullable */
+  branchId?: number | null;
+  name: string;
+  /** @nullable */
+  code?: string | null;
+  /** @nullable */
+  address?: string | null;
+  isActive?: boolean;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -195,6 +262,8 @@ export interface SaleItem {
 export interface Sale {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   invoiceNumber: string;
   /** @nullable */
   contactId?: number | null;
@@ -241,6 +310,8 @@ export interface PurchaseItem {
 export interface Purchase {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   purchaseNumber: string;
   /** @nullable */
   contactId?: number | null;
@@ -303,6 +374,8 @@ export const ContactType = {
 export interface Contact {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   type: ContactType;
   name: string;
   /** @nullable */
@@ -341,6 +414,8 @@ export const CreateContactRequestType = {
 } as const;
 
 export interface CreateContactRequest {
+  /** @nullable */
+  branchId?: number | null;
   type: CreateContactRequestType;
   name: string;
   /** @nullable */
@@ -736,6 +811,8 @@ export const CreateSaleRequestStatus = {
 
 export interface CreateSaleRequest {
   /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
   contactId?: number | null;
   invoiceDate: string;
   /** @nullable */
@@ -767,6 +844,8 @@ export const CreatePurchaseRequestStatus = {
 
 export interface CreatePurchaseRequest {
   /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
   contactId?: number | null;
   purchaseDate: string;
   /** @nullable */
@@ -792,6 +871,8 @@ export const ExpensePaymentMode = {
 export interface Expense {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   category: string;
   description: string;
   amount: number;
@@ -815,6 +896,8 @@ export const CreateExpenseRequestPaymentMode = {
 } as const;
 
 export interface CreateExpenseRequest {
+  /** @nullable */
+  branchId?: number | null;
   category: string;
   description: string;
   amount: number;
@@ -828,6 +911,8 @@ export interface CreateExpenseRequest {
 export interface Employee {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   name: string;
   /** @nullable */
   employeeCode?: string | null;
@@ -846,6 +931,8 @@ export interface Employee {
 }
 
 export interface CreateEmployeeRequest {
+  /** @nullable */
+  branchId?: number | null;
   name: string;
   /** @nullable */
   employeeCode?: string | null;
@@ -864,6 +951,8 @@ export interface CreateEmployeeRequest {
 export interface Lead {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   title: string;
   contactName: string;
   /** @nullable */
@@ -915,6 +1004,8 @@ export interface Lead {
 }
 
 export interface CreateLeadRequest {
+  /** @nullable */
+  branchId?: number | null;
   title: string;
   contactName: string;
   /** @nullable */
@@ -947,6 +1038,8 @@ export interface CreateLeadRequest {
 }
 
 export interface UpdateLeadRequest {
+  /** @nullable */
+  branchId?: number | null;
   /** @nullable */
   title?: string | null;
   /** @nullable */
@@ -1094,6 +1187,10 @@ export interface CreateQuotationRequest {
   items?: CreateQuotationRequestItemsItem[];
 }
 
+export type GetWarehousesParams = {
+  branchId?: number;
+};
+
 export type GetDashboardParams = {
   period?: GetDashboardPeriod;
 };
@@ -1112,6 +1209,7 @@ export const GetDashboardPeriod = {
 export type GetContactsParams = {
   type?: GetContactsType;
   search?: string;
+  branchId?: number;
 };
 
 export type GetContactsType =
@@ -1158,6 +1256,7 @@ export type GetLeadsParams = {
   status?: string;
   search?: string;
   assignedTo?: number;
+  branchId?: number;
 };
 
 export type ConvertLeadBody = {
@@ -1174,6 +1273,7 @@ export type UpdateQuotationBody = {
 export type GetSalesParams = {
   status?: GetSalesStatus;
   search?: string;
+  branchId?: number;
 };
 
 export type GetSalesStatus =
@@ -1190,6 +1290,7 @@ export const GetSalesStatus = {
 
 export type GetPurchasesParams = {
   status?: GetPurchasesStatus;
+  branchId?: number;
 };
 
 export type GetPurchasesStatus =
@@ -1202,3 +1303,11 @@ export const GetPurchasesStatus = {
   partial: "partial",
   cancelled: "cancelled",
 } as const;
+
+export type GetExpensesParams = {
+  branchId?: number;
+};
+
+export type GetEmployeesParams = {
+  branchId?: number;
+};

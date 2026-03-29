@@ -10,6 +10,8 @@ import type { ContactType } from "./contactType";
 export interface Contact {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   type: ContactType;
   name: string;
   /** @nullable */

@@ -17,12 +17,14 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  Branch,
   Brand,
   BulkImportSerialsRequest,
   Company,
   CompanyUser,
   Contact,
   ConvertLeadBody,
+  CreateBranchRequest,
   CreateBrandRequest,
   CreateCompanyRequest,
   CreateContactRequest,
@@ -38,12 +40,15 @@ import type {
   CreateQuotationRequest,
   CreateSaleRequest,
   CreateUserRequest,
+  CreateWarehouseRequest,
   DashboardData,
   Employee,
   ErrorResponse,
   Expense,
   GetContactsParams,
   GetDashboardParams,
+  GetEmployeesParams,
+  GetExpensesParams,
   GetLeadsParams,
   GetProductCategoriesParams,
   GetProductModelsParams,
@@ -52,6 +57,7 @@ import type {
   GetPurchasesParams,
   GetSalesParams,
   GetStockMovementsParams,
+  GetWarehousesParams,
   HealthStatus,
   InventoryItem,
   Lead,
@@ -77,6 +83,7 @@ import type {
   UpdateQuotationBody,
   UpdateUserRequest,
   User,
+  Warehouse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -894,6 +901,949 @@ export const useSwitchCompany = <
   TContext
 > => {
   return useMutation(getSwitchCompanyMutationOptions(options));
+};
+
+/**
+ * @summary List branches for a company
+ */
+export const getGetBranchesUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/branches`;
+};
+
+export const getBranches = async (
+  companyId: number,
+  options?: RequestInit,
+): Promise<Branch[]> => {
+  return customFetch<Branch[]>(getGetBranchesUrl(companyId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBranchesQueryKey = (companyId: number) => {
+  return [`/api/companies/${companyId}/branches`] as const;
+};
+
+export const getGetBranchesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBranches>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBranches>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBranchesQueryKey(companyId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBranches>>> = ({
+    signal,
+  }) => getBranches(companyId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBranches>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetBranchesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBranches>>
+>;
+export type GetBranchesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List branches for a company
+ */
+
+export function useGetBranches<
+  TData = Awaited<ReturnType<typeof getBranches>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBranches>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBranchesQueryOptions(companyId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a branch
+ */
+export const getCreateBranchUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/branches`;
+};
+
+export const createBranch = async (
+  companyId: number,
+  createBranchRequest: CreateBranchRequest,
+  options?: RequestInit,
+): Promise<Branch> => {
+  return customFetch<Branch>(getCreateBranchUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBranchRequest),
+  });
+};
+
+export const getCreateBranchMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBranch>>,
+    TError,
+    { companyId: number; data: BodyType<CreateBranchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createBranch>>,
+  TError,
+  { companyId: number; data: BodyType<CreateBranchRequest> },
+  TContext
+> => {
+  const mutationKey = ["createBranch"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createBranch>>,
+    { companyId: number; data: BodyType<CreateBranchRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createBranch(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateBranchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createBranch>>
+>;
+export type CreateBranchMutationBody = BodyType<CreateBranchRequest>;
+export type CreateBranchMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a branch
+ */
+export const useCreateBranch = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBranch>>,
+    TError,
+    { companyId: number; data: BodyType<CreateBranchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createBranch>>,
+  TError,
+  { companyId: number; data: BodyType<CreateBranchRequest> },
+  TContext
+> => {
+  return useMutation(getCreateBranchMutationOptions(options));
+};
+
+/**
+ * @summary Get branch details
+ */
+export const getGetBranchUrl = (companyId: number, branchId: number) => {
+  return `/api/companies/${companyId}/branches/${branchId}`;
+};
+
+export const getBranch = async (
+  companyId: number,
+  branchId: number,
+  options?: RequestInit,
+): Promise<Branch> => {
+  return customFetch<Branch>(getGetBranchUrl(companyId, branchId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBranchQueryKey = (companyId: number, branchId: number) => {
+  return [`/api/companies/${companyId}/branches/${branchId}`] as const;
+};
+
+export const getGetBranchQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBranch>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  branchId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBranch>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetBranchQueryKey(companyId, branchId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBranch>>> = ({
+    signal,
+  }) => getBranch(companyId, branchId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(companyId && branchId),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getBranch>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetBranchQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBranch>>
+>;
+export type GetBranchQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get branch details
+ */
+
+export function useGetBranch<
+  TData = Awaited<ReturnType<typeof getBranch>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  branchId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getBranch>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBranchQueryOptions(companyId, branchId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update branch
+ */
+export const getUpdateBranchUrl = (companyId: number, branchId: number) => {
+  return `/api/companies/${companyId}/branches/${branchId}`;
+};
+
+export const updateBranch = async (
+  companyId: number,
+  branchId: number,
+  createBranchRequest: CreateBranchRequest,
+  options?: RequestInit,
+): Promise<Branch> => {
+  return customFetch<Branch>(getUpdateBranchUrl(companyId, branchId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBranchRequest),
+  });
+};
+
+export const getUpdateBranchMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBranch>>,
+    TError,
+    {
+      companyId: number;
+      branchId: number;
+      data: BodyType<CreateBranchRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateBranch>>,
+  TError,
+  { companyId: number; branchId: number; data: BodyType<CreateBranchRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateBranch"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateBranch>>,
+    { companyId: number; branchId: number; data: BodyType<CreateBranchRequest> }
+  > = (props) => {
+    const { companyId, branchId, data } = props ?? {};
+
+    return updateBranch(companyId, branchId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateBranchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateBranch>>
+>;
+export type UpdateBranchMutationBody = BodyType<CreateBranchRequest>;
+export type UpdateBranchMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update branch
+ */
+export const useUpdateBranch = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBranch>>,
+    TError,
+    {
+      companyId: number;
+      branchId: number;
+      data: BodyType<CreateBranchRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateBranch>>,
+  TError,
+  { companyId: number; branchId: number; data: BodyType<CreateBranchRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateBranchMutationOptions(options));
+};
+
+/**
+ * @summary Delete branch
+ */
+export const getDeleteBranchUrl = (companyId: number, branchId: number) => {
+  return `/api/companies/${companyId}/branches/${branchId}`;
+};
+
+export const deleteBranch = async (
+  companyId: number,
+  branchId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteBranchUrl(companyId, branchId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteBranchMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBranch>>,
+    TError,
+    { companyId: number; branchId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteBranch>>,
+  TError,
+  { companyId: number; branchId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteBranch"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteBranch>>,
+    { companyId: number; branchId: number }
+  > = (props) => {
+    const { companyId, branchId } = props ?? {};
+
+    return deleteBranch(companyId, branchId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteBranchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteBranch>>
+>;
+
+export type DeleteBranchMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete branch
+ */
+export const useDeleteBranch = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBranch>>,
+    TError,
+    { companyId: number; branchId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteBranch>>,
+  TError,
+  { companyId: number; branchId: number },
+  TContext
+> => {
+  return useMutation(getDeleteBranchMutationOptions(options));
+};
+
+/**
+ * @summary List warehouses
+ */
+export const getGetWarehousesUrl = (
+  companyId: number,
+  params?: GetWarehousesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/warehouses?${stringifiedParams}`
+    : `/api/companies/${companyId}/warehouses`;
+};
+
+export const getWarehouses = async (
+  companyId: number,
+  params?: GetWarehousesParams,
+  options?: RequestInit,
+): Promise<Warehouse[]> => {
+  return customFetch<Warehouse[]>(getGetWarehousesUrl(companyId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWarehousesQueryKey = (
+  companyId: number,
+  params?: GetWarehousesParams,
+) => {
+  return [
+    `/api/companies/${companyId}/warehouses`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetWarehousesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWarehouses>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetWarehousesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWarehouses>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWarehousesQueryKey(companyId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWarehouses>>> = ({
+    signal,
+  }) => getWarehouses(companyId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!companyId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWarehouses>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWarehousesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWarehouses>>
+>;
+export type GetWarehousesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List warehouses
+ */
+
+export function useGetWarehouses<
+  TData = Awaited<ReturnType<typeof getWarehouses>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  params?: GetWarehousesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWarehouses>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWarehousesQueryOptions(companyId, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create warehouse
+ */
+export const getCreateWarehouseUrl = (companyId: number) => {
+  return `/api/companies/${companyId}/warehouses`;
+};
+
+export const createWarehouse = async (
+  companyId: number,
+  createWarehouseRequest: CreateWarehouseRequest,
+  options?: RequestInit,
+): Promise<Warehouse> => {
+  return customFetch<Warehouse>(getCreateWarehouseUrl(companyId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createWarehouseRequest),
+  });
+};
+
+export const getCreateWarehouseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWarehouse>>,
+    TError,
+    { companyId: number; data: BodyType<CreateWarehouseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWarehouse>>,
+  TError,
+  { companyId: number; data: BodyType<CreateWarehouseRequest> },
+  TContext
+> => {
+  const mutationKey = ["createWarehouse"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWarehouse>>,
+    { companyId: number; data: BodyType<CreateWarehouseRequest> }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return createWarehouse(companyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateWarehouseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWarehouse>>
+>;
+export type CreateWarehouseMutationBody = BodyType<CreateWarehouseRequest>;
+export type CreateWarehouseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create warehouse
+ */
+export const useCreateWarehouse = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWarehouse>>,
+    TError,
+    { companyId: number; data: BodyType<CreateWarehouseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createWarehouse>>,
+  TError,
+  { companyId: number; data: BodyType<CreateWarehouseRequest> },
+  TContext
+> => {
+  return useMutation(getCreateWarehouseMutationOptions(options));
+};
+
+/**
+ * @summary Get warehouse details
+ */
+export const getGetWarehouseUrl = (companyId: number, warehouseId: number) => {
+  return `/api/companies/${companyId}/warehouses/${warehouseId}`;
+};
+
+export const getWarehouse = async (
+  companyId: number,
+  warehouseId: number,
+  options?: RequestInit,
+): Promise<Warehouse> => {
+  return customFetch<Warehouse>(getGetWarehouseUrl(companyId, warehouseId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWarehouseQueryKey = (
+  companyId: number,
+  warehouseId: number,
+) => {
+  return [`/api/companies/${companyId}/warehouses/${warehouseId}`] as const;
+};
+
+export const getGetWarehouseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWarehouse>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  warehouseId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWarehouse>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWarehouseQueryKey(companyId, warehouseId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWarehouse>>> = ({
+    signal,
+  }) => getWarehouse(companyId, warehouseId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(companyId && warehouseId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWarehouse>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWarehouseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWarehouse>>
+>;
+export type GetWarehouseQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get warehouse details
+ */
+
+export function useGetWarehouse<
+  TData = Awaited<ReturnType<typeof getWarehouse>>,
+  TError = ErrorType<unknown>,
+>(
+  companyId: number,
+  warehouseId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWarehouse>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWarehouseQueryOptions(
+    companyId,
+    warehouseId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update warehouse
+ */
+export const getUpdateWarehouseUrl = (
+  companyId: number,
+  warehouseId: number,
+) => {
+  return `/api/companies/${companyId}/warehouses/${warehouseId}`;
+};
+
+export const updateWarehouse = async (
+  companyId: number,
+  warehouseId: number,
+  createWarehouseRequest: CreateWarehouseRequest,
+  options?: RequestInit,
+): Promise<Warehouse> => {
+  return customFetch<Warehouse>(getUpdateWarehouseUrl(companyId, warehouseId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createWarehouseRequest),
+  });
+};
+
+export const getUpdateWarehouseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWarehouse>>,
+    TError,
+    {
+      companyId: number;
+      warehouseId: number;
+      data: BodyType<CreateWarehouseRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateWarehouse>>,
+  TError,
+  {
+    companyId: number;
+    warehouseId: number;
+    data: BodyType<CreateWarehouseRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateWarehouse"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateWarehouse>>,
+    {
+      companyId: number;
+      warehouseId: number;
+      data: BodyType<CreateWarehouseRequest>;
+    }
+  > = (props) => {
+    const { companyId, warehouseId, data } = props ?? {};
+
+    return updateWarehouse(companyId, warehouseId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateWarehouseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateWarehouse>>
+>;
+export type UpdateWarehouseMutationBody = BodyType<CreateWarehouseRequest>;
+export type UpdateWarehouseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update warehouse
+ */
+export const useUpdateWarehouse = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWarehouse>>,
+    TError,
+    {
+      companyId: number;
+      warehouseId: number;
+      data: BodyType<CreateWarehouseRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateWarehouse>>,
+  TError,
+  {
+    companyId: number;
+    warehouseId: number;
+    data: BodyType<CreateWarehouseRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateWarehouseMutationOptions(options));
+};
+
+/**
+ * @summary Delete warehouse
+ */
+export const getDeleteWarehouseUrl = (
+  companyId: number,
+  warehouseId: number,
+) => {
+  return `/api/companies/${companyId}/warehouses/${warehouseId}`;
+};
+
+export const deleteWarehouse = async (
+  companyId: number,
+  warehouseId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(
+    getDeleteWarehouseUrl(companyId, warehouseId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getDeleteWarehouseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWarehouse>>,
+    TError,
+    { companyId: number; warehouseId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteWarehouse>>,
+  TError,
+  { companyId: number; warehouseId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteWarehouse"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteWarehouse>>,
+    { companyId: number; warehouseId: number }
+  > = (props) => {
+    const { companyId, warehouseId } = props ?? {};
+
+    return deleteWarehouse(companyId, warehouseId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteWarehouseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteWarehouse>>
+>;
+
+export type DeleteWarehouseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete warehouse
+ */
+export const useDeleteWarehouse = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWarehouse>>,
+    TError,
+    { companyId: number; warehouseId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteWarehouse>>,
+  TError,
+  { companyId: number; warehouseId: number },
+  TContext
+> => {
+  return useMutation(getDeleteWarehouseMutationOptions(options));
 };
 
 /**
@@ -6650,22 +7600,44 @@ export const useDeletePurchase = <
 /**
  * @summary List expenses
  */
-export const getGetExpensesUrl = (companyId: number) => {
-  return `/api/companies/${companyId}/expenses`;
+export const getGetExpensesUrl = (
+  companyId: number,
+  params?: GetExpensesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/expenses?${stringifiedParams}`
+    : `/api/companies/${companyId}/expenses`;
 };
 
 export const getExpenses = async (
   companyId: number,
+  params?: GetExpensesParams,
   options?: RequestInit,
 ): Promise<Expense[]> => {
-  return customFetch<Expense[]>(getGetExpensesUrl(companyId), {
+  return customFetch<Expense[]>(getGetExpensesUrl(companyId, params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetExpensesQueryKey = (companyId: number) => {
-  return [`/api/companies/${companyId}/expenses`] as const;
+export const getGetExpensesQueryKey = (
+  companyId: number,
+  params?: GetExpensesParams,
+) => {
+  return [
+    `/api/companies/${companyId}/expenses`,
+    ...(params ? [params] : []),
+  ] as const;
 };
 
 export const getGetExpensesQueryOptions = <
@@ -6673,6 +7645,7 @@ export const getGetExpensesQueryOptions = <
   TError = ErrorType<unknown>,
 >(
   companyId: number,
+  params?: GetExpensesParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof getExpenses>>,
@@ -6684,11 +7657,12 @@ export const getGetExpensesQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetExpensesQueryKey(companyId);
+  const queryKey =
+    queryOptions?.queryKey ?? getGetExpensesQueryKey(companyId, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpenses>>> = ({
     signal,
-  }) => getExpenses(companyId, { signal, ...requestOptions });
+  }) => getExpenses(companyId, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -6716,6 +7690,7 @@ export function useGetExpenses<
   TError = ErrorType<unknown>,
 >(
   companyId: number,
+  params?: GetExpensesParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof getExpenses>>,
@@ -6725,7 +7700,7 @@ export function useGetExpenses<
     request?: SecondParameter<typeof customFetch>;
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetExpensesQueryOptions(companyId, options);
+  const queryOptions = getGetExpensesQueryOptions(companyId, params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -6912,22 +7887,44 @@ export const useDeleteExpense = <
 /**
  * @summary List employees
  */
-export const getGetEmployeesUrl = (companyId: number) => {
-  return `/api/companies/${companyId}/employees`;
+export const getGetEmployeesUrl = (
+  companyId: number,
+  params?: GetEmployeesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/companies/${companyId}/employees?${stringifiedParams}`
+    : `/api/companies/${companyId}/employees`;
 };
 
 export const getEmployees = async (
   companyId: number,
+  params?: GetEmployeesParams,
   options?: RequestInit,
 ): Promise<Employee[]> => {
-  return customFetch<Employee[]>(getGetEmployeesUrl(companyId), {
+  return customFetch<Employee[]>(getGetEmployeesUrl(companyId, params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetEmployeesQueryKey = (companyId: number) => {
-  return [`/api/companies/${companyId}/employees`] as const;
+export const getGetEmployeesQueryKey = (
+  companyId: number,
+  params?: GetEmployeesParams,
+) => {
+  return [
+    `/api/companies/${companyId}/employees`,
+    ...(params ? [params] : []),
+  ] as const;
 };
 
 export const getGetEmployeesQueryOptions = <
@@ -6935,6 +7932,7 @@ export const getGetEmployeesQueryOptions = <
   TError = ErrorType<unknown>,
 >(
   companyId: number,
+  params?: GetEmployeesParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof getEmployees>>,
@@ -6946,11 +7944,12 @@ export const getGetEmployeesQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetEmployeesQueryKey(companyId);
+  const queryKey =
+    queryOptions?.queryKey ?? getGetEmployeesQueryKey(companyId, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmployees>>> = ({
     signal,
-  }) => getEmployees(companyId, { signal, ...requestOptions });
+  }) => getEmployees(companyId, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -6978,6 +7977,7 @@ export function useGetEmployees<
   TError = ErrorType<unknown>,
 >(
   companyId: number,
+  params?: GetEmployeesParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof getEmployees>>,
@@ -6987,7 +7987,7 @@ export function useGetEmployees<
     request?: SecondParameter<typeof customFetch>;
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetEmployeesQueryOptions(companyId, options);
+  const queryOptions = getGetEmployeesQueryOptions(companyId, params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

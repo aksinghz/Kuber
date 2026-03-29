@@ -10,4 +10,5 @@ export type GetLeadsParams = {
   status?: string;
   search?: string;
   assignedTo?: number;
+  branchId?: number;
 };

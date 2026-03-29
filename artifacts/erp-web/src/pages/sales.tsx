@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { BranchFilter, BranchSelect } from "@/components/BranchFilter";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Plus, Search, FileText, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Search, FileText, Trash2, CheckCircle2, AlertCircle, GitBranch } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -18,9 +19,12 @@ export default function Sales() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [formBranchId, setFormBranchId] = useState("");
 
-  const { data: sales, isLoading } = useGetSales(activeCompanyId as number, 
-    { search: search || undefined },
+  const { data: sales, isLoading } = useGetSales(
+    activeCompanyId as number,
+    { search: search || undefined, branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined },
     { query: { enabled: !!activeCompanyId } }
   );
 
@@ -37,6 +41,7 @@ export default function Sales() {
         queryClient.invalidateQueries({ queryKey: getGetSalesQueryKey(activeCompanyId!) });
         setIsCreateOpen(false);
         setLineItems([{ productId: "", quantity: 1, rate: 0 }]);
+        setFormBranchId("");
         toast({ title: "Invoice generated successfully" });
       },
       onError: (e: any) => toast({ title: "Error generating invoice", description: e.message, variant: "destructive" })
@@ -68,6 +73,7 @@ export default function Sales() {
       items: validItems,
       status: "sent" as const,
       paidAmount: 0,
+      branchId: formBranchId ? parseInt(formBranchId) : null,
     };
     
     createMutation.mutate({ companyId: activeCompanyId!, data });
@@ -84,6 +90,22 @@ export default function Sales() {
           </Button>
         }
       />
+
+      <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-4 flex flex-col sm:flex-row gap-4 items-center">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search invoices..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-9 h-9 rounded-xl text-sm"
+          />
+        </div>
+        <div className="flex items-center gap-3 ml-auto">
+          <Label className="text-sm font-medium whitespace-nowrap">Branch:</Label>
+          <BranchFilter value={branchFilter} onChange={setBranchFilter} />
+        </div>
+      </div>
 
       <div className="bg-card rounded-2xl shadow-sm border border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
@@ -156,16 +178,24 @@ export default function Sales() {
           <form onSubmit={handleCreate} className="flex flex-col h-[70vh]">
             <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
               
-              <div className="space-y-2">
-                <Label>Customer</Label>
-                <select 
-                  value={contactId} 
-                  onChange={e => setContactId(e.target.value)}
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <option value="">-- Cash Sale --</option>
-                  {contacts?.map(c => <option key={c.id} value={c.id}>{c.name} {c.gstin ? `(${c.gstin})` : ''}</option>)}
-                </select>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2 col-span-2 sm:col-span-1">
+                  <Label>Customer</Label>
+                  <select 
+                    value={contactId} 
+                    onChange={e => setContactId(e.target.value)}
+                    className="flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <option value="">-- Cash Sale --</option>
+                    {contacts?.map(c => <option key={c.id} value={c.id}>{c.name} {c.gstin ? `(${c.gstin})` : ''}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-2 col-span-2 sm:col-span-1">
+                  <Label className="flex items-center gap-1.5">
+                    <GitBranch className="w-3.5 h-3.5" /> Branch
+                  </Label>
+                  <BranchSelect value={formBranchId} onChange={setFormBranchId} />
+                </div>
               </div>
 
               <div className="border border-border/50 rounded-2xl overflow-hidden bg-card">

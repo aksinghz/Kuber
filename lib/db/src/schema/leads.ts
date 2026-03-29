@@ -2,6 +2,7 @@ import { pgTable, serial, text, timestamp, boolean, integer, numeric, json } fro
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { companiesTable } from "./companies";
+import { branchesTable } from "./branches";
 
 export const LEAD_STATUSES = [
   "new",
@@ -32,6 +33,7 @@ export const LEAD_PRIORITIES = ["low", "medium", "high"] as const;
 export const leadsTable = pgTable("leads", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  branchId: integer("branch_id").references(() => branchesTable.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   contactName: text("contact_name").notNull(),
   contactEmail: text("contact_email"),

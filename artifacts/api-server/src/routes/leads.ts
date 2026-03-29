@@ -42,11 +42,12 @@ function formatQuotation(q: any, items: any[] = []) {
 // ── List leads ──────────────────────────────────────────────────────────────
 router.get("/companies/:companyId/leads", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { status, assignedTo, search } = req.query as { status?: string; assignedTo?: string; search?: string };
+  const { status, assignedTo, search, branchId } = req.query as { status?: string; assignedTo?: string; search?: string; branchId?: string };
 
   const conditions: any[] = [eq(leadsTable.companyId, companyId)];
   if (status) conditions.push(eq(leadsTable.status, status));
   if (assignedTo) conditions.push(eq(leadsTable.assignedToId, parseInt(assignedTo)));
+  if (branchId) conditions.push(eq(leadsTable.branchId, parseInt(branchId)));
   if (search) {
     conditions.push(
       or(
@@ -67,7 +68,7 @@ router.post("/companies/:companyId/leads", async (req, res) => {
   const {
     title, contactName, contactEmail, contactPhone, contactCompany,
     source, status, priority, value, tags, notes, nextFollowupDate,
-    assignedToId, assignedToName, createdById, createdByName,
+    assignedToId, assignedToName, createdById, createdByName, branchId,
   } = req.body;
 
   if (!title || !contactName) {
@@ -76,6 +77,7 @@ router.post("/companies/:companyId/leads", async (req, res) => {
 
   const [lead] = await db.insert(leadsTable).values({
     companyId,
+    branchId: branchId || null,
     title: title.trim(),
     contactName: contactName.trim(),
     contactEmail: contactEmail || null,
@@ -119,10 +121,11 @@ router.patch("/companies/:companyId/leads/:leadId", async (req, res) => {
     source, status, priority, value, tags, notes, nextFollowupDate,
     assignedToId, assignedToName, lastFollowupById, lastFollowupByName,
     qualBudget, qualRequirement, qualDecisionMaker, qualTimeline,
-    lostReason, contactId,
+    lostReason, contactId, branchId,
   } = req.body;
 
   const updates: Record<string, any> = { updatedAt: new Date() };
+  if (branchId !== undefined) updates.branchId = branchId || null;
   if (title !== undefined) updates.title = title.trim();
   if (contactName !== undefined) updates.contactName = contactName.trim();
   if (contactEmail !== undefined) updates.contactEmail = contactEmail;

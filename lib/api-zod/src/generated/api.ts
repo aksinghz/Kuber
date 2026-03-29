@@ -271,6 +271,223 @@ export const SwitchCompanyResponse = zod.object({
 });
 
 /**
+ * @summary List branches for a company
+ */
+export const GetBranchesParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetBranchesResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  city: zod.string().nullish(),
+  state: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  isActive: zod.boolean(),
+  warehouseCount: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const GetBranchesResponse = zod.array(GetBranchesResponseItem);
+
+/**
+ * @summary Create a branch
+ */
+export const CreateBranchParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateBranchBody = zod.object({
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  city: zod.string().nullish(),
+  state: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get branch details
+ */
+export const GetBranchParams = zod.object({
+  companyId: zod.coerce.number(),
+  branchId: zod.coerce.number(),
+});
+
+export const GetBranchResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  city: zod.string().nullish(),
+  state: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  isActive: zod.boolean(),
+  warehouseCount: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update branch
+ */
+export const UpdateBranchParams = zod.object({
+  companyId: zod.coerce.number(),
+  branchId: zod.coerce.number(),
+});
+
+export const UpdateBranchBody = zod.object({
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  city: zod.string().nullish(),
+  state: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateBranchResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  city: zod.string().nullish(),
+  state: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  isActive: zod.boolean(),
+  warehouseCount: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete branch
+ */
+export const DeleteBranchParams = zod.object({
+  companyId: zod.coerce.number(),
+  branchId: zod.coerce.number(),
+});
+
+export const DeleteBranchResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary List warehouses
+ */
+export const GetWarehousesParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetWarehousesQueryParams = zod.object({
+  branchId: zod.coerce.number().optional(),
+});
+
+export const GetWarehousesResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  branchId: zod.number().nullish(),
+  branchName: zod.string().nullish(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const GetWarehousesResponse = zod.array(GetWarehousesResponseItem);
+
+/**
+ * @summary Create warehouse
+ */
+export const CreateWarehouseParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateWarehouseBody = zod.object({
+  branchId: zod.number().nullish(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get warehouse details
+ */
+export const GetWarehouseParams = zod.object({
+  companyId: zod.coerce.number(),
+  warehouseId: zod.coerce.number(),
+});
+
+export const GetWarehouseResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  branchId: zod.number().nullish(),
+  branchName: zod.string().nullish(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update warehouse
+ */
+export const UpdateWarehouseParams = zod.object({
+  companyId: zod.coerce.number(),
+  warehouseId: zod.coerce.number(),
+});
+
+export const UpdateWarehouseBody = zod.object({
+  branchId: zod.number().nullish(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateWarehouseResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  branchId: zod.number().nullish(),
+  branchName: zod.string().nullish(),
+  name: zod.string(),
+  code: zod.string().nullish(),
+  address: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete warehouse
+ */
+export const DeleteWarehouseParams = zod.object({
+  companyId: zod.coerce.number(),
+  warehouseId: zod.coerce.number(),
+});
+
+export const DeleteWarehouseResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
  * @summary Get dashboard KPIs
  */
 export const GetDashboardParams = zod.object({
@@ -305,6 +522,7 @@ export const GetDashboardResponse = zod.object({
     zod.object({
       id: zod.number(),
       companyId: zod.number(),
+      branchId: zod.number().nullish(),
       invoiceNumber: zod.string(),
       contactId: zod.number().nullish(),
       contactName: zod.string().nullish(),
@@ -345,6 +563,7 @@ export const GetDashboardResponse = zod.object({
     zod.object({
       id: zod.number(),
       companyId: zod.number(),
+      branchId: zod.number().nullish(),
       purchaseNumber: zod.string(),
       contactId: zod.number().nullish(),
       contactName: zod.string().nullish(),
@@ -412,11 +631,13 @@ export const GetContactsQueryParams = zod.object({
     ])
     .optional(),
   search: zod.coerce.string().optional(),
+  branchId: zod.coerce.number().optional(),
 });
 
 export const GetContactsResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   type: zod.enum([
     "customer",
     "supplier",
@@ -450,6 +671,7 @@ export const CreateContactParams = zod.object({
 });
 
 export const CreateContactBody = zod.object({
+  branchId: zod.number().nullish(),
   type: zod.enum([
     "customer",
     "supplier",
@@ -481,6 +703,7 @@ export const GetContactParams = zod.object({
 export const GetContactResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   type: zod.enum([
     "customer",
     "supplier",
@@ -514,6 +737,7 @@ export const UpdateContactParams = zod.object({
 });
 
 export const UpdateContactBody = zod.object({
+  branchId: zod.number().nullish(),
   type: zod.enum([
     "customer",
     "supplier",
@@ -537,6 +761,7 @@ export const UpdateContactBody = zod.object({
 export const UpdateContactResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   type: zod.enum([
     "customer",
     "supplier",
@@ -1310,11 +1535,13 @@ export const GetLeadsQueryParams = zod.object({
   status: zod.coerce.string().optional(),
   search: zod.coerce.string().optional(),
   assignedTo: zod.coerce.number().optional(),
+  branchId: zod.coerce.number().optional(),
 });
 
 export const GetLeadsResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   title: zod.string(),
   contactName: zod.string(),
   contactEmail: zod.string().nullish(),
@@ -1354,6 +1581,7 @@ export const CreateLeadParams = zod.object({
 });
 
 export const CreateLeadBody = zod.object({
+  branchId: zod.number().nullish(),
   title: zod.string(),
   contactName: zod.string(),
   contactEmail: zod.string().nullish(),
@@ -1383,6 +1611,7 @@ export const GetLeadParams = zod.object({
 export const GetLeadResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   title: zod.string(),
   contactName: zod.string(),
   contactEmail: zod.string().nullish(),
@@ -1422,6 +1651,7 @@ export const UpdateLeadParams = zod.object({
 });
 
 export const UpdateLeadBody = zod.object({
+  branchId: zod.number().nullish(),
   title: zod.string().nullish(),
   contactName: zod.string().nullish(),
   contactEmail: zod.string().nullish(),
@@ -1447,6 +1677,7 @@ export const UpdateLeadBody = zod.object({
 export const UpdateLeadResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   title: zod.string(),
   contactName: zod.string(),
   contactEmail: zod.string().nullish(),
@@ -1692,11 +1923,13 @@ export const GetSalesQueryParams = zod.object({
     .enum(["draft", "sent", "paid", "partial", "overdue", "cancelled"])
     .optional(),
   search: zod.coerce.string().optional(),
+  branchId: zod.coerce.number().optional(),
 });
 
 export const GetSalesResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   invoiceNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -1746,6 +1979,7 @@ export const createSaleBodyDiscountAmountDefault = 0;
 export const createSaleBodyPaidAmountDefault = 0;
 
 export const CreateSaleBody = zod.object({
+  branchId: zod.number().nullish(),
   contactId: zod.number().nullish(),
   invoiceDate: zod.string(),
   dueDate: zod.string().nullish(),
@@ -1776,6 +2010,7 @@ export const GetSaleParams = zod.object({
 export const GetSaleResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   invoiceNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -1825,6 +2060,7 @@ export const updateSaleBodyDiscountAmountDefault = 0;
 export const updateSaleBodyPaidAmountDefault = 0;
 
 export const UpdateSaleBody = zod.object({
+  branchId: zod.number().nullish(),
   contactId: zod.number().nullish(),
   invoiceDate: zod.string(),
   dueDate: zod.string().nullish(),
@@ -1847,6 +2083,7 @@ export const UpdateSaleBody = zod.object({
 export const UpdateSaleResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   invoiceNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -1907,11 +2144,13 @@ export const GetPurchasesQueryParams = zod.object({
   status: zod
     .enum(["draft", "ordered", "received", "partial", "cancelled"])
     .optional(),
+  branchId: zod.coerce.number().optional(),
 });
 
 export const GetPurchasesResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   purchaseNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -1950,6 +2189,7 @@ export const CreatePurchaseParams = zod.object({
 export const createPurchaseBodyPaidAmountDefault = 0;
 
 export const CreatePurchaseBody = zod.object({
+  branchId: zod.number().nullish(),
   contactId: zod.number().nullish(),
   purchaseDate: zod.string(),
   dueDate: zod.string().nullish(),
@@ -1978,6 +2218,7 @@ export const GetPurchaseParams = zod.object({
 export const GetPurchaseResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   purchaseNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -2016,6 +2257,7 @@ export const UpdatePurchaseParams = zod.object({
 export const updatePurchaseBodyPaidAmountDefault = 0;
 
 export const UpdatePurchaseBody = zod.object({
+  branchId: zod.number().nullish(),
   contactId: zod.number().nullish(),
   purchaseDate: zod.string(),
   dueDate: zod.string().nullish(),
@@ -2036,6 +2278,7 @@ export const UpdatePurchaseBody = zod.object({
 export const UpdatePurchaseResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   purchaseNumber: zod.string(),
   contactId: zod.number().nullish(),
   contactName: zod.string().nullish(),
@@ -2083,9 +2326,14 @@ export const GetExpensesParams = zod.object({
   companyId: zod.coerce.number(),
 });
 
+export const GetExpensesQueryParams = zod.object({
+  branchId: zod.coerce.number().optional(),
+});
+
 export const GetExpensesResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   category: zod.string(),
   description: zod.string(),
   amount: zod.number(),
@@ -2107,6 +2355,7 @@ export const CreateExpenseParams = zod.object({
 export const createExpenseBodyGstAmountDefault = 0;
 
 export const CreateExpenseBody = zod.object({
+  branchId: zod.number().nullish(),
   category: zod.string(),
   description: zod.string(),
   amount: zod.number(),
@@ -2136,9 +2385,14 @@ export const GetEmployeesParams = zod.object({
   companyId: zod.coerce.number(),
 });
 
+export const GetEmployeesQueryParams = zod.object({
+  branchId: zod.coerce.number().optional(),
+});
+
 export const GetEmployeesResponseItem = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   name: zod.string(),
   employeeCode: zod.string().nullish(),
   designation: zod.string().nullish(),
@@ -2160,6 +2414,7 @@ export const CreateEmployeeParams = zod.object({
 });
 
 export const CreateEmployeeBody = zod.object({
+  branchId: zod.number().nullish(),
   name: zod.string(),
   employeeCode: zod.string().nullish(),
   designation: zod.string().nullish(),
@@ -2181,6 +2436,7 @@ export const GetEmployeeParams = zod.object({
 export const GetEmployeeResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   name: zod.string(),
   employeeCode: zod.string().nullish(),
   designation: zod.string().nullish(),
@@ -2202,6 +2458,7 @@ export const UpdateEmployeeParams = zod.object({
 });
 
 export const UpdateEmployeeBody = zod.object({
+  branchId: zod.number().nullish(),
   name: zod.string(),
   employeeCode: zod.string().nullish(),
   designation: zod.string().nullish(),
@@ -2215,6 +2472,7 @@ export const UpdateEmployeeBody = zod.object({
 export const UpdateEmployeeResponse = zod.object({
   id: zod.number(),
   companyId: zod.number(),
+  branchId: zod.number().nullish(),
   name: zod.string(),
   employeeCode: zod.string().nullish(),
   designation: zod.string().nullish(),

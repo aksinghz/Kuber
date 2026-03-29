@@ -9,6 +9,8 @@
 export interface Lead {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   title: string;
   contactName: string;
   /** @nullable */

@@ -207,6 +207,248 @@ paths:
               schema:
                 $ref: "#/components/schemas/Company"
 
+  # BRANCHES
+  /companies/{companyId}/branches:
+    get:
+      operationId: getBranches
+      tags: [companies]
+      summary: List branches for a company
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Branches list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+    post:
+      operationId: createBranch
+      tags: [companies]
+      summary: Create a branch
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBranchRequest"
+      responses:
+        "201":
+          description: Branch created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /companies/{companyId}/branches/{branchId}:
+    get:
+      operationId: getBranch
+      tags: [companies]
+      summary: Get branch details
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Branch details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    patch:
+      operationId: updateBranch
+      tags: [companies]
+      summary: Update branch
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBranchRequest"
+      responses:
+        "200":
+          description: Branch updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+    delete:
+      operationId: deleteBranch
+      tags: [companies]
+      summary: Delete branch
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: branchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # WAREHOUSES
+  /companies/{companyId}/warehouses:
+    get:
+      operationId: getWarehouses
+      tags: [companies]
+      summary: List warehouses
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: branchId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Warehouses list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Warehouse"
+    post:
+      operationId: createWarehouse
+      tags: [companies]
+      summary: Create warehouse
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWarehouseRequest"
+      responses:
+        "201":
+          description: Warehouse created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Warehouse"
+
+  /companies/{companyId}/warehouses/{warehouseId}:
+    get:
+      operationId: getWarehouse
+      tags: [companies]
+      summary: Get warehouse details
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: warehouseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Warehouse details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Warehouse"
+    patch:
+      operationId: updateWarehouse
+      tags: [companies]
+      summary: Update warehouse
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: warehouseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWarehouseRequest"
+      responses:
+        "200":
+          description: Warehouse updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Warehouse"
+    delete:
+      operationId: deleteWarehouse
+      tags: [companies]
+      summary: Delete warehouse
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: warehouseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   # DASHBOARD
   /companies/{companyId}/dashboard:
     get:
@@ -254,6 +496,10 @@ paths:
           in: query
           schema:
             type: string
+        - name: branchId
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: Contacts list
@@ -1222,6 +1468,10 @@ paths:
           in: query
           schema:
             type: integer
+        - name: branchId
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: List of leads
@@ -1528,6 +1778,10 @@ paths:
           in: query
           schema:
             type: string
+        - name: branchId
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: Sales list
@@ -1652,6 +1906,10 @@ paths:
           schema:
             type: string
             enum: [draft, ordered, received, partial, cancelled]
+        - name: branchId
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: Purchases list
@@ -1771,6 +2029,10 @@ paths:
           required: true
           schema:
             type: integer
+        - name: branchId
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: Expenses list
@@ -1838,6 +2100,10 @@ paths:
         - name: companyId
           in: path
           required: true
+          schema:
+            type: integer
+        - name: branchId
+          in: query
           schema:
             type: integer
       responses:
@@ -1949,6 +2215,116 @@ paths:
 
 components:
   schemas:
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        warehouseCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+
+    CreateBranchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+      required:
+        - name
+
+    Warehouse:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        branchId:
+          type: ["integer", "null"]
+        branchName:
+          type: ["string", "null"]
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - name
+        - isActive
+        - createdAt
+        - updatedAt
+
+    CreateWarehouseRequest:
+      type: object
+      properties:
+        branchId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+      required:
+        - name
+
     HealthStatus:
       type: object
       properties:
@@ -2270,6 +2646,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         type:
           type: string
           enum: [customer, supplier, lead, prospect, vendor, dealer, franchise]
@@ -2313,6 +2691,8 @@ components:
     CreateContactRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         type:
           type: string
           enum: [customer, supplier, lead, prospect, vendor, dealer, franchise]
@@ -2966,6 +3346,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         invoiceNumber:
           type: string
         contactId:
@@ -3020,6 +3402,8 @@ components:
     CreateSaleRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         contactId:
           type: ["integer", "null"]
         invoiceDate:
@@ -3095,6 +3479,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         purchaseNumber:
           type: string
         contactId:
@@ -3146,6 +3532,8 @@ components:
     CreatePurchaseRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         contactId:
           type: ["integer", "null"]
         purchaseDate:
@@ -3186,6 +3574,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         category:
           type: string
         description:
@@ -3219,6 +3609,8 @@ components:
     CreateExpenseRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         category:
           type: string
         description:
@@ -3249,6 +3641,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         name:
           type: string
         employeeCode:
@@ -3283,6 +3677,8 @@ components:
     CreateEmployeeRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         name:
           type: string
         employeeCode:
@@ -3311,6 +3707,8 @@ components:
           type: integer
         companyId:
           type: integer
+        branchId:
+          type: ["integer", "null"]
         title:
           type: string
         contactName:
@@ -3388,6 +3786,8 @@ components:
     CreateLeadRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         title:
           type: string
         contactName:
@@ -3430,6 +3830,8 @@ components:
     UpdateLeadRequest:
       type: object
       properties:
+        branchId:
+          type: ["integer", "null"]
         title:
           type: ["string", "null"]
         contactName:

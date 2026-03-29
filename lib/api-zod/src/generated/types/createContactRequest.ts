@@ -8,6 +8,8 @@
 import type { CreateContactRequestType } from "./createContactRequestType";
 
 export interface CreateContactRequest {
+  /** @nullable */
+  branchId?: number | null;
   type: CreateContactRequestType;
   name: string;
   /** @nullable */

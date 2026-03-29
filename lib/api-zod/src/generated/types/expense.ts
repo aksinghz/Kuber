@@ -10,6 +10,8 @@ import type { ExpensePaymentMode } from "./expensePaymentMode";
 export interface Expense {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   category: string;
   description: string;
   amount: number;

@@ -1,5 +1,6 @@
 export * from "./users";
 export * from "./companies";
+export * from "./branches";
 export * from "./contacts";
 export * from "./leads";
 export * from "./products";

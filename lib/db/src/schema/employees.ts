@@ -2,10 +2,12 @@ import { pgTable, serial, text, timestamp, boolean, integer, numeric } from "dri
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { companiesTable } from "./companies";
+import { branchesTable } from "./branches";
 
 export const employeesTable = pgTable("employees", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  branchId: integer("branch_id").references(() => branchesTable.id, { onDelete: "set null" }),
   name: text("name").notNull(),
   employeeCode: text("employee_code"),
   designation: text("designation"),

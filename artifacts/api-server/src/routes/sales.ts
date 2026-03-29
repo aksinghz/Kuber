@@ -21,10 +21,11 @@ let invoiceCounter = 1000;
 
 router.get("/companies/:companyId/sales", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { status, search } = req.query as { status?: string; search?: string };
+  const { status, search, branchId } = req.query as { status?: string; search?: string; branchId?: string };
 
-  const conditions = [eq(salesTable.companyId, companyId)];
+  const conditions: any[] = [eq(salesTable.companyId, companyId)];
   if (status) conditions.push(eq(salesTable.status, status));
+  if (branchId) conditions.push(eq(salesTable.branchId, parseInt(branchId)));
 
   const sales = await db.select().from(salesTable).where(and(...conditions)).orderBy(desc(salesTable.createdAt));
   return res.json(sales.map(parseSale));
@@ -32,7 +33,7 @@ router.get("/companies/:companyId/sales", async (req, res) => {
 
 router.post("/companies/:companyId/sales", async (req, res) => {
   const companyId = parseInt(req.params.companyId);
-  const { contactId, invoiceDate, dueDate, items, discountAmount, paidAmount, notes, status } = req.body;
+  const { contactId, invoiceDate, dueDate, items, discountAmount, paidAmount, notes, status, branchId } = req.body;
 
   if (!items?.length) return res.status(400).json({ error: "At least one item required" });
 
@@ -90,6 +91,7 @@ router.post("/companies/:companyId/sales", async (req, res) => {
 
   const [sale] = await db.insert(salesTable).values({
     companyId,
+    branchId: branchId || null,
     invoiceNumber,
     contactId: contactId || null,
     contactName,

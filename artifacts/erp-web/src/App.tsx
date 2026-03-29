@@ -7,7 +7,7 @@ import { useState } from "react";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
-  Building2, Plus, Menu, X, AlertCircle, ShieldCheck, Target,
+  Building2, Plus, Menu, X, AlertCircle, ShieldCheck, Target, GitBranch,
   CalendarDays, Calendar, Clock, DollarSign, Briefcase,
   Brain, TrendingUp, Zap, ChevronRight, ClipboardList,
 } from "lucide-react";
@@ -31,6 +31,8 @@ import Sales from "@/pages/sales";
 import Purchases from "@/pages/purchases";
 import Expenses from "@/pages/expenses";
 import Employees from "@/pages/employees";
+import Branches from "@/pages/branches";
+import Warehouses from "@/pages/warehouses";
 import CompanySetup from "@/pages/company-setup";
 import UsersPage from "@/pages/users";
 import NotFound from "@/pages/not-found";
@@ -70,6 +72,8 @@ const NAV: NavItem[] = [
   { path: "/purchases",    label: "Purchases",     icon: Truck,           module: "purchases" },
   { path: "/expenses",     label: "Expenses",      icon: CreditCard,      module: "expenses" },
   { path: "/employees",    label: "Employees",     icon: UserCheck,       module: "employees" },
+  { path: "/branches",     label: "Branches",      icon: GitBranch,       module: "branches", section: "admin" },
+  { path: "/warehouses",   label: "Warehouses",    icon: Warehouse,       module: "warehouses", section: "admin" },
   { path: "/company-setup",label: "Company Setup", icon: Settings2,       module: "company-setup", section: "admin" },
   { path: "/users",        label: "User Management", icon: ShieldCheck,   module: "users", section: "admin" },
 ];
@@ -438,6 +442,8 @@ function Router() {
               <Route path="/purchases" component={Purchases} />
               <Route path="/expenses" component={Expenses} />
               <Route path="/employees" component={Employees} />
+              <Route path="/branches" component={Branches} />
+              <Route path="/warehouses" component={Warehouses} />
               <Route path="/leave-types" component={LeaveTypes} />
               <Route path="/leave-definitions" component={LeaveDefinitions} />
               <Route path="/apply-leave" component={ApplyLeave} />

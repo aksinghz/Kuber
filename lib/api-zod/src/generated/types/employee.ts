@@ -9,6 +9,8 @@
 export interface Employee {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   name: string;
   /** @nullable */
   employeeCode?: string | null;

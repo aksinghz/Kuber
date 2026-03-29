@@ -8,6 +8,8 @@
 
 export interface UpdateLeadRequest {
   /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
   title?: string | null;
   /** @nullable */
   contactName?: string | null;

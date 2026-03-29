@@ -11,6 +11,8 @@ import type { SaleStatus } from "./saleStatus";
 export interface Sale {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   invoiceNumber: string;
   /** @nullable */
   contactId?: number | null;

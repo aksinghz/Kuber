@@ -7,6 +7,8 @@
  */
 
 export interface CreateEmployeeRequest {
+  /** @nullable */
+  branchId?: number | null;
   name: string;
   /** @nullable */
   employeeCode?: string | null;

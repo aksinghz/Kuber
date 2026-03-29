@@ -11,6 +11,8 @@ import type { PurchaseStatus } from "./purchaseStatus";
 export interface Purchase {
   id: number;
   companyId: number;
+  /** @nullable */
+  branchId?: number | null;
   purchaseNumber: string;
   /** @nullable */
   contactId?: number | null;

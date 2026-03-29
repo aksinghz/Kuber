@@ -10,6 +10,8 @@ import type { CreatePurchaseRequestStatus } from "./createPurchaseRequestStatus"
 
 export interface CreatePurchaseRequest {
   /** @nullable */
+  branchId?: number | null;
+  /** @nullable */
   contactId?: number | null;
   purchaseDate: string;
   /** @nullable */

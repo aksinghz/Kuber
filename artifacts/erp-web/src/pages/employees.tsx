@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BranchFilter, BranchSelect } from "@/components/BranchFilter";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Plus, Trash2, UserCircle2, Briefcase, Mail } from "lucide-react";
+import { Plus, Trash2, UserCircle2, Briefcase, Mail, GitBranch } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -17,8 +18,12 @@ export default function Employees() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [formBranchId, setFormBranchId] = useState("");
 
-  const { data: employees, isLoading } = useGetEmployees(activeCompanyId as number, 
+  const { data: employees, isLoading } = useGetEmployees(
+    activeCompanyId as number,
+    { branchId: branchFilter !== "all" ? parseInt(branchFilter) : undefined },
     { query: { enabled: !!activeCompanyId } }
   );
 
@@ -27,6 +32,7 @@ export default function Employees() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetEmployeesQueryKey(activeCompanyId!) });
         setIsCreateOpen(false);
+        setFormBranchId("");
         toast({ title: "Employee onboarded successfully" });
       }
     }
@@ -53,6 +59,7 @@ export default function Employees() {
       email: fd.get("email") as string,
       salary: Number(fd.get("salary")),
       joiningDate: fd.get("joiningDate") as string,
+      branchId: formBranchId ? parseInt(formBranchId) : null,
     };
     createMutation.mutate({ companyId: activeCompanyId!, data });
   };
@@ -68,6 +75,11 @@ export default function Employees() {
           </Button>
         }
       />
+
+      <div className="bg-card rounded-2xl shadow-sm border border-border/50 p-4 flex items-center gap-3">
+        <Label className="text-sm font-medium whitespace-nowrap">Branch:</Label>
+        <BranchFilter value={branchFilter} onChange={setBranchFilter} />
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {isLoading ? (
@@ -124,7 +136,7 @@ export default function Employees() {
         )}
       </div>
 
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) setFormBranchId(""); }}>
         <DialogContent className="sm:max-w-[600px] rounded-2xl">
           <DialogHeader>
             <DialogTitle>Add New Employee</DialogTitle>
@@ -162,6 +174,12 @@ export default function Employees() {
               <div className="space-y-2 col-span-2 sm:col-span-1">
                 <Label>Phone</Label>
                 <Input name="phone" className="h-11 rounded-xl" />
+              </div>
+              <div className="space-y-2 col-span-2">
+                <Label className="flex items-center gap-1.5">
+                  <GitBranch className="w-3.5 h-3.5" /> Branch
+                </Label>
+                <BranchSelect value={formBranchId} onChange={setFormBranchId} />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-6 mt-4 border-t border-border">
