@@ -861,6 +861,239 @@ export interface CreateEmployeeRequest {
   joiningDate: string;
 }
 
+export interface Lead {
+  id: number;
+  companyId: number;
+  title: string;
+  contactName: string;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  contactCompany?: string | null;
+  /** @nullable */
+  source?: string | null;
+  status: string;
+  priority: string;
+  value?: number;
+  tags?: string[] | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  nextFollowupDate?: string | null;
+  /** @nullable */
+  qualBudget?: boolean | null;
+  /** @nullable */
+  qualRequirement?: boolean | null;
+  /** @nullable */
+  qualDecisionMaker?: boolean | null;
+  /** @nullable */
+  qualTimeline?: boolean | null;
+  /** @nullable */
+  assignedToId?: number | null;
+  /** @nullable */
+  assignedToName?: string | null;
+  /** @nullable */
+  createdById?: number | null;
+  /** @nullable */
+  createdByName?: string | null;
+  /** @nullable */
+  lastFollowupById?: number | null;
+  /** @nullable */
+  lastFollowupByName?: string | null;
+  /** @nullable */
+  contactId?: number | null;
+  /** @nullable */
+  lostReason?: string | null;
+  /** @nullable */
+  wonAt?: string | null;
+  /** @nullable */
+  lostAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateLeadRequest {
+  title: string;
+  contactName: string;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  contactCompany?: string | null;
+  /** @nullable */
+  source?: string | null;
+  /** @nullable */
+  status?: string | null;
+  /** @nullable */
+  priority?: string | null;
+  /** @nullable */
+  value?: number | null;
+  tags?: string[] | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  nextFollowupDate?: string | null;
+  /** @nullable */
+  assignedToId?: number | null;
+  /** @nullable */
+  assignedToName?: string | null;
+  /** @nullable */
+  createdById?: number | null;
+  /** @nullable */
+  createdByName?: string | null;
+}
+
+export interface UpdateLeadRequest {
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  contactName?: string | null;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  contactCompany?: string | null;
+  /** @nullable */
+  source?: string | null;
+  /** @nullable */
+  status?: string | null;
+  /** @nullable */
+  priority?: string | null;
+  /** @nullable */
+  value?: number | null;
+  tags?: string[] | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  nextFollowupDate?: string | null;
+  /** @nullable */
+  assignedToId?: number | null;
+  /** @nullable */
+  assignedToName?: string | null;
+  /** @nullable */
+  qualBudget?: boolean | null;
+  /** @nullable */
+  qualRequirement?: boolean | null;
+  /** @nullable */
+  qualDecisionMaker?: boolean | null;
+  /** @nullable */
+  qualTimeline?: boolean | null;
+  /** @nullable */
+  lostReason?: string | null;
+  /** @nullable */
+  contactId?: number | null;
+}
+
+export interface LeadActivity {
+  id: number;
+  leadId: number;
+  companyId: number;
+  type: string;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  performedById?: number | null;
+  /** @nullable */
+  performedByName?: string | null;
+  /** @nullable */
+  nextFollowupDate?: string | null;
+  createdAt: string;
+}
+
+export interface CreateLeadActivityRequest {
+  type?: string;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  performedById?: number | null;
+  /** @nullable */
+  performedByName?: string | null;
+  /** @nullable */
+  nextFollowupDate?: string | null;
+}
+
+export interface QuotationItem {
+  id: number;
+  quotationId: number;
+  productName: string;
+  /** @nullable */
+  description?: string | null;
+  quantity: number;
+  /** @nullable */
+  unit?: string | null;
+  rate: number;
+  discount?: number;
+  gstRate?: number;
+  gstAmount?: number;
+  amount: number;
+  createdAt: string;
+}
+
+export interface Quotation {
+  id: number;
+  companyId: number;
+  /** @nullable */
+  leadId?: number | null;
+  quotationNumber: string;
+  status: string;
+  version: number;
+  contactName: string;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  contactCompany?: string | null;
+  /** @nullable */
+  validityDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  terms?: string | null;
+  subtotal: number;
+  totalDiscount: number;
+  totalTax: number;
+  total: number;
+  items?: QuotationItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateQuotationRequestItemsItem = {
+  productName?: string;
+  /** @nullable */
+  description?: string | null;
+  quantity?: number;
+  /** @nullable */
+  unit?: string | null;
+  rate?: number;
+  discount?: number;
+  gstRate?: number;
+};
+
+export interface CreateQuotationRequest {
+  contactName: string;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  contactCompany?: string | null;
+  /** @nullable */
+  validityDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  terms?: string | null;
+  items?: CreateQuotationRequestItemsItem[];
+}
+
 export type GetDashboardParams = {
   period?: GetDashboardPeriod;
 };
@@ -918,6 +1151,23 @@ export type GetStockMovementsParams = {
 
 export type GetProductSerialsParams = {
   productId?: number;
+  status?: string;
+};
+
+export type GetLeadsParams = {
+  status?: string;
+  search?: string;
+  assignedTo?: number;
+};
+
+export type ConvertLeadBody = {
+  gstin?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+};
+
+export type UpdateQuotationBody = {
   status?: string;
 };
 

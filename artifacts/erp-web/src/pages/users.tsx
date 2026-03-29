@@ -23,7 +23,7 @@ import {
   ShieldCheck, Mail, User, Crown,
   CheckCircle2, XCircle, Users, Lock,
   LayoutDashboard, BookUser, Package, Warehouse,
-  FileText, ShoppingCart, Receipt, UserRound, Building2, Key,
+  FileText, ShoppingCart, Receipt, UserRound, Building2, Key, Target,
 } from "lucide-react";
 import {
   ROLE_LABELS, ROLE_COLORS, ALL_ROLES, isSuperAdmin,
@@ -32,6 +32,7 @@ import {
 
 const MODULE_ICONS: Record<Module, any> = {
   dashboard: LayoutDashboard,
+  leads: Target,
   contacts: BookUser,
   products: Package,
   inventory: Warehouse,

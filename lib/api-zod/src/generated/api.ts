@@ -1300,6 +1300,387 @@ export const DeleteCompanyUserResponse = zod.object({
 });
 
 /**
+ * @summary List leads
+ */
+export const GetLeadsParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const GetLeadsQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  search: zod.coerce.string().optional(),
+  assignedTo: zod.coerce.number().optional(),
+});
+
+export const GetLeadsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  title: zod.string(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  source: zod.string().nullish(),
+  status: zod.string(),
+  priority: zod.string(),
+  value: zod.number().optional(),
+  tags: zod.array(zod.string()).nullish(),
+  notes: zod.string().nullish(),
+  nextFollowupDate: zod.coerce.date().nullish(),
+  qualBudget: zod.boolean().nullish(),
+  qualRequirement: zod.boolean().nullish(),
+  qualDecisionMaker: zod.boolean().nullish(),
+  qualTimeline: zod.boolean().nullish(),
+  assignedToId: zod.number().nullish(),
+  assignedToName: zod.string().nullish(),
+  createdById: zod.number().nullish(),
+  createdByName: zod.string().nullish(),
+  lastFollowupById: zod.number().nullish(),
+  lastFollowupByName: zod.string().nullish(),
+  contactId: zod.number().nullish(),
+  lostReason: zod.string().nullish(),
+  wonAt: zod.coerce.date().nullish(),
+  lostAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const GetLeadsResponse = zod.array(GetLeadsResponseItem);
+
+/**
+ * @summary Create a lead
+ */
+export const CreateLeadParams = zod.object({
+  companyId: zod.coerce.number(),
+});
+
+export const CreateLeadBody = zod.object({
+  title: zod.string(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  source: zod.string().nullish(),
+  status: zod.string().nullish(),
+  priority: zod.string().nullish(),
+  value: zod.number().nullish(),
+  tags: zod.array(zod.string()).nullish(),
+  notes: zod.string().nullish(),
+  nextFollowupDate: zod.string().nullish(),
+  assignedToId: zod.number().nullish(),
+  assignedToName: zod.string().nullish(),
+  createdById: zod.number().nullish(),
+  createdByName: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a single lead
+ */
+export const GetLeadParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const GetLeadResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  title: zod.string(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  source: zod.string().nullish(),
+  status: zod.string(),
+  priority: zod.string(),
+  value: zod.number().optional(),
+  tags: zod.array(zod.string()).nullish(),
+  notes: zod.string().nullish(),
+  nextFollowupDate: zod.coerce.date().nullish(),
+  qualBudget: zod.boolean().nullish(),
+  qualRequirement: zod.boolean().nullish(),
+  qualDecisionMaker: zod.boolean().nullish(),
+  qualTimeline: zod.boolean().nullish(),
+  assignedToId: zod.number().nullish(),
+  assignedToName: zod.string().nullish(),
+  createdById: zod.number().nullish(),
+  createdByName: zod.string().nullish(),
+  lastFollowupById: zod.number().nullish(),
+  lastFollowupByName: zod.string().nullish(),
+  contactId: zod.number().nullish(),
+  lostReason: zod.string().nullish(),
+  wonAt: zod.coerce.date().nullish(),
+  lostAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a lead
+ */
+export const UpdateLeadParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const UpdateLeadBody = zod.object({
+  title: zod.string().nullish(),
+  contactName: zod.string().nullish(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  source: zod.string().nullish(),
+  status: zod.string().nullish(),
+  priority: zod.string().nullish(),
+  value: zod.number().nullish(),
+  tags: zod.array(zod.string()).nullish(),
+  notes: zod.string().nullish(),
+  nextFollowupDate: zod.string().nullish(),
+  assignedToId: zod.number().nullish(),
+  assignedToName: zod.string().nullish(),
+  qualBudget: zod.boolean().nullish(),
+  qualRequirement: zod.boolean().nullish(),
+  qualDecisionMaker: zod.boolean().nullish(),
+  qualTimeline: zod.boolean().nullish(),
+  lostReason: zod.string().nullish(),
+  contactId: zod.number().nullish(),
+});
+
+export const UpdateLeadResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  title: zod.string(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  source: zod.string().nullish(),
+  status: zod.string(),
+  priority: zod.string(),
+  value: zod.number().optional(),
+  tags: zod.array(zod.string()).nullish(),
+  notes: zod.string().nullish(),
+  nextFollowupDate: zod.coerce.date().nullish(),
+  qualBudget: zod.boolean().nullish(),
+  qualRequirement: zod.boolean().nullish(),
+  qualDecisionMaker: zod.boolean().nullish(),
+  qualTimeline: zod.boolean().nullish(),
+  assignedToId: zod.number().nullish(),
+  assignedToName: zod.string().nullish(),
+  createdById: zod.number().nullish(),
+  createdByName: zod.string().nullish(),
+  lastFollowupById: zod.number().nullish(),
+  lastFollowupByName: zod.string().nullish(),
+  contactId: zod.number().nullish(),
+  lostReason: zod.string().nullish(),
+  wonAt: zod.coerce.date().nullish(),
+  lostAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a lead
+ */
+export const DeleteLeadParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const DeleteLeadResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get activity timeline for a lead
+ */
+export const GetLeadActivitiesParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const GetLeadActivitiesResponseItem = zod.object({
+  id: zod.number(),
+  leadId: zod.number(),
+  companyId: zod.number(),
+  type: zod.string(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  performedById: zod.number().nullish(),
+  performedByName: zod.string().nullish(),
+  nextFollowupDate: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const GetLeadActivitiesResponse = zod.array(
+  GetLeadActivitiesResponseItem,
+);
+
+/**
+ * @summary Add an activity to a lead
+ */
+export const AddLeadActivityParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const AddLeadActivityBody = zod.object({
+  type: zod.string().optional(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  performedById: zod.number().nullish(),
+  performedByName: zod.string().nullish(),
+  nextFollowupDate: zod.string().nullish(),
+});
+
+/**
+ * @summary Get quotations for a lead
+ */
+export const GetLeadQuotationsParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const GetLeadQuotationsResponseItem = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  leadId: zod.number().nullish(),
+  quotationNumber: zod.string(),
+  status: zod.string(),
+  version: zod.number(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  validityDate: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  terms: zod.string().nullish(),
+  subtotal: zod.number(),
+  totalDiscount: zod.number(),
+  totalTax: zod.number(),
+  total: zod.number(),
+  items: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        quotationId: zod.number(),
+        productName: zod.string(),
+        description: zod.string().nullish(),
+        quantity: zod.number(),
+        unit: zod.string().nullish(),
+        rate: zod.number(),
+        discount: zod.number().optional(),
+        gstRate: zod.number().optional(),
+        gstAmount: zod.number().optional(),
+        amount: zod.number(),
+        createdAt: zod.coerce.date(),
+      }),
+    )
+    .optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const GetLeadQuotationsResponse = zod.array(
+  GetLeadQuotationsResponseItem,
+);
+
+/**
+ * @summary Create a quotation for a lead
+ */
+export const CreateQuotationParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const CreateQuotationBody = zod.object({
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  validityDate: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  terms: zod.string().nullish(),
+  items: zod
+    .array(
+      zod.object({
+        productName: zod.string().optional(),
+        description: zod.string().nullish(),
+        quantity: zod.number().optional(),
+        unit: zod.string().nullish(),
+        rate: zod.number().optional(),
+        discount: zod.number().optional(),
+        gstRate: zod.number().optional(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Convert lead to customer
+ */
+export const ConvertLeadParams = zod.object({
+  companyId: zod.coerce.number(),
+  leadId: zod.coerce.number(),
+});
+
+export const ConvertLeadBody = zod.object({
+  gstin: zod.string().optional(),
+  address: zod.string().optional(),
+  city: zod.string().optional(),
+  state: zod.string().optional(),
+});
+
+/**
+ * @summary Update quotation status
+ */
+export const UpdateQuotationParams = zod.object({
+  companyId: zod.coerce.number(),
+  quotationId: zod.coerce.number(),
+});
+
+export const UpdateQuotationBody = zod.object({
+  status: zod.string().optional(),
+});
+
+export const UpdateQuotationResponse = zod.object({
+  id: zod.number(),
+  companyId: zod.number(),
+  leadId: zod.number().nullish(),
+  quotationNumber: zod.string(),
+  status: zod.string(),
+  version: zod.number(),
+  contactName: zod.string(),
+  contactEmail: zod.string().nullish(),
+  contactPhone: zod.string().nullish(),
+  contactCompany: zod.string().nullish(),
+  validityDate: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  terms: zod.string().nullish(),
+  subtotal: zod.number(),
+  totalDiscount: zod.number(),
+  totalTax: zod.number(),
+  total: zod.number(),
+  items: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        quotationId: zod.number(),
+        productName: zod.string(),
+        description: zod.string().nullish(),
+        quantity: zod.number(),
+        unit: zod.string().nullish(),
+        rate: zod.number(),
+        discount: zod.number().optional(),
+        gstRate: zod.number().optional(),
+        gstAmount: zod.number().optional(),
+        amount: zod.number(),
+        createdAt: zod.coerce.date(),
+      }),
+    )
+    .optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
  * @summary List sales/invoices
  */
 export const GetSalesParams = zod.object({

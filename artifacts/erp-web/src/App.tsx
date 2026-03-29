@@ -7,7 +7,7 @@ import { useState } from "react";
 import {
   LayoutDashboard, Users, Package, Warehouse, ShoppingCart,
   Truck, CreditCard, UserCheck, Settings2, LogOut, ChevronDown,
-  Building2, Plus, Menu, X, AlertCircle, ShieldCheck,
+  Building2, Plus, Menu, X, AlertCircle, ShieldCheck, Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { canAccess, type Module, ROLE_LABELS, ROLE_COLORS, isSuperAdmin } from "
 
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
+import Leads from "@/pages/leads";
 import Contacts from "@/pages/contacts";
 import Products from "@/pages/products";
 import Inventory from "@/pages/inventory";
@@ -46,6 +47,7 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { path: "/dashboard",    label: "Dashboard",     icon: LayoutDashboard, module: "dashboard" },
+  { path: "/leads",        label: "Leads",         icon: Target,          module: "leads" },
   { path: "/contacts",     label: "Contacts CRM",  icon: Users,           module: "contacts" },
   { path: "/products",     label: "Products",      icon: Package,         module: "products" },
   { path: "/inventory",    label: "Inventory",     icon: Warehouse,       module: "inventory" },
@@ -314,6 +316,7 @@ function Router() {
             <Switch>
               <Route path="/" component={Dashboard} />
               <Route path="/dashboard" component={Dashboard} />
+              <Route path="/leads" component={Leads} />
               <Route path="/contacts" component={Contacts} />
               <Route path="/products" component={Products} />
               <Route path="/inventory" component={Inventory} />

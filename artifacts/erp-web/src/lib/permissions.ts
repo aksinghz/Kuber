@@ -27,6 +27,7 @@ export const ROLE_COLORS: Record<string, string> = {
 /** Module keys that correspond to sidebar routes */
 export type Module =
   | "dashboard"
+  | "leads"
   | "contacts"
   | "products"
   | "inventory"
@@ -39,6 +40,7 @@ export type Module =
 
 export const MODULE_LABELS: Record<Module, string> = {
   dashboard: "Dashboard",
+  leads: "Lead Management",
   contacts: "Contacts / CRM",
   products: "Products",
   inventory: "Inventory",
@@ -52,6 +54,7 @@ export const MODULE_LABELS: Record<Module, string> = {
 
 export const ALL_MODULES: Module[] = [
   "dashboard",
+  "leads",
   "contacts",
   "products",
   "inventory",
@@ -65,11 +68,11 @@ export const ALL_MODULES: Module[] = [
 
 /** Which modules each role can access by default */
 const ROLE_MODULES: Record<string, Module[]> = {
-  super_admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup", "users"],
-  admin: ["dashboard", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup"],
-  project_manager: ["dashboard"],
-  account_manager: ["dashboard", "contacts", "sales"],
-  contact_manager: ["dashboard", "contacts"],
+  super_admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup", "users"],
+  admin: ["dashboard", "leads", "contacts", "products", "inventory", "sales", "purchases", "expenses", "employees", "company-setup"],
+  project_manager: ["dashboard", "leads"],
+  account_manager: ["dashboard", "leads", "contacts", "sales"],
+  contact_manager: ["dashboard", "leads", "contacts"],
   product_manager: ["dashboard", "products"],
   inventory_manager: ["dashboard", "products", "inventory"],
   purchase_manager: ["dashboard", "products", "inventory", "purchases"],

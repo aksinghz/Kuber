@@ -1198,6 +1198,315 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  # LEADS
+  /companies/{companyId}/leads:
+    get:
+      operationId: getLeads
+      tags: [leads]
+      summary: List leads
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: assignedTo
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadRequest"
+      responses:
+        "201":
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /companies/{companyId}/leads/{leadId}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a single lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLeadRequest"
+      responses:
+        "200":
+          description: Lead updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/leads/{leadId}/activities:
+    get:
+      operationId: getLeadActivities
+      tags: [leads]
+      summary: Get activity timeline for a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadActivity"
+    post:
+      operationId: addLeadActivity
+      tags: [leads]
+      summary: Add an activity to a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadActivityRequest"
+      responses:
+        "201":
+          description: Activity added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadActivity"
+
+  /companies/{companyId}/leads/{leadId}/quotations:
+    get:
+      operationId: getLeadQuotations
+      tags: [leads]
+      summary: Get quotations for a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quotations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quotation"
+    post:
+      operationId: createQuotation
+      tags: [leads]
+      summary: Create a quotation for a lead
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuotationRequest"
+      responses:
+        "201":
+          description: Quotation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+
+  /companies/{companyId}/leads/{leadId}/convert:
+    post:
+      operationId: convertLead
+      tags: [leads]
+      summary: Convert lead to customer
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: leadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                gstin:
+                  type: string
+                address:
+                  type: string
+                city:
+                  type: string
+                state:
+                  type: string
+      responses:
+        "201":
+          description: Lead converted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /companies/{companyId}/quotations/{quotationId}:
+    patch:
+      operationId: updateQuotation
+      tags: [leads]
+      summary: Update quotation status
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: quotationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        "200":
+          description: Quotation updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+
   # SALES
   /companies/{companyId}/sales:
     get:
@@ -2994,3 +3303,362 @@ components:
         - name
         - salary
         - joiningDate
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        title:
+          type: string
+        contactName:
+          type: string
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactCompany:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        status:
+          type: string
+        priority:
+          type: string
+        value:
+          type: number
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+        notes:
+          type: ["string", "null"]
+        nextFollowupDate:
+          type: ["string", "null"]
+          format: date-time
+        qualBudget:
+          type: ["boolean", "null"]
+        qualRequirement:
+          type: ["boolean", "null"]
+        qualDecisionMaker:
+          type: ["boolean", "null"]
+        qualTimeline:
+          type: ["boolean", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        assignedToName:
+          type: ["string", "null"]
+        createdById:
+          type: ["integer", "null"]
+        createdByName:
+          type: ["string", "null"]
+        lastFollowupById:
+          type: ["integer", "null"]
+        lastFollowupByName:
+          type: ["string", "null"]
+        contactId:
+          type: ["integer", "null"]
+        lostReason:
+          type: ["string", "null"]
+        wonAt:
+          type: ["string", "null"]
+          format: date-time
+        lostAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - title
+        - contactName
+        - status
+        - priority
+        - createdAt
+        - updatedAt
+
+    CreateLeadRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        contactName:
+          type: string
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactCompany:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+        priority:
+          type: ["string", "null"]
+        value:
+          type: ["number", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+        notes:
+          type: ["string", "null"]
+        nextFollowupDate:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        assignedToName:
+          type: ["string", "null"]
+        createdById:
+          type: ["integer", "null"]
+        createdByName:
+          type: ["string", "null"]
+      required:
+        - title
+        - contactName
+
+    UpdateLeadRequest:
+      type: object
+      properties:
+        title:
+          type: ["string", "null"]
+        contactName:
+          type: ["string", "null"]
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactCompany:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+        priority:
+          type: ["string", "null"]
+        value:
+          type: ["number", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+        notes:
+          type: ["string", "null"]
+        nextFollowupDate:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        assignedToName:
+          type: ["string", "null"]
+        qualBudget:
+          type: ["boolean", "null"]
+        qualRequirement:
+          type: ["boolean", "null"]
+        qualDecisionMaker:
+          type: ["boolean", "null"]
+        qualTimeline:
+          type: ["boolean", "null"]
+        lostReason:
+          type: ["string", "null"]
+        contactId:
+          type: ["integer", "null"]
+
+    LeadActivity:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        companyId:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        performedById:
+          type: ["integer", "null"]
+        performedByName:
+          type: ["string", "null"]
+        nextFollowupDate:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - leadId
+        - companyId
+        - type
+        - title
+        - createdAt
+
+    CreateLeadActivityRequest:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        performedById:
+          type: ["integer", "null"]
+        performedByName:
+          type: ["string", "null"]
+        nextFollowupDate:
+          type: ["string", "null"]
+      required:
+        - title
+
+    QuotationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        quotationId:
+          type: integer
+        productName:
+          type: string
+        description:
+          type: ["string", "null"]
+        quantity:
+          type: number
+        unit:
+          type: ["string", "null"]
+        rate:
+          type: number
+        discount:
+          type: number
+        gstRate:
+          type: number
+        gstAmount:
+          type: number
+        amount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - quotationId
+        - productName
+        - quantity
+        - rate
+        - amount
+        - createdAt
+
+    Quotation:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyId:
+          type: integer
+        leadId:
+          type: ["integer", "null"]
+        quotationNumber:
+          type: string
+        status:
+          type: string
+        version:
+          type: integer
+        contactName:
+          type: string
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactCompany:
+          type: ["string", "null"]
+        validityDate:
+          type: ["string", "null"]
+          format: date-time
+        notes:
+          type: ["string", "null"]
+        terms:
+          type: ["string", "null"]
+        subtotal:
+          type: number
+        totalDiscount:
+          type: number
+        totalTax:
+          type: number
+        total:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuotationItem"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - companyId
+        - quotationNumber
+        - status
+        - version
+        - contactName
+        - subtotal
+        - totalDiscount
+        - totalTax
+        - total
+        - createdAt
+        - updatedAt
+
+    CreateQuotationRequest:
+      type: object
+      properties:
+        contactName:
+          type: string
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        contactCompany:
+          type: ["string", "null"]
+        validityDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        terms:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productName:
+                type: string
+              description:
+                type: ["string", "null"]
+              quantity:
+                type: number
+              unit:
+                type: ["string", "null"]
+              rate:
+                type: number
+              discount:
+                type: number
+              gstRate:
+                type: number
+      required:
+        - contactName
